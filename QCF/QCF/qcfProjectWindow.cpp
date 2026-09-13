@@ -8,13 +8,18 @@
 #include <QVBoxLayout>
 #include <QHeaderView>
 
+#include "qcfProjectTreeModel.h"
 qcfProjectWindow::qcfProjectWindow(QWidget* parent)
     : QMainWindow(parent)
 {
     setWindowTitle("Project");
 
-    createCentralWidget();
+    m_viewer = new qcfViewer(this);
+	m_viewer->ViewManager()->CADRenderer()->AddDumyShape();
+    setCentralWidget(m_viewer);
+
     createDockWidgets();
+
 }
 
 qcfProjectWindow::~qcfProjectWindow()
@@ -48,25 +53,15 @@ QString qcfProjectWindow::projectFile() const
 void qcfProjectWindow::SetProjectViewModel(std::shared_ptr<qcfProjectViewModel> viewModel)
 {
 	m_projectViewModel = viewModel;
+	m_projectViewModel->AddStation(std::make_shared<qcfStationViewModel>());
+	qcfProjectTreeModel* treeModel = new qcfProjectTreeModel(m_projectViewModel, this);
+    projectTree->setModel(treeModel);
+    projectTree->setHeaderHidden(true);
+    projectTree->expandAll();
+    
 }
 
-void qcfProjectWindow::createCentralWidget()
-{
-    editor = new QTextEdit(this);
-
-    editor->setPlaceholderText(
-        "Project editor..."
-    );
-
-    setCentralWidget(editor);
-}
-
-void qcfProjectWindow::createDockWidgets()
-{
-    // =========================================================
-    // Project Explorer
-    // =========================================================
-
+void qcfProjectWindow::createDockWidgets() {
     auto* projectDock =
         new QDockWidget(
             "Project Explorer",
@@ -78,55 +73,12 @@ void qcfProjectWindow::createDockWidgets()
     );
 
     projectDock->setAllowedAreas(
-        Qt::LeftDockWidgetArea |
-        Qt::RightDockWidgetArea
+        Qt::LeftDockWidgetArea 
     );
 
-    projectTree =
-        new QTreeWidget(projectDock);
+    projectTree =new QTreeView(projectDock);
 
-    projectTree->setHeaderLabel(
-        "Project"
-    );
-
-    // Example project tree
-    auto* root =
-        new QTreeWidgetItem(
-            projectTree
-        );
-
-    root->setText(
-        0,
-        m_projectName.isEmpty()
-        ? "Project"
-        : m_projectName
-    );
-
-    auto* volume =
-        new QTreeWidgetItem(root);
-
-    volume->setText(
-        0,
-        "Volume Calculations"
-    );
-
-    auto* materials =
-        new QTreeWidgetItem(root);
-
-    materials->setText(
-        0,
-        "Materials"
-    );
-
-    auto* results =
-        new QTreeWidgetItem(root);
-
-    results->setText(
-        0,
-        "Results"
-    );
-
-    projectTree->expandAll();
+    projectTree->setHeaderHidden(false);
 
     projectDock->setWidget(projectTree);
 
@@ -150,8 +102,7 @@ void qcfProjectWindow::createDockWidgets()
     );
 
     propertiesDock->setAllowedAreas(
-        Qt::LeftDockWidgetArea |
-        Qt::RightDockWidgetArea
+        Qt::LeftDockWidgetArea 
     );
 
     propertiesTable =
@@ -160,7 +111,6 @@ void qcfProjectWindow::createDockWidgets()
         );
 
     propertiesTable->setColumnCount(2);
-    propertiesTable->setRowCount(4);
 
     propertiesTable->setHorizontalHeaderLabels(
         {
@@ -169,71 +119,19 @@ void qcfProjectWindow::createDockWidgets()
         }
     );
 
-    propertiesTable->setItem(
-        0,
-        0,
-        new QTableWidgetItem("Name")
-    );
-
-    propertiesTable->setItem(
-        0,
-        1,
-        new QTableWidgetItem(
-            m_projectName
-        )
-    );
-
-    propertiesTable->setItem(
-        1,
-        0,
-        new QTableWidgetItem("Type")
-    );
-
-    propertiesTable->setItem(
-        1,
-        1,
-        new QTableWidgetItem(
-            "QCF Project"
-        )
-    );
-
-    propertiesTable->setItem(
-        2,
-        0,
-        new QTableWidgetItem("Status")
-    );
-
-    propertiesTable->setItem(
-        2,
-        1,
-        new QTableWidgetItem(
-            "Ready"
-        )
-    );
-
-    propertiesTable->setItem(
-        3,
-        0,
-        new QTableWidgetItem("Units")
-    );
-
-    propertiesTable->setItem(
-        3,
-        1,
-        new QTableWidgetItem(
-            "SI"
-        )
-    );
-
     propertiesTable->horizontalHeader()
         ->setStretchLastSection(true);
+
+    propertiesTable->setEditTriggers(
+        QAbstractItemView::NoEditTriggers
+    );
 
     propertiesDock->setWidget(
         propertiesTable
     );
 
     addDockWidget(
-        Qt::RightDockWidgetArea,
+        Qt::LeftDockWidgetArea,
         propertiesDock
     );
 
@@ -261,16 +159,11 @@ void qcfProjectWindow::createDockWidgets()
 
     output->setReadOnly(true);
 
-    output->setPlainText(
-        "QCF Output\n"
-        "-----------\n"
-        "Project loaded.\n"
-    );
-
     outputDock->setWidget(output);
 
     addDockWidget(
         Qt::BottomDockWidgetArea,
         outputDock
     );
+
 }

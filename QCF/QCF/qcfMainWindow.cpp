@@ -21,6 +21,7 @@ qcfMainWindow::qcfMainWindow(QWidget* parent)
     createToolBar();
     createCentralWidget();
     createStatusBar();
+	m_projectCollectionViewModel = std::make_unique<qcfProjectCollectionViewModel>();
 }
 
 qcfMainWindow::~qcfMainWindow()
@@ -397,11 +398,12 @@ void qcfMainWindow::createStatusBar()
 
 void qcfMainWindow::newProject()
 {
+    
     auto* project =
         new qcfProjectWindow(this);
 
     project->setProjectName("Untitled Project");
-
+	
     int index =
         projectTabs->addTab(
             project,
@@ -414,6 +416,7 @@ void qcfMainWindow::newProject()
         "New project created",
         3000
     );
+    project->SetProjectViewModel(m_projectCollectionViewModel->CreateNewProject("Untitled Project"));
 }
 
 void qcfMainWindow::openProject()

@@ -2,6 +2,7 @@
 
 qcfProjectViewModel::qcfProjectViewModel()
 {
+	Name("New Project");
 }
 
 qcfProjectViewModel::~qcfProjectViewModel()

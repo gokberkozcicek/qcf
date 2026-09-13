@@ -37,7 +37,7 @@
   </ImportGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'" Label="QtSettings">
     <QtInstall>6.8.1_msvc2022_64</QtInstall>
-    <QtModules>core;gui;widgets</QtModules>
+    <QtModules>core;gui;widgets;opengl;openglwidgets</QtModules>
     <QtBuildConfig>debug</QtBuildConfig>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'" Label="QtSettings">
@@ -63,6 +63,14 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
   </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>C:\libs\OCCT-7_9_1\install\inc;C:\libs\VTK-9.4.1\install\include\vtk-9.4;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>C:\libs\VTK-9.4.1\install\lib\*d.lib;C:\libs\OCCT-7_9_1\install\win64\vc14\libd\*.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'" Label="Configuration">
     <ClCompile>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
@@ -92,7 +100,11 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="qcfCADRenderer.cpp" />
+    <ClCompile Include="qcfCustomActor.cpp" />
+    <ClCompile Include="qcfCustomRenderer.cpp" />
     <ClCompile Include="qcfDieSectionsHeaderViewModel.cpp" />
+    <ClCompile Include="qcfGeometry.cpp" />
     <ClCompile Include="qcfMainWindow.cpp">
       <DynamicSource Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">input</DynamicSource>
       <QtMocFileName Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">%(Filename).moc</QtMocFileName>
@@ -100,12 +112,15 @@
       <QtMocFileName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">%(Filename).moc</QtMocFileName>
     </ClCompile>
     <ClCompile Include="qcfProjectCollectionViewModel.cpp" />
+    <ClCompile Include="qcfProjectTreeModel.cpp" />
     <ClCompile Include="qcfProjectViewModel.cpp" />
     <ClCompile Include="qcfProjectWindow.cpp" />
     <ClCompile Include="qcfPunchSectionsHeaderViewModel.cpp" />
     <ClCompile Include="qcfSectionViewModel.cpp" />
     <ClCompile Include="qcfStationViewModel.cpp" />
+    <ClCompile Include="qcfViewer.cpp" />
     <ClCompile Include="qcfViewItem.cpp" />
+    <ClCompile Include="qcfViewManager.cpp" />
     <ClCompile Include="qcfWorkPieceSectionsHeaderViewModel.cpp" />
     <QtRcc Include="QCF.qrc" />
     <ClCompile Include="app.cpp" />
@@ -117,13 +132,20 @@
     <QtMoc Include="qcfProjectWindow.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="qcfCADRenderer.h" />
+    <ClInclude Include="qcfCustomActor.h" />
+    <ClInclude Include="qcfCustomRenderer.h" />
     <ClInclude Include="qcfDieSectionsHeaderViewModel.h" />
+    <ClInclude Include="qcfGeometry.h" />
     <ClInclude Include="qcfProjectCollectionViewModel.h" />
+    <QtMoc Include="qcfProjectTreeModel.h" />
     <ClInclude Include="qcfProjectViewModel.h" />
     <ClInclude Include="qcfPunchSectionsHeaderViewModel.h" />
     <ClInclude Include="qcfSectionViewModel.h" />
     <ClInclude Include="qcfStationViewModel.h" />
+    <QtMoc Include="qcfViewer.h" />
     <ClInclude Include="qcfViewItem.h" />
+    <ClInclude Include="qcfViewManager.h" />
     <ClInclude Include="qcfWorkPieceSectionsHeaderViewModel.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

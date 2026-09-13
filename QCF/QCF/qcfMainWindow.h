@@ -1,9 +1,9 @@
 #pragma once
 
 #include <QMainWindow>
-
-class QTabWidget;
-
+#include <qtabwidget.h>
+#include "qcfProjectCollectionViewModel.h"
+#include <memory>
 class qcfMainWindow : public QMainWindow
 {
     Q_OBJECT
@@ -24,4 +24,5 @@ private:
 
 private:
     QTabWidget* projectTabs;
+	std::unique_ptr<qcfProjectCollectionViewModel> m_projectCollectionViewModel;
 };

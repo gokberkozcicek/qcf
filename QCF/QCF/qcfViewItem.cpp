@@ -21,6 +21,7 @@ void qcfViewItem::Name(
     m_name = name;
 }
 
+
 std::vector<
     std::shared_ptr<qcfViewItem>
 >& qcfViewItem::Children() noexcept
@@ -41,7 +42,13 @@ void qcfViewItem::AddChild(
     if (!child)
         return;
 
+    child->m_parent = this;
+
     m_children.push_back(child);
+}
+qcfViewItem* qcfViewItem::Parent() const noexcept
+{
+    return m_parent;
 }
 
 void qcfViewItem::RemoveChild(

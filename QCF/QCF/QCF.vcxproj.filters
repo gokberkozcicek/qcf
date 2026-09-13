@@ -8,9 +8,6 @@
     <Filter Include="MainWindow">
       <UniqueIdentifier>{9023625b-412f-49aa-bc4a-2dc6be8dee51}</UniqueIdentifier>
     </Filter>
-    <Filter Include="VolumeCalculationWindow">
-      <UniqueIdentifier>{4b2ee466-e69e-49c5-be4d-d0550d0c1b16}</UniqueIdentifier>
-    </Filter>
     <Filter Include="ViewModel">
       <UniqueIdentifier>{57f48c00-3a34-4d3d-9787-512643ededc9}</UniqueIdentifier>
     </Filter>
@@ -26,6 +23,21 @@
     <Filter Include="Viewer">
       <UniqueIdentifier>{de98ef20-38dd-4ed6-9e3b-3672d1329c84}</UniqueIdentifier>
     </Filter>
+    <Filter Include="TreeView">
+      <UniqueIdentifier>{1d029015-9c1a-419a-b675-76f443eedd2c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Viewer\Renderer">
+      <UniqueIdentifier>{ec4d3291-7085-4298-9439-274f75242c75}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MainWindow\ProjectWindow">
+      <UniqueIdentifier>{d04d2cbc-e0cb-44b5-a48d-64a2eb25d1af}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Viewer\CustomActor">
+      <UniqueIdentifier>{d0e609fb-172d-4cd1-87a0-d4e1ade9d6b4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core">
+      <UniqueIdentifier>{01e303b8-f610-48a0-8896-af118bc388cf}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <QtRcc Include="QCF.qrc">
@@ -36,10 +48,6 @@
     <ClCompile Include="app.cpp" />
     <ClCompile Include="qcfMainWindow.cpp">
       <Filter>MainWindow</Filter>
-    </ClCompile>
-    <ClCompile Include="qcfProjectWindow.cpp" />
-    <ClCompile Include="qcfViewItem.cpp">
-      <Filter>ViewModel</Filter>
     </ClCompile>
     <ClCompile Include="qcfProjectViewModel.cpp">
       <Filter>ViewModel\Project</Filter>
@@ -62,17 +70,47 @@
     <ClCompile Include="qcfWorkPieceSectionsHeaderViewModel.cpp">
       <Filter>ViewModel\Sections</Filter>
     </ClCompile>
+    <ClCompile Include="qcfProjectTreeModel.cpp">
+      <Filter>TreeView</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfViewer.cpp">
+      <Filter>Viewer</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfViewManager.cpp">
+      <Filter>Viewer</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfCustomRenderer.cpp">
+      <Filter>Viewer\Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfProjectWindow.cpp">
+      <Filter>MainWindow\ProjectWindow</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfViewItem.cpp">
+      <Filter>ViewModel</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfCADRenderer.cpp">
+      <Filter>Viewer\Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfCustomActor.cpp">
+      <Filter>Viewer\CustomActor</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfGeometry.cpp" />
   </ItemGroup>
   <ItemGroup>
     <QtMoc Include="qcfMainWindow.h">
       <Filter>MainWindow</Filter>
     </QtMoc>
-    <QtMoc Include="qcfProjectWindow.h" />
+    <QtMoc Include="qcfProjectTreeModel.h">
+      <Filter>TreeView</Filter>
+    </QtMoc>
+    <QtMoc Include="qcfViewer.h">
+      <Filter>Viewer</Filter>
+    </QtMoc>
+    <QtMoc Include="qcfProjectWindow.h">
+      <Filter>MainWindow\ProjectWindow</Filter>
+    </QtMoc>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="qcfViewItem.h">
-      <Filter>ViewModel</Filter>
-    </ClInclude>
     <ClInclude Include="qcfProjectCollectionViewModel.h">
       <Filter>ViewModel\Project</Filter>
     </ClInclude>
@@ -94,5 +132,21 @@
     <ClInclude Include="qcfWorkPieceSectionsHeaderViewModel.h">
       <Filter>ViewModel\Sections</Filter>
     </ClInclude>
+    <ClInclude Include="qcfViewManager.h">
+      <Filter>Viewer</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfCustomRenderer.h">
+      <Filter>Viewer\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfViewItem.h">
+      <Filter>ViewModel</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfCADRenderer.h">
+      <Filter>Viewer\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfCustomActor.h">
+      <Filter>Viewer\CustomActor</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfGeometry.h" />
   </ItemGroup>
 </Project>

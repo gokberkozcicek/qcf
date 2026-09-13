@@ -2,11 +2,11 @@
 
 #include <QMainWindow>
 #include "qcfProjectViewModel.h"
-#include <qtreewidget.h>
+#include <QTreeView.h>
 #include <QTableWidget.h>
 #include <QTextEdit.h>
 #include <QLabel.h>
-
+#include "qcfViewer.h"
 
 class qcfProjectWindow : public QMainWindow
 {
@@ -23,14 +23,14 @@ public:
     QString projectFile() const;
 	void SetProjectViewModel(std::shared_ptr<qcfProjectViewModel> viewModel);
 private:
-    void createCentralWidget();
     void createDockWidgets();
+	
 
 private:
     QString m_projectName;
     QString m_projectFile;
-    QTextEdit* editor;
-    QTreeWidget* projectTree;
+    QTreeView* projectTree;
     QTableWidget* propertiesTable;
 	std::shared_ptr<qcfProjectViewModel> m_projectViewModel;
+	qcfViewer* m_viewer;
 };
