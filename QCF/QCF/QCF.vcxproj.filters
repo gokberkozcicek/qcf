@@ -1,0 +1,98 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>qrc;rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="MainWindow">
+      <UniqueIdentifier>{9023625b-412f-49aa-bc4a-2dc6be8dee51}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="VolumeCalculationWindow">
+      <UniqueIdentifier>{4b2ee466-e69e-49c5-be4d-d0550d0c1b16}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ViewModel">
+      <UniqueIdentifier>{57f48c00-3a34-4d3d-9787-512643ededc9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ViewModel\Project">
+      <UniqueIdentifier>{468225a7-ce3d-4c67-a06d-3c829c3189fc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ViewModel\Sections">
+      <UniqueIdentifier>{24f74638-10ee-4ebc-b66f-927c3bd63e15}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ViewModel\Station">
+      <UniqueIdentifier>{8adc68cc-5a08-4a55-9f58-6c0eb94d4f91}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Viewer">
+      <UniqueIdentifier>{de98ef20-38dd-4ed6-9e3b-3672d1329c84}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <QtRcc Include="QCF.qrc">
+      <Filter>Resource Files</Filter>
+    </QtRcc>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="app.cpp" />
+    <ClCompile Include="qcfMainWindow.cpp">
+      <Filter>MainWindow</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfProjectWindow.cpp" />
+    <ClCompile Include="qcfViewItem.cpp">
+      <Filter>ViewModel</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfProjectViewModel.cpp">
+      <Filter>ViewModel\Project</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfProjectCollectionViewModel.cpp">
+      <Filter>ViewModel\Project</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfSectionViewModel.cpp">
+      <Filter>ViewModel\Sections</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfPunchSectionsHeaderViewModel.cpp">
+      <Filter>ViewModel\Sections</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfStationViewModel.cpp">
+      <Filter>ViewModel\Station</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfDieSectionsHeaderViewModel.cpp">
+      <Filter>ViewModel\Sections</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfWorkPieceSectionsHeaderViewModel.cpp">
+      <Filter>ViewModel\Sections</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <QtMoc Include="qcfMainWindow.h">
+      <Filter>MainWindow</Filter>
+    </QtMoc>
+    <QtMoc Include="qcfProjectWindow.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="qcfViewItem.h">
+      <Filter>ViewModel</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfProjectCollectionViewModel.h">
+      <Filter>ViewModel\Project</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfProjectViewModel.h">
+      <Filter>ViewModel\Project</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfSectionViewModel.h">
+      <Filter>ViewModel\Sections</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfPunchSectionsHeaderViewModel.h">
+      <Filter>ViewModel\Sections</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfDieSectionsHeaderViewModel.h">
+      <Filter>ViewModel\Sections</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfStationViewModel.h">
+      <Filter>ViewModel\Station</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfWorkPieceSectionsHeaderViewModel.h">
+      <Filter>ViewModel\Sections</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
