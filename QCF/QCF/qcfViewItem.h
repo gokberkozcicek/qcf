@@ -3,7 +3,7 @@
 #include <vector>
 #include <memory>
 #include <string>
-
+#include "qcfCommandType.h"
 class qcfViewItem
 {
 public:
@@ -22,6 +22,8 @@ public:
 
     void RemoveChild(const std::shared_ptr<qcfViewItem>& child);
 
+	virtual std::vector< qcfCommandType> SupportedCommands() const;
+	virtual void ExecuteCommand(qcfCommandType command, qcfViewItem* item);
 private:
     std::string m_name;
     qcfViewItem* m_parent = nullptr;

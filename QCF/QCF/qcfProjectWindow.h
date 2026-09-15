@@ -2,12 +2,14 @@
 
 #include <QMainWindow>
 #include "qcfProjectViewModel.h"
-#include <QTreeView.h>
+#include <qcfProjectTreeView.h>
 #include <QTableWidget.h>
 #include <QTextEdit.h>
 #include <QLabel.h>
 #include "qcfViewer.h"
-
+#include <QItemSelection>
+#include <vector>
+#include "UserActionController.h"
 class qcfProjectWindow : public QMainWindow
 {
     Q_OBJECT
@@ -22,15 +24,16 @@ public:
     QString projectName() const;
     QString projectFile() const;
 	void SetProjectViewModel(std::shared_ptr<qcfProjectViewModel> viewModel);
+private slots:
+    void onTreeSelectionChanged(const QItemSelection& selected, const QItemSelection& deselected);
+    void onTreeContextMenuRequested(const QPoint& pos);
 private:
     void createDockWidgets();
-	
-
-private:
     QString m_projectName;
     QString m_projectFile;
-    QTreeView* projectTree;
+    qcfProjectTreeView* projectTree;
     QTableWidget* propertiesTable;
 	std::shared_ptr<qcfProjectViewModel> m_projectViewModel;
 	qcfViewer* m_viewer;
+	std::unique_ptr<UserActionController> m_userActionController;
 };

@@ -68,3 +68,13 @@ void qcfViewItem::RemoveChild(
         m_children.erase(it);
     }
 }
+
+std::vector<qcfCommandType> qcfViewItem::SupportedCommands() const
+{
+    return std::vector<qcfCommandType>();
+}
+
+void qcfViewItem::ExecuteCommand(qcfCommandType command, qcfViewItem* item)
+{
+}
+

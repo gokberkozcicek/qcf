@@ -1,29 +1,61 @@
 #include "qcfProjectWindow.h"
 
 #include <QDockWidget>
+#include <QHeaderView>
+#include <QItemSelectionModel>
 #include <QLabel>
+#include <QMessageBox>
 #include <QTableWidget>
 #include <QTextEdit>
-#include <QTreeWidget>
-#include <QVBoxLayout>
-#include <QHeaderView>
+#include <QTreeView>
 
 #include "qcfProjectTreeModel.h"
+
 qcfProjectWindow::qcfProjectWindow(QWidget* parent)
     : QMainWindow(parent)
 {
     setWindowTitle("Project");
 
     m_viewer = new qcfViewer(this);
-	m_viewer->ViewManager()->CADRenderer()->AddDumyShape();
+
+    m_viewer
+        ->ViewManager()
+        ->CADRenderer()
+        ->AddDumyShape();
+
     setCentralWidget(m_viewer);
 
     createDockWidgets();
-
+	m_userActionController = std::make_unique<UserActionController>();
 }
 
 qcfProjectWindow::~qcfProjectWindow()
 {
+}
+
+void qcfProjectWindow::onTreeSelectionChanged(
+    const QItemSelection& selected,
+    const QItemSelection& deselected)
+{
+    Q_UNUSED(selected);
+    Q_UNUSED(deselected);
+
+    // Listeyi her seçim deðiþiminde sýfýrlayýn
+    m_userActionController->GetSelectedItems().clear();
+
+    const QModelIndexList indexes = projectTree->selectionModel()->selectedIndexes();
+
+    for (const QModelIndex& index : indexes)
+    {
+        if (!index.isValid())
+            continue;
+
+        auto* item = static_cast<qcfViewItem*>(index.internalPointer());
+        if (item)
+        {
+            m_userActionController->GetSelectedItems().push_back(item);
+        }
+    }
 }
 
 void qcfProjectWindow::setProjectName(
@@ -50,18 +82,62 @@ QString qcfProjectWindow::projectFile() const
     return m_projectFile;
 }
 
-void qcfProjectWindow::SetProjectViewModel(std::shared_ptr<qcfProjectViewModel> viewModel)
+void qcfProjectWindow::SetProjectViewModel(
+    std::shared_ptr<qcfProjectViewModel> viewModel)
 {
-	m_projectViewModel = viewModel;
-	m_projectViewModel->AddStation(std::make_shared<qcfStationViewModel>());
-	qcfProjectTreeModel* treeModel = new qcfProjectTreeModel(m_projectViewModel, this);
+    if (!viewModel)
+        return;
+
+    m_projectViewModel = viewModel;
+
+    // Temporary test station.
+	m_projectViewModel->AddStation();
+
+    auto* treeModel =
+        new qcfProjectTreeModel(
+            m_projectViewModel,
+            this
+        );
+
+    // IMPORTANT:
+    // setModel() must happen before accessing
+    // projectTree->selectionModel().
     projectTree->setModel(treeModel);
+
     projectTree->setHeaderHidden(true);
+
+    // Enable Ctrl/Shift multi-selection.
+    projectTree->setSelectionMode(
+        QAbstractItemView::ExtendedSelection
+    );
+
     projectTree->expandAll();
-    
+
+    // Now the QTreeView has the correct selection model.
+    connect(
+        projectTree->selectionModel(),
+        &QItemSelectionModel::selectionChanged,
+        this,
+        &qcfProjectWindow::onTreeSelectionChanged
+    );
 }
 
-void qcfProjectWindow::createDockWidgets() {
+void qcfProjectWindow::onTreeContextMenuRequested(const QPoint& pos)
+{
+    QMenu menu;
+
+    m_userActionController->ShowContextMenu(menu);
+
+    menu.exec(projectTree->viewport()->mapToGlobal(pos));
+        
+}
+
+void qcfProjectWindow::createDockWidgets()
+{
+    // =========================================================
+    // Project Explorer
+    // =========================================================
+
     auto* projectDock =
         new QDockWidget(
             "Project Explorer",
@@ -73,12 +149,20 @@ void qcfProjectWindow::createDockWidgets() {
     );
 
     projectDock->setAllowedAreas(
-        Qt::LeftDockWidgetArea 
+        Qt::LeftDockWidgetArea
     );
 
-    projectTree =new QTreeView(projectDock);
-
+    projectTree =new qcfProjectTreeView(projectDock);
+    projectTree->setContextMenuPolicy(
+        Qt::CustomContextMenu
+    );
     projectTree->setHeaderHidden(false);
+    connect(
+        projectTree,
+        &qcfProjectTreeView::customContextMenuRequested,
+        this,
+        &qcfProjectWindow::onTreeContextMenuRequested
+    );
 
     projectDock->setWidget(projectTree);
 
@@ -102,7 +186,7 @@ void qcfProjectWindow::createDockWidgets() {
     );
 
     propertiesDock->setAllowedAreas(
-        Qt::LeftDockWidgetArea 
+        Qt::LeftDockWidgetArea
     );
 
     propertiesTable =
@@ -119,7 +203,8 @@ void qcfProjectWindow::createDockWidgets() {
         }
     );
 
-    propertiesTable->horizontalHeader()
+    propertiesTable
+        ->horizontalHeader()
         ->setStretchLastSection(true);
 
     propertiesTable->setEditTriggers(
@@ -165,5 +250,4 @@ void qcfProjectWindow::createDockWidgets() {
         Qt::BottomDockWidgetArea,
         outputDock
     );
-
 }

@@ -23,9 +23,6 @@
     <Filter Include="Viewer">
       <UniqueIdentifier>{de98ef20-38dd-4ed6-9e3b-3672d1329c84}</UniqueIdentifier>
     </Filter>
-    <Filter Include="TreeView">
-      <UniqueIdentifier>{1d029015-9c1a-419a-b675-76f443eedd2c}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Viewer\Renderer">
       <UniqueIdentifier>{ec4d3291-7085-4298-9439-274f75242c75}</UniqueIdentifier>
     </Filter>
@@ -37,6 +34,12 @@
     </Filter>
     <Filter Include="Core">
       <UniqueIdentifier>{01e303b8-f610-48a0-8896-af118bc388cf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MainWindow\ProjectWindow\TreeView">
+      <UniqueIdentifier>{1d029015-9c1a-419a-b675-76f443eedd2c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Controller">
+      <UniqueIdentifier>{3bd2716a-adc4-42d5-aeab-f2c6342fc96c}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -71,7 +74,7 @@
       <Filter>ViewModel\Sections</Filter>
     </ClCompile>
     <ClCompile Include="qcfProjectTreeModel.cpp">
-      <Filter>TreeView</Filter>
+      <Filter>MainWindow\ProjectWindow\TreeView</Filter>
     </ClCompile>
     <ClCompile Include="qcfViewer.cpp">
       <Filter>Viewer</Filter>
@@ -95,19 +98,31 @@
       <Filter>Viewer\CustomActor</Filter>
     </ClCompile>
     <ClCompile Include="qcfGeometry.cpp" />
+    <ClCompile Include="qcfProjectTreeView.cpp">
+      <Filter>MainWindow\ProjectWindow</Filter>
+    </ClCompile>
+    <ClCompile Include="UserActionController.cpp">
+      <Filter>Controller</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <QtMoc Include="qcfMainWindow.h">
       <Filter>MainWindow</Filter>
     </QtMoc>
     <QtMoc Include="qcfProjectTreeModel.h">
-      <Filter>TreeView</Filter>
+      <Filter>MainWindow\ProjectWindow\TreeView</Filter>
     </QtMoc>
     <QtMoc Include="qcfViewer.h">
       <Filter>Viewer</Filter>
     </QtMoc>
     <QtMoc Include="qcfProjectWindow.h">
       <Filter>MainWindow\ProjectWindow</Filter>
+    </QtMoc>
+    <QtMoc Include="qcfProjectTreeView.h">
+      <Filter>MainWindow\ProjectWindow</Filter>
+    </QtMoc>
+    <QtMoc Include="UserActionController.h">
+      <Filter>Controller</Filter>
     </QtMoc>
   </ItemGroup>
   <ItemGroup>
@@ -148,5 +163,8 @@
       <Filter>Viewer\CustomActor</Filter>
     </ClInclude>
     <ClInclude Include="qcfGeometry.h" />
+    <ClInclude Include="qcfCommandType.h">
+      <Filter>ViewModel</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

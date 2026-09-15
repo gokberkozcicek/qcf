@@ -113,6 +113,7 @@
     </ClCompile>
     <ClCompile Include="qcfProjectCollectionViewModel.cpp" />
     <ClCompile Include="qcfProjectTreeModel.cpp" />
+    <ClCompile Include="qcfProjectTreeView.cpp" />
     <ClCompile Include="qcfProjectViewModel.cpp" />
     <ClCompile Include="qcfProjectWindow.cpp" />
     <ClCompile Include="qcfPunchSectionsHeaderViewModel.cpp" />
@@ -122,6 +123,7 @@
     <ClCompile Include="qcfViewItem.cpp" />
     <ClCompile Include="qcfViewManager.cpp" />
     <ClCompile Include="qcfWorkPieceSectionsHeaderViewModel.cpp" />
+    <ClCompile Include="UserActionController.cpp" />
     <QtRcc Include="QCF.qrc" />
     <ClCompile Include="app.cpp" />
   </ItemGroup>
@@ -133,12 +135,15 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="qcfCADRenderer.h" />
+    <ClInclude Include="qcfCommandType.h" />
     <ClInclude Include="qcfCustomActor.h" />
     <ClInclude Include="qcfCustomRenderer.h" />
     <ClInclude Include="qcfDieSectionsHeaderViewModel.h" />
     <ClInclude Include="qcfGeometry.h" />
     <ClInclude Include="qcfProjectCollectionViewModel.h" />
+    <QtMoc Include="UserActionController.h" />
     <QtMoc Include="qcfProjectTreeModel.h" />
+    <QtMoc Include="qcfProjectTreeView.h" />
     <ClInclude Include="qcfProjectViewModel.h" />
     <ClInclude Include="qcfPunchSectionsHeaderViewModel.h" />
     <ClInclude Include="qcfSectionViewModel.h" />
