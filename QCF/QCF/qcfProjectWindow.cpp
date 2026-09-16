@@ -9,7 +9,7 @@
 #include <QTextEdit>
 #include <QTreeView>
 
-#include "qcfProjectTreeModel.h"
+
 
 qcfProjectWindow::qcfProjectWindow(QWidget* parent)
     : QMainWindow(parent)
@@ -40,24 +40,36 @@ void qcfProjectWindow::onTreeSelectionChanged(
     Q_UNUSED(selected);
     Q_UNUSED(deselected);
 
-    // Listeyi her seçim deðiþiminde sýfýrlayýn
     m_userActionController->GetSelectedItems().clear();
 
     const QModelIndexList indexes = projectTree->selectionModel()->selectedIndexes();
+
+    // QStandardItemModel kullandýðýnýzý varsayarsak:
+    auto* model = qobject_cast<QStandardItemModel*>(projectTree->model());
+    if (!model)
+        return;
 
     for (const QModelIndex& index : indexes)
     {
         if (!index.isValid())
             continue;
 
-        auto* item = static_cast<qcfViewItem*>(index.internalPointer());
+        // TreeView'larda her satýr için birden fazla kolon seçildiyse 
+        // mükerrer kayýt eklememek için sadece 0. kolonu baz alýn
+        if (index.column() != 0)
+            continue;
+
+        // QModelIndex'ten doðru QStandardItem'ý çekin
+        QStandardItem* rawItem = model->itemFromIndex(index);
+
+        // Güvenli dönüþüm (dynamic_cast kullanýmý vtable hatasýný engeller)
+        auto* item = dynamic_cast<qcfViewItem*>(rawItem);
         if (item)
         {
             m_userActionController->GetSelectedItems().push_back(item);
         }
     }
 }
-
 void qcfProjectWindow::setProjectName(
     const QString& name)
 {
@@ -90,19 +102,19 @@ void qcfProjectWindow::SetProjectViewModel(
 
     m_projectViewModel = viewModel;
 
-    // Temporary test station.
-	m_projectViewModel->AddStation();
+    // Temporary test station
+    m_projectViewModel->CreateStation();
 
-    auto* treeModel =
-        new qcfProjectTreeModel(
-            m_projectViewModel,
-            this
-        );
+    m_treeModel = new QStandardItemModel(this);
 
-    // IMPORTANT:
-    // setModel() must happen before accessing
-    // projectTree->selectionModel().
-    projectTree->setModel(treeModel);
+    m_treeModel->appendRow(m_projectViewModel.get());
+
+    projectTree->setModel(m_treeModel);
+
+    auto* selectionModel =
+        projectTree->selectionModel();
+
+    Q_UNUSED(selectionModel);
 
     projectTree->setHeaderHidden(true);
 

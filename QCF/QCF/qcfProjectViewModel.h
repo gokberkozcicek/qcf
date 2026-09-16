@@ -6,8 +6,8 @@ class qcfProjectViewModel:public qcfViewItem
 public:
 	qcfProjectViewModel();
 	~qcfProjectViewModel();
-	void AddStation();
-	std::vector<qcfCommandType> SupportedCommands() const override;
+	void CreateStation();
+	std::vector<qcfCommandType> SupportedCommands()  override;
 	void ExecuteCommand(qcfCommandType command, qcfViewItem* item) override;
 };
 

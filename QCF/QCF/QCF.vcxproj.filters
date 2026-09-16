@@ -41,6 +41,15 @@
     <Filter Include="Controller">
       <UniqueIdentifier>{3bd2716a-adc4-42d5-aeab-f2c6342fc96c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Core\Sections">
+      <UniqueIdentifier>{7a02d8c8-b73a-4fa8-8157-2ab98e95c16c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core\Geometry">
+      <UniqueIdentifier>{07e7c344-7429-419f-9eae-c1dfa1b23d33}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ViewModel\Sections\Header">
+      <UniqueIdentifier>{4a5a00dd-17da-4a6c-8d51-edff2affaec8}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <QtRcc Include="QCF.qrc">
@@ -61,20 +70,8 @@
     <ClCompile Include="qcfSectionViewModel.cpp">
       <Filter>ViewModel\Sections</Filter>
     </ClCompile>
-    <ClCompile Include="qcfPunchSectionsHeaderViewModel.cpp">
-      <Filter>ViewModel\Sections</Filter>
-    </ClCompile>
     <ClCompile Include="qcfStationViewModel.cpp">
       <Filter>ViewModel\Station</Filter>
-    </ClCompile>
-    <ClCompile Include="qcfDieSectionsHeaderViewModel.cpp">
-      <Filter>ViewModel\Sections</Filter>
-    </ClCompile>
-    <ClCompile Include="qcfWorkPieceSectionsHeaderViewModel.cpp">
-      <Filter>ViewModel\Sections</Filter>
-    </ClCompile>
-    <ClCompile Include="qcfProjectTreeModel.cpp">
-      <Filter>MainWindow\ProjectWindow\TreeView</Filter>
     </ClCompile>
     <ClCompile Include="qcfViewer.cpp">
       <Filter>Viewer</Filter>
@@ -88,29 +85,46 @@
     <ClCompile Include="qcfProjectWindow.cpp">
       <Filter>MainWindow\ProjectWindow</Filter>
     </ClCompile>
-    <ClCompile Include="qcfViewItem.cpp">
-      <Filter>ViewModel</Filter>
-    </ClCompile>
     <ClCompile Include="qcfCADRenderer.cpp">
       <Filter>Viewer\Renderer</Filter>
     </ClCompile>
     <ClCompile Include="qcfCustomActor.cpp">
       <Filter>Viewer\CustomActor</Filter>
     </ClCompile>
-    <ClCompile Include="qcfGeometry.cpp" />
     <ClCompile Include="qcfProjectTreeView.cpp">
       <Filter>MainWindow\ProjectWindow</Filter>
     </ClCompile>
     <ClCompile Include="UserActionController.cpp">
       <Filter>Controller</Filter>
     </ClCompile>
+    <ClCompile Include="qcfViewItem.cpp">
+      <Filter>ViewModel</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfSection.cpp">
+      <Filter>Core\Sections</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfGeometry.cpp">
+      <Filter>Core\Geometry</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfPoint3D.cpp">
+      <Filter>Core\Geometry</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfSectionHeaderViewModel.cpp">
+      <Filter>ViewModel\Sections</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfDieSectionsHeaderViewModel.cpp">
+      <Filter>ViewModel\Sections\Header</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfPunchSectionsHeaderViewModel.cpp">
+      <Filter>ViewModel\Sections\Header</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfWorkPieceSectionsHeaderViewModel.cpp">
+      <Filter>ViewModel\Sections\Header</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <QtMoc Include="qcfMainWindow.h">
       <Filter>MainWindow</Filter>
-    </QtMoc>
-    <QtMoc Include="qcfProjectTreeModel.h">
-      <Filter>MainWindow\ProjectWindow\TreeView</Filter>
     </QtMoc>
     <QtMoc Include="qcfViewer.h">
       <Filter>Viewer</Filter>
@@ -135,17 +149,8 @@
     <ClInclude Include="qcfSectionViewModel.h">
       <Filter>ViewModel\Sections</Filter>
     </ClInclude>
-    <ClInclude Include="qcfPunchSectionsHeaderViewModel.h">
-      <Filter>ViewModel\Sections</Filter>
-    </ClInclude>
-    <ClInclude Include="qcfDieSectionsHeaderViewModel.h">
-      <Filter>ViewModel\Sections</Filter>
-    </ClInclude>
     <ClInclude Include="qcfStationViewModel.h">
       <Filter>ViewModel\Station</Filter>
-    </ClInclude>
-    <ClInclude Include="qcfWorkPieceSectionsHeaderViewModel.h">
-      <Filter>ViewModel\Sections</Filter>
     </ClInclude>
     <ClInclude Include="qcfViewManager.h">
       <Filter>Viewer</Filter>
@@ -153,18 +158,38 @@
     <ClInclude Include="qcfCustomRenderer.h">
       <Filter>Viewer\Renderer</Filter>
     </ClInclude>
-    <ClInclude Include="qcfViewItem.h">
-      <Filter>ViewModel</Filter>
-    </ClInclude>
     <ClInclude Include="qcfCADRenderer.h">
       <Filter>Viewer\Renderer</Filter>
     </ClInclude>
     <ClInclude Include="qcfCustomActor.h">
       <Filter>Viewer\CustomActor</Filter>
     </ClInclude>
-    <ClInclude Include="qcfGeometry.h" />
+    <ClInclude Include="qcfViewItem.h">
+      <Filter>ViewModel</Filter>
+    </ClInclude>
     <ClInclude Include="qcfCommandType.h">
       <Filter>ViewModel</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfSection.h">
+      <Filter>Core\Sections</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfGeometry.h">
+      <Filter>Core\Geometry</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfPoint3D.h">
+      <Filter>Core\Geometry</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfDieSectionsHeaderViewModel.h">
+      <Filter>ViewModel\Sections\Header</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfPunchSectionsHeaderViewModel.h">
+      <Filter>ViewModel\Sections\Header</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfSectionHeaderViewModel.h">
+      <Filter>ViewModel\Sections\Header</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfWorkPieceSectionsHeaderViewModel.h">
+      <Filter>ViewModel\Sections\Header</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

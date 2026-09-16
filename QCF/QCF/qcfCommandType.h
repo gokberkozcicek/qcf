@@ -1,8 +1,8 @@
 #pragma once
 enum class qcfCommandType
 {
-	AddStation,
-	RemoveStation,
+	CreateStation,
+	DeleteStation,
 	AddSection,
 	RemoveSection,
 	DeleteItem

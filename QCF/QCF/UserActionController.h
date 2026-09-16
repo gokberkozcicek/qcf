@@ -15,7 +15,9 @@ class UserActionController : public QObject
 private:
 	std::vector<qcfViewItem*> m_selectedItems;
 	QAction* m_addStationAction;
+	QAction* m_deleteStationAction;
 private slots:
 	void onAddStation();
+	void onDeleteStation();
 };
 

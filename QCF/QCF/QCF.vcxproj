@@ -111,18 +111,20 @@
       <DynamicSource Condition="'$(Configuration)|$(Platform)'=='Release|x64'">input</DynamicSource>
       <QtMocFileName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">%(Filename).moc</QtMocFileName>
     </ClCompile>
+    <ClCompile Include="qcfPoint3D.cpp" />
     <ClCompile Include="qcfProjectCollectionViewModel.cpp" />
-    <ClCompile Include="qcfProjectTreeModel.cpp" />
     <ClCompile Include="qcfProjectTreeView.cpp" />
     <ClCompile Include="qcfProjectViewModel.cpp" />
     <ClCompile Include="qcfProjectWindow.cpp" />
     <ClCompile Include="qcfPunchSectionsHeaderViewModel.cpp" />
+    <ClCompile Include="qcfSection.cpp" />
     <ClCompile Include="qcfSectionViewModel.cpp" />
     <ClCompile Include="qcfStationViewModel.cpp" />
     <ClCompile Include="qcfViewer.cpp" />
     <ClCompile Include="qcfViewItem.cpp" />
     <ClCompile Include="qcfViewManager.cpp" />
     <ClCompile Include="qcfWorkPieceSectionsHeaderViewModel.cpp" />
+    <ClCompile Include="qcfSectionHeaderViewModel.cpp" />
     <ClCompile Include="UserActionController.cpp" />
     <QtRcc Include="QCF.qrc" />
     <ClCompile Include="app.cpp" />
@@ -140,12 +142,14 @@
     <ClInclude Include="qcfCustomRenderer.h" />
     <ClInclude Include="qcfDieSectionsHeaderViewModel.h" />
     <ClInclude Include="qcfGeometry.h" />
+    <ClInclude Include="qcfPoint3D.h" />
     <ClInclude Include="qcfProjectCollectionViewModel.h" />
+    <ClInclude Include="qcfSectionHeaderViewModel.h" />
     <QtMoc Include="UserActionController.h" />
-    <QtMoc Include="qcfProjectTreeModel.h" />
     <QtMoc Include="qcfProjectTreeView.h" />
     <ClInclude Include="qcfProjectViewModel.h" />
     <ClInclude Include="qcfPunchSectionsHeaderViewModel.h" />
+    <ClInclude Include="qcfSection.h" />
     <ClInclude Include="qcfSectionViewModel.h" />
     <ClInclude Include="qcfStationViewModel.h" />
     <QtMoc Include="qcfViewer.h" />

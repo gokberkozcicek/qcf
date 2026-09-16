@@ -1,6 +1,6 @@
 #pragma once
-#include "qcfViewItem.h"
-class qcfDieSectionsHeaderViewModel :public qcfViewItem
+#include "qcfSectionHeaderViewModel.h"
+class qcfDieSectionsHeaderViewModel :public qcfSectionHeaderViewModel
 {
 	public:
 		qcfDieSectionsHeaderViewModel();

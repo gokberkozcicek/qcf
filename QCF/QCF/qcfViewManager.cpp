@@ -42,6 +42,7 @@ qcfViewManager::qcfViewManager(
     // --- CAD renderer ---
     m_cadRenderer = new qcfCADRenderer();
     m_cadRenderer->SetVTKNativeRenderer(m_baseRenderer);
+
 }
 
 qcfViewManager::~qcfViewManager()

@@ -10,6 +10,7 @@
 #include <QItemSelection>
 #include <vector>
 #include "UserActionController.h"
+#include <QStandardItemModel>
 class qcfProjectWindow : public QMainWindow
 {
     Q_OBJECT
@@ -34,6 +35,7 @@ private:
     qcfProjectTreeView* projectTree;
     QTableWidget* propertiesTable;
 	std::shared_ptr<qcfProjectViewModel> m_projectViewModel;
+    QStandardItemModel* m_treeModel = nullptr;
 	qcfViewer* m_viewer;
 	std::unique_ptr<UserActionController> m_userActionController;
 };

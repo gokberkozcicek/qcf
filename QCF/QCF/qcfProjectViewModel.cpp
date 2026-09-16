@@ -9,20 +9,24 @@ qcfProjectViewModel::~qcfProjectViewModel()
 {
 }
 
-void qcfProjectViewModel::AddStation()
+void qcfProjectViewModel::CreateStation()
 {
-	std::shared_ptr<qcfStationViewModel> newStation =
-		std::make_shared<qcfStationViewModel>();
-	newStation->Name("Station " + std::to_string(Children().size() + 1));
+	auto* newStation = new qcfStationViewModel();
+
+	std::string stationName = "Station " + std::to_string(rowCount() + 1);
+	newStation->Name(stationName);
 	AddChild(newStation);
 }
 
-std::vector<qcfCommandType> qcfProjectViewModel::SupportedCommands() const
+std::vector<qcfCommandType> qcfProjectViewModel::SupportedCommands()
 {
-	return std::vector<qcfCommandType> {qcfCommandType::AddStation};
+	return std::vector<qcfCommandType>{
+		qcfCommandType::CreateStation
+	};
 }
+
 
 void qcfProjectViewModel::ExecuteCommand(qcfCommandType command, qcfViewItem* item)
 {
-	AddStation();
+	CreateStation();
 }

@@ -4,28 +4,36 @@
 #include <memory>
 #include <string>
 #include "qcfCommandType.h"
-class qcfViewItem
+#pragma once
+
+#include <vector>
+#include <memory>
+#include <string>
+#include "qcfCommandType.h"
+#include <QStandardItem>
+
+class qcfViewItem : public QStandardItem
 {
 public:
     qcfViewItem();
-    virtual ~qcfViewItem();
+    ~qcfViewItem() override = default;
 
-    const std::string& Name() const noexcept;
+    virtual std::vector<qcfCommandType> SupportedCommands();
+
+    virtual void ExecuteCommand(
+        qcfCommandType command,
+        qcfViewItem* item);
+
+    std::string Name() const;
+
     void Name(const std::string& name);
-    qcfViewItem* Parent() const noexcept;
-
-    std::vector<std::shared_ptr<qcfViewItem>>& Children() noexcept;
-
-    const std::vector<std::shared_ptr<qcfViewItem>>& Children() const noexcept;
-
-    void AddChild(const std::shared_ptr<qcfViewItem>& child);
-
-    void RemoveChild(const std::shared_ptr<qcfViewItem>& child);
-
-	virtual std::vector< qcfCommandType> SupportedCommands() const;
-	virtual void ExecuteCommand(qcfCommandType command, qcfViewItem* item);
-private:
-    std::string m_name;
-    qcfViewItem* m_parent = nullptr;
-    std::vector<std::shared_ptr<qcfViewItem>> m_children;
+    void AddChild(qcfViewItem* child)
+    {
+        if (child)
+        {
+            appendRow(child);
+        }
+	}
 };
+
+
