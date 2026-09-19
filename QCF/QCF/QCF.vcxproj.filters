@@ -149,6 +149,9 @@
     <ClCompile Include="qcfTrapezodialSection.cpp">
       <Filter>Core\Sections</Filter>
     </ClCompile>
+    <ClCompile Include="qcfHexagonSection.cpp">
+      <Filter>Core\Sections</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <QtMoc Include="qcfMainWindow.h">
@@ -236,6 +239,9 @@
       <Filter>Core\Sections</Filter>
     </ClInclude>
     <ClInclude Include="qcfTrapezodialSection.h">
+      <Filter>Core\Sections</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfHexagonSection.h">
       <Filter>Core\Sections</Filter>
     </ClInclude>
   </ItemGroup>

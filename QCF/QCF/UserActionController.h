@@ -23,12 +23,14 @@ private:
 	std::vector<qcfViewItem*> m_selectedItems;
 	QAction* m_addStationAction;
 	QAction* m_deleteItemAction;
-	QAction* m_addCircularSection;
-	QAction* m_addTrapezoidalSection;
-	QAction* m_addHexagonSection;
+	QAction* m_addCircularSectionAction;
+	QAction* m_addTrapezoidalSectionAction;
+	QAction* m_addHexagonSectionAction;
 private slots:
 	void onAddStation();
 	void onDeleteItem();
-	void onAddSection();	
+	void onAddCircularSection();
+	void onAddHexagonSection();
+	void onAddTrapezoidalSection();
 };
 

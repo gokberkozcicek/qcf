@@ -107,6 +107,7 @@
     <ClCompile Include="qcfCircularSection.cpp" />
     <ClCompile Include="qcfDieSectionsHeaderViewModel.cpp" />
     <ClCompile Include="qcfGeometry.cpp" />
+    <ClCompile Include="qcfHexagonSection.cpp" />
     <ClCompile Include="qcfHexagonSectionViewModel.cpp" />
     <ClCompile Include="qcfIdManager.cpp" />
     <ClCompile Include="qcfMainWindow.cpp">
@@ -150,6 +151,7 @@
     <ClInclude Include="qcfCircularSection.h" />
     <ClInclude Include="qcfDieSectionsHeaderViewModel.h" />
     <ClInclude Include="qcfGeometry.h" />
+    <ClInclude Include="qcfHexagonSection.h" />
     <ClInclude Include="qcfHexagonSectionViewModel.h" />
     <ClInclude Include="qcfIdManager.h" />
     <ClInclude Include="qcfPoint3D.h" />

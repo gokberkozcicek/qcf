@@ -11,8 +11,9 @@ class qcfSectionHeaderViewModel: public qcfViewItem
 		std::vector<qcfGeometry*> GetSectionGeometries();
 		TopoDS_Shape GetCompoundShape();
 		virtual void Position(qcfPoint3D position,bool reverse, double initialOffset);
+		void RecalculatePosition();
 protected:
 	qcfPoint3D m_position;
-
+	bool m_direction=false;
 };
 

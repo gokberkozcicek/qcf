@@ -1,12 +1,12 @@
 #include "qcfTrapezodialSectionViewModel.h"
 
-qcfTrapezodialSectionViewModel::qcfTrapezodialSectionViewModel()
+qcfTrapezoidalSectionViewModel::qcfTrapezoidalSectionViewModel()
 {
-	Name("Cylinder");
+	Name("Trapezoidal");
 	m_section = std::make_shared<qcfTrapezodialSection>();
 	DefaultIcon();
 }
 
-qcfTrapezodialSectionViewModel::~qcfTrapezodialSectionViewModel()
+qcfTrapezoidalSectionViewModel::~qcfTrapezoidalSectionViewModel()
 {
 }

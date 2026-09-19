@@ -3,7 +3,8 @@
 qcfHexagonSectionViewModel::qcfHexagonSectionViewModel()
 {
 	Name("Hexagon");
-	//m_section = std::make_shared<qcf>();
+
+	m_section = std::make_shared<qcfHexagonSection>();
 	DefaultIcon();
 }
 

@@ -20,10 +20,11 @@ void qcfSectionHeaderViewModel::ExecuteCommand(qcfCommandType command, qcfViewIt
 		qcfCircularSectionViewModel* newSection = new qcfCircularSectionViewModel();
 		newSection->Position(m_position);
 		AddChild(newSection);
+		
 	}
-	else if (command == qcfCommandType::AddRectangularSection)
+	else if (command == qcfCommandType::AddTrapezoidalSection)
 	{
-		qcfTrapezodialSectionViewModel* newSection = new qcfTrapezodialSectionViewModel();
+		qcfTrapezoidalSectionViewModel* newSection = new qcfTrapezoidalSectionViewModel();
 		newSection->Position(m_position);
 		AddChild(newSection);
 	}
@@ -33,13 +34,14 @@ void qcfSectionHeaderViewModel::ExecuteCommand(qcfCommandType command, qcfViewIt
 		newSection->Position(m_position);
 		AddChild(newSection);
 	}
+	RecalculatePosition();
 }
 
 std::vector<qcfCommandType> qcfSectionHeaderViewModel::SupportedCommands()
 {
 	return std::vector<qcfCommandType>{
 			qcfCommandType::AddCircularSection,
-			qcfCommandType::AddRectangularSection,
+			qcfCommandType::AddTrapezoidalSection,
 			qcfCommandType::AddHexagonSection
 	};
 }
@@ -63,7 +65,7 @@ std::vector<qcfGeometry*> qcfSectionHeaderViewModel::GetSectionGeometries()
 void qcfSectionHeaderViewModel::Position(qcfPoint3D position, bool reverse,double initialOffset) {
 	
 	m_position = position;
-
+	m_direction = reverse;
 	const double direction = reverse ? -1.0 : 1.0;
 
 	qcfPoint3D currentPosition = m_position;
@@ -91,6 +93,30 @@ void qcfSectionHeaderViewModel::Position(qcfPoint3D position, bool reverse,doubl
 		);
 	}
 }
+
+void qcfSectionHeaderViewModel::RecalculatePosition()
+{
+	double height = 0.0;
+	double direction = 1;
+
+	if (m_direction)
+	{
+		direction = -1;
+	}
+
+	for (int i = 0; i < rowCount(); ++i)
+	{
+		QStandardItem* item = child(i);
+
+		if (auto* section = dynamic_cast<qcfSectionViewModel*>(item))
+		{
+			qcfPoint3D point = m_position;
+			point.SetZ(height);
+			height += ((section->Geometry()->Height())* direction);
+		}
+	}
+}
+
 TopoDS_Shape qcfSectionHeaderViewModel::GetCompoundShape()
 {
 

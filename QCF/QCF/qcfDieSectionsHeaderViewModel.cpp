@@ -14,7 +14,7 @@ std::vector<qcfCommandType> qcfDieSectionsHeaderViewModel::SupportedCommands()
 {
 	return std::vector<qcfCommandType>{
 		qcfCommandType::AddCircularSection,
-		qcfCommandType::AddRectangularSection,
+		qcfCommandType::AddTrapezoidalSection,
 		qcfCommandType::AddHexagonSection
 	};
 }

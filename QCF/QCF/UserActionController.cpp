@@ -13,8 +13,14 @@ UserActionController::UserActionController(QObject* parent)
     m_deleteItemAction = new QAction("Delete", this);
     connect(m_deleteItemAction, &QAction::triggered, this, &UserActionController::onDeleteItem);
 
+    m_addCircularSectionAction = new QAction("Circular Section", this);
+    connect(m_addCircularSectionAction, &QAction::triggered, this, &UserActionController::onAddCircularSection);
 
+    m_addTrapezoidalSectionAction = new QAction("Trapezoidal Section", this);
+    connect(m_addTrapezoidalSectionAction, &QAction::triggered, this, &UserActionController::onAddTrapezoidalSection);
 
+    m_addHexagonSectionAction = new QAction("Hexagon Section", this);
+    connect(m_addHexagonSectionAction, &QAction::triggered, this, &UserActionController::onAddHexagonSection);
 }
 
 UserActionController::~UserActionController() = default;
@@ -84,15 +90,15 @@ void UserActionController::ShowContextMenu(QMenu& menu)
         }
         else if (command == qcfCommandType::AddCircularSection)
         {
-       
+            menu.addAction(m_addCircularSectionAction);
         }
-        else if (command == qcfCommandType::AddRectangularSection)
+        else if (command == qcfCommandType::AddTrapezoidalSection)
         {
-        
+            menu.addAction(m_addTrapezoidalSectionAction);
         }
         else if (command == qcfCommandType::AddHexagonSection)
         {
-           
+            menu.addAction(m_addHexagonSectionAction);
         }
     }
 }
@@ -115,7 +121,7 @@ void UserActionController::onDeleteItem()
     UpdateGeometry();
 }
 
-void UserActionController::onAddSection()
+void UserActionController::onAddCircularSection()
 {
     for (qcfViewItem* item : m_selectedItems)
     {
@@ -126,6 +132,32 @@ void UserActionController::onAddSection()
     }
     UpdateGeometry();
 }
+
+void UserActionController::onAddHexagonSection()
+{
+    for (qcfViewItem* item : m_selectedItems)
+    {
+        if (item)
+        {
+            item->ExecuteCommand(qcfCommandType::AddHexagonSection, nullptr);
+        }
+    }
+    UpdateGeometry();
+}
+
+void UserActionController::onAddTrapezoidalSection()
+{
+    for (qcfViewItem* item : m_selectedItems)
+    {
+        if (item)
+        {
+            item->ExecuteCommand(qcfCommandType::AddTrapezoidalSection, nullptr);
+        }
+    }
+    UpdateGeometry();
+}
+
+
 
 
 void UserActionController::onAddStation()

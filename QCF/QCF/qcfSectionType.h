@@ -3,5 +3,5 @@ enum class qcfSectionType
 {
 	Cylinder,
 	Hexahedron,
-	RectangularPrism
+	Trapezoidal
 };
