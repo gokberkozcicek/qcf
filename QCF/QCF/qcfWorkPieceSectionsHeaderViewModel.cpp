@@ -3,11 +3,29 @@
 qcfWorkPieceSectionsHeaderViewModel::qcfWorkPieceSectionsHeaderViewModel()
 {
 	Name("Work Piece Sections");
-	qcfSectionViewModel* dummySection = new qcfSectionViewModel();
-	dummySection->Name("Cylinder");
-	AddChild(dummySection);
+	qcfSectionViewModel* newSection = new qcfSectionViewModel();
+	newSection->Position(m_position);
+	AddChild(newSection);
+	DefaultIcon();
 }
 
 qcfWorkPieceSectionsHeaderViewModel::~qcfWorkPieceSectionsHeaderViewModel()
 {
+}
+
+double qcfWorkPieceSectionsHeaderViewModel::GetWorkpieceHeight()
+{
+	double height = 0;
+
+
+	for (int i = 0; i < rowCount(); ++i)
+	{
+		QStandardItem* item = child(i);
+
+		if (auto* section = dynamic_cast<qcfSectionViewModel*>(item))
+		{
+			height+=section->Geometry()->Height();
+		}
+	}
+	return height;
 }

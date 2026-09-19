@@ -2,8 +2,9 @@
 enum class qcfCommandType
 {
 	CreateStation,
-	DeleteStation,
-	AddSection,
+	AddCircularSection,
+	AddRectangularSection,
+	AddHexagonSection,
 	RemoveSection,
 	DeleteItem
 };

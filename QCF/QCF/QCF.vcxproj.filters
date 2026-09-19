@@ -50,6 +50,18 @@
     <Filter Include="ViewModel\Sections\Header">
       <UniqueIdentifier>{4a5a00dd-17da-4a6c-8d51-edff2affaec8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ViewModel\Sections\Section">
+      <UniqueIdentifier>{c1fe180e-8e86-4d03-8152-71ee64256c60}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ViewModel\Sections\Section\Circular">
+      <UniqueIdentifier>{3c92be4e-ad03-4490-aa6f-6cc04508f1c6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ViewModel\Sections\Section\Hexagon">
+      <UniqueIdentifier>{a502f81d-0046-47d9-a77d-912cc0d37a88}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ViewModel\Sections\Section\Rectangular">
+      <UniqueIdentifier>{3b1771d1-ac4d-41b1-b2ac-5893c42ea392}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <QtRcc Include="QCF.qrc">
@@ -66,9 +78,6 @@
     </ClCompile>
     <ClCompile Include="qcfProjectCollectionViewModel.cpp">
       <Filter>ViewModel\Project</Filter>
-    </ClCompile>
-    <ClCompile Include="qcfSectionViewModel.cpp">
-      <Filter>ViewModel\Sections</Filter>
     </ClCompile>
     <ClCompile Include="qcfStationViewModel.cpp">
       <Filter>ViewModel\Station</Filter>
@@ -109,9 +118,6 @@
     <ClCompile Include="qcfPoint3D.cpp">
       <Filter>Core\Geometry</Filter>
     </ClCompile>
-    <ClCompile Include="qcfSectionHeaderViewModel.cpp">
-      <Filter>ViewModel\Sections</Filter>
-    </ClCompile>
     <ClCompile Include="qcfDieSectionsHeaderViewModel.cpp">
       <Filter>ViewModel\Sections\Header</Filter>
     </ClCompile>
@@ -120,6 +126,28 @@
     </ClCompile>
     <ClCompile Include="qcfWorkPieceSectionsHeaderViewModel.cpp">
       <Filter>ViewModel\Sections\Header</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfIdManager.cpp" />
+    <ClCompile Include="qcfSectionViewModel.cpp">
+      <Filter>ViewModel\Sections\Section</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfSectionHeaderViewModel.cpp">
+      <Filter>ViewModel\Sections\Header</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfCircularSectionViewModel.cpp">
+      <Filter>ViewModel\Sections\Section\Circular</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfHexagonSectionViewModel.cpp">
+      <Filter>ViewModel\Sections\Section\Hexagon</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfTrapezodialSectionViewModel.cpp">
+      <Filter>ViewModel\Sections\Section\Rectangular</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfCircularSection.cpp">
+      <Filter>Core\Sections</Filter>
+    </ClCompile>
+    <ClCompile Include="qcfTrapezodialSection.cpp">
+      <Filter>Core\Sections</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -145,9 +173,6 @@
     </ClInclude>
     <ClInclude Include="qcfProjectViewModel.h">
       <Filter>ViewModel\Project</Filter>
-    </ClInclude>
-    <ClInclude Include="qcfSectionViewModel.h">
-      <Filter>ViewModel\Sections</Filter>
     </ClInclude>
     <ClInclude Include="qcfStationViewModel.h">
       <Filter>ViewModel\Station</Filter>
@@ -190,6 +215,28 @@
     </ClInclude>
     <ClInclude Include="qcfWorkPieceSectionsHeaderViewModel.h">
       <Filter>ViewModel\Sections\Header</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfSectionType.h">
+      <Filter>Core\Sections</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfIdManager.h" />
+    <ClInclude Include="qcfSectionViewModel.h">
+      <Filter>ViewModel\Sections\Section</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfCircularSectionViewModel.h">
+      <Filter>ViewModel\Sections\Section\Circular</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfHexagonSectionViewModel.h">
+      <Filter>ViewModel\Sections\Section\Hexagon</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfTrapezodialSectionViewModel.h">
+      <Filter>ViewModel\Sections\Section\Rectangular</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfCircularSection.h">
+      <Filter>Core\Sections</Filter>
+    </ClInclude>
+    <ClInclude Include="qcfTrapezodialSection.h">
+      <Filter>Core\Sections</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

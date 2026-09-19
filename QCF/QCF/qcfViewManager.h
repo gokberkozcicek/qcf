@@ -6,6 +6,7 @@
 #include <vtkGenericOpenGLRenderWindow.h>
 #include <vtkSmartPointer.h>
 #include "qcfCADRenderer.h"
+#include "qcfProjectViewModel.h"
 
 class qcfViewManager
 {
@@ -14,7 +15,7 @@ public:
         vtkSmartPointer<vtkGenericOpenGLRenderWindow> renderWindow);
 	qcfCADRenderer* CADRenderer() const { return m_cadRenderer; }
     ~qcfViewManager();
-
+	void SetProjectView(qcfProjectViewModel* project);
 private:
     vtkSmartPointer<vtkGenericOpenGLRenderWindow> m_renderWindow;
     qcfCADRenderer* m_cadRenderer=nullptr;

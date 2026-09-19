@@ -50,3 +50,14 @@ qcfViewManager::~qcfViewManager()
     delete m_cadRenderer;
     m_cadRenderer = nullptr;
 }
+
+void qcfViewManager::SetProjectView(qcfProjectViewModel* project)
+{
+	m_cadRenderer->ClearAll();
+    for(const auto& station : project->GetStations())
+    {
+        CADRenderer()->AddTopoDS_Shape(station->GetUnionShape());
+	}
+    CADRenderer()->GetVTKNativeRenderer()->ResetCamera();
+    m_renderWindow->Render();
+}

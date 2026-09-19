@@ -1,4 +1,12 @@
 <RCC>
-    <qresource prefix="QCF">
+    <qresource prefix="/QCF">
+        <file>icons/folder.png</file>
+        <file>icons/hammer.png</file>
+        <file>icons/anvil.png</file>
+        <file>icons/flag.png</file>
+        <file>icons/workPiece.png</file>
+        <file>icons/hexagon.png</file>
+        <file>icons/rectangular.png</file>
+        <file>icons/circular.png</file>
     </qresource>
 </RCC>

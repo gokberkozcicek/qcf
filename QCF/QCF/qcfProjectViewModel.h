@@ -9,5 +9,15 @@ public:
 	void CreateStation();
 	std::vector<qcfCommandType> SupportedCommands()  override;
 	void ExecuteCommand(qcfCommandType command, qcfViewItem* item) override;
+	std::vector<qcfStationViewModel*> GetStations();
+	double DistanceBetweenStations() const { return m_distanceBetweenStations; }
+	void RenumberStations();
+	void RecalculatePositions();
+	void DefaultIcon() override {
+		setIcon(QIcon(":/QCF/icons/folder.png"));
+	}
+private:
+	double m_distanceBetweenStations = 20.0;
+
 };
 

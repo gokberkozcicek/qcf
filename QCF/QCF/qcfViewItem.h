@@ -25,7 +25,7 @@ public:
         qcfViewItem* item);
 
     std::string Name() const;
-
+    virtual void DefaultIcon();
     void Name(const std::string& name);
     void AddChild(qcfViewItem* child)
     {
@@ -33,6 +33,15 @@ public:
         {
             appendRow(child);
         }
+	}
+    void DeleteItem(qcfViewItem* child)
+    {
+        QAbstractItemModel* model = this->model();
+        if (!model)
+            return;
+        QModelIndex selfIndex = this->index();
+        QModelIndex parentIndex = selfIndex.parent();
+        model->removeRow(selfIndex.row(), parentIndex);
 	}
 };
 

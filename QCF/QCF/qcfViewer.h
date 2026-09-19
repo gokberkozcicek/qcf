@@ -15,9 +15,9 @@ class qcfViewer : public QWidget
 public:
     explicit qcfViewer(QWidget* parent = nullptr);
     ~qcfViewer() override;
-	std::unique_ptr<qcfViewManager>& ViewManager() { return m_viewManager; }
+    std::shared_ptr<qcfViewManager> ViewManager() { return m_viewManager; }
 
 private:
     QVTKOpenGLNativeWidget* m_vtkWidget = nullptr;
-    std::unique_ptr<qcfViewManager> m_viewManager;
+    std::shared_ptr<qcfViewManager> m_viewManager;
 };

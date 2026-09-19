@@ -23,7 +23,7 @@ qcfViewer::qcfViewer(QWidget* parent)
     m_vtkWidget->setRenderWindow(renderWindow);
 
     m_viewManager =
-        std::make_unique<qcfViewManager>(renderWindow);
+        std::make_shared<qcfViewManager>(renderWindow);
 }
 
 qcfViewer::~qcfViewer() = default;

@@ -18,15 +18,11 @@ qcfProjectWindow::qcfProjectWindow(QWidget* parent)
 
     m_viewer = new qcfViewer(this);
 
-    m_viewer
-        ->ViewManager()
-        ->CADRenderer()
-        ->AddDumyShape();
-
     setCentralWidget(m_viewer);
 
     createDockWidgets();
 	m_userActionController = std::make_unique<UserActionController>();
+    
 }
 
 qcfProjectWindow::~qcfProjectWindow()
@@ -101,7 +97,8 @@ void qcfProjectWindow::SetProjectViewModel(
         return;
 
     m_projectViewModel = viewModel;
-
+    m_userActionController->SetProject(m_projectViewModel.get());
+    m_userActionController->SetViewer(m_viewer);
     // Temporary test station
     m_projectViewModel->CreateStation();
 

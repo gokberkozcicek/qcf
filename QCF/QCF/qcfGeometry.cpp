@@ -1,9 +1,33 @@
 #include "qcfGeometry.h"
-
+#include <Bnd_Box.hxx>
+#include <BRepBndLib.hxx>
 qcfGeometry::qcfGeometry()
 {
+	m_id = qcfIdManager::Instance().GenerateId();
 }
 
 qcfGeometry::~qcfGeometry()
 {
+}
+
+double qcfGeometry::Height()
+{
+    if (m_shape.IsNull())
+        return 0.0;
+
+    Bnd_Box box;
+    BRepBndLib::Add(m_shape, box);
+
+    if (box.IsVoid())
+        return 0.0;
+
+    Standard_Real xmin, ymin, zmin;
+    Standard_Real xmax, ymax, zmax;
+
+    box.Get(
+        xmin, ymin, zmin,
+        xmax, ymax, zmax
+    );
+
+    return zmax - zmin;
 }

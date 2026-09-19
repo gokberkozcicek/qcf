@@ -3,6 +3,7 @@
 qcfPunchSectionsHeaderViewModel::qcfPunchSectionsHeaderViewModel()
 {
 	Name("Punch Sections");
+	DefaultIcon();
 }
 
 qcfPunchSectionsHeaderViewModel::~qcfPunchSectionsHeaderViewModel()

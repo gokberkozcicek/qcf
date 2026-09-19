@@ -1,5 +1,5 @@
 #include "qcfStationViewModel.h"
-
+#include "BRepAlgoAPI_Cut.hxx"
 qcfStationViewModel::qcfStationViewModel()
 {
 	Name("New Station");
@@ -13,7 +13,7 @@ qcfStationViewModel::qcfStationViewModel()
 	AddChild(m_punchSectionsHeader);
 	AddChild(m_workPieceSectionsHeader);
 	AddChild(m_dieSectionsHeader);
-
+    DefaultIcon();
 }
 
 qcfStationViewModel::~qcfStationViewModel()
@@ -22,18 +22,48 @@ qcfStationViewModel::~qcfStationViewModel()
 
 std::vector<qcfCommandType> qcfStationViewModel::SupportedCommands()
 {
-	return std::vector<qcfCommandType>{qcfCommandType::DeleteStation};
+	return std::vector<qcfCommandType>{qcfCommandType::DeleteItem};
 }
 
 void qcfStationViewModel::ExecuteCommand(qcfCommandType command, qcfViewItem* item)
 {
-    if (command == qcfCommandType::DeleteStation)
+    if (command == qcfCommandType::DeleteItem)
     {
-        QAbstractItemModel* model = this->model();
-        if (!model)
-            return;
-        QModelIndex selfIndex = this->index();
-        QModelIndex parentIndex = selfIndex.parent();
-        model->removeRow(selfIndex.row(), parentIndex);
+		DeleteItem(item);
     }
+}
+
+TopoDS_Shape qcfStationViewModel::GetUnionShape()
+{
+    
+    TopoDS_Shape workPiece =m_workPieceSectionsHeader->GetCompoundShape();
+
+    TopoDS_Shape punch =m_punchSectionsHeader->GetCompoundShape();
+
+    TopoDS_Shape die =m_dieSectionsHeader->GetCompoundShape();
+
+    if (workPiece.IsNull())
+        return TopoDS_Shape();
+
+    if (!punch.IsNull())
+    {
+        BRepAlgoAPI_Cut cut(workPiece, punch);
+
+        if (!cut.IsDone())
+            return TopoDS_Shape();
+
+        workPiece = cut.Shape();
+    }
+
+    if (!die.IsNull())
+    {
+        BRepAlgoAPI_Cut cut(workPiece, die);
+
+        if (!cut.IsDone())
+            return TopoDS_Shape();
+
+        workPiece = cut.Shape();
+    }
+
+    return workPiece;
 }

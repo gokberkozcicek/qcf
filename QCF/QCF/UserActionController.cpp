@@ -10,8 +10,11 @@ UserActionController::UserActionController(QObject* parent)
     m_addStationAction = new QAction("Add Station", this);
     connect(m_addStationAction, &QAction::triggered, this, &UserActionController::onAddStation);
 
-    m_deleteStationAction = new QAction("Delete Station", this);
-    connect(m_deleteStationAction, &QAction::triggered, this, &UserActionController::onDeleteStation);
+    m_deleteItemAction = new QAction("Delete", this);
+    connect(m_deleteItemAction, &QAction::triggered, this, &UserActionController::onDeleteItem);
+
+
+
 }
 
 UserActionController::~UserActionController() = default;
@@ -75,23 +78,55 @@ void UserActionController::ShowContextMenu(QMenu& menu)
         {
             menu.addAction(m_addStationAction);
         }
-        else if (command == qcfCommandType::DeleteStation)
+        else if (command == qcfCommandType::DeleteItem)
         {
-            menu.addAction(m_deleteStationAction);
+            menu.addAction(m_deleteItemAction);
+        }
+        else if (command == qcfCommandType::AddCircularSection)
+        {
+       
+        }
+        else if (command == qcfCommandType::AddRectangularSection)
+        {
+        
+        }
+        else if (command == qcfCommandType::AddHexagonSection)
+        {
+           
         }
     }
 }
 
-void UserActionController::onDeleteStation()
+void UserActionController::UpdateGeometry()
+{
+    m_project->RecalculatePositions();
+    m_viewer->ViewManager()->SetProjectView(m_project);
+}
+
+void UserActionController::onDeleteItem()
 {
     for (qcfViewItem* item : m_selectedItems)
     {
         if (item)
         {
-            item->ExecuteCommand(qcfCommandType::DeleteStation, nullptr);
+            item->ExecuteCommand(qcfCommandType::DeleteItem, nullptr);
         }
     }
+    UpdateGeometry();
 }
+
+void UserActionController::onAddSection()
+{
+    for (qcfViewItem* item : m_selectedItems)
+    {
+        if (item)
+        {
+            item->ExecuteCommand(qcfCommandType::AddCircularSection, nullptr);
+        }
+    }
+    UpdateGeometry();
+}
+
 
 void UserActionController::onAddStation()
 {
@@ -102,4 +137,6 @@ void UserActionController::onAddStation()
             item->ExecuteCommand(qcfCommandType::CreateStation, nullptr);
         }
     }
+    m_viewer->ViewManager()->SetProjectView(m_project);
+    UpdateGeometry();
 }

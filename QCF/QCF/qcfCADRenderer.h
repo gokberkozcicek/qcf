@@ -6,8 +6,7 @@ class qcfCADRenderer :public qcfCustomRenderer
 	public:
 		qcfCADRenderer();
 		~qcfCADRenderer();
-		void AddDumyShape();
-		vtkSmartPointer<vtkActor> ConvertTopoDSShapeToVTKActor(std::shared_ptr< qcfGeometry> geometry);
-
+		vtkSmartPointer<vtkActor> ConvertTopoDSShapeToVTKActor(TopoDS_Shape shape);
+		void AddTopoDS_Shape(TopoDS_Shape shape);
 };
 
