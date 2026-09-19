@@ -1,63 +1,153 @@
 #include "qcfViewManager.h"
-#include "qcfCADRenderer.h"
 
-#include <vtkRenderer.h>
 #include <vtkNamedColors.h>
+#include <vtkRenderWindowInteractor.h>
+
 
 qcfViewManager::qcfViewManager(
     vtkSmartPointer<vtkGenericOpenGLRenderWindow> renderWindow)
     : m_renderWindow(renderWindow)
 {
-    // --- Colors ---
+    // ---------------------------------------------------------
+    // Colors
+    // ---------------------------------------------------------
     auto colors = vtkSmartPointer<vtkNamedColors>::New();
 
-    // --- Base renderer ---
+    // ---------------------------------------------------------
+    // Base renderer
+    // ---------------------------------------------------------
     m_baseRenderer = vtkSmartPointer<vtkRenderer>::New();
     m_baseRenderer->SetLayer(0);
 
-    // --- Overlay renderer ---
+    // ---------------------------------------------------------
+    // Overlay renderer
+    // ---------------------------------------------------------
     m_overlayRenderer = vtkSmartPointer<vtkRenderer>::New();
     m_overlayRenderer->SetLayer(1);
     m_overlayRenderer->SetInteractive(0);
 
-    // --- Selection renderer ---
+    // ---------------------------------------------------------
+    // Selection renderer
+    // ---------------------------------------------------------
     m_selectionRenderer = vtkSmartPointer<vtkRenderer>::New();
     m_selectionRenderer->SetLayer(2);
     m_selectionRenderer->SetInteractive(0);
 
-    // --- Render window layers ---
+    // ---------------------------------------------------------
+    // Render window layers
+    // ---------------------------------------------------------
     m_renderWindow->SetNumberOfLayers(3);
 
     m_renderWindow->AddRenderer(m_baseRenderer);
     m_renderWindow->AddRenderer(m_overlayRenderer);
     m_renderWindow->AddRenderer(m_selectionRenderer);
 
-    // --- Share the same camera ---
+    // ---------------------------------------------------------
+    // Share the same camera
+    // ---------------------------------------------------------
     m_overlayRenderer->SetActiveCamera(
         m_baseRenderer->GetActiveCamera());
 
     m_selectionRenderer->SetActiveCamera(
         m_baseRenderer->GetActiveCamera());
 
-    // --- CAD renderer ---
-    m_cadRenderer = new qcfCADRenderer();
-    m_cadRenderer->SetVTKNativeRenderer(m_baseRenderer);
+    // ---------------------------------------------------------
+    // Global coordinate system
+    // ---------------------------------------------------------
+    m_axesActor =
+        vtkSmartPointer<vtkAxesActor>::New();
 
+    m_axesActor->SetTotalLength(
+        1.0,
+        1.0,
+        1.0);
+
+    m_axesActor->SetShaftTypeToCylinder();
+    m_axesActor->SetCylinderRadius(0.02);
+    m_axesActor->SetConeRadius(0.05);
+
+    // ---------------------------------------------------------
+    // Orientation marker
+    // ---------------------------------------------------------
+    m_orientationWidget =
+        vtkSmartPointer<vtkOrientationMarkerWidget>::New();
+
+    m_orientationWidget->SetOrientationMarker(
+        m_axesActor);
+
+    auto* interactor =
+        m_renderWindow->GetInteractor();
+
+    if (interactor)
+    {
+        // Set interactor FIRST
+        m_orientationWidget->SetInteractor(
+            interactor);
+
+        // Bottom-left corner
+        //
+        // xmin = 0.00
+        // ymin = 0.00
+        // xmax = 0.15
+        // ymax = 0.15
+        //
+        // This makes the widget occupy 15%
+        // of the viewport.
+        m_orientationWidget->SetViewport(
+            0.0,
+            0.0,
+            0.15,
+            0.15);
+
+        // Enable FIRST
+        m_orientationWidget->SetEnabled(1);
+
+        // InteractiveOff MUST be AFTER SetEnabled()
+        m_orientationWidget->InteractiveOff();
+    }
+
+    // ---------------------------------------------------------
+    // CAD renderer
+    // ---------------------------------------------------------
+    m_cadRenderer =
+        new qcfCADRenderer();
+
+    m_cadRenderer->SetVTKNativeRenderer(
+        m_baseRenderer);
 }
+
 
 qcfViewManager::~qcfViewManager()
 {
+    if (m_orientationWidget)
+    {
+        m_orientationWidget->SetEnabled(0);
+    }
+
     delete m_cadRenderer;
     m_cadRenderer = nullptr;
 }
 
-void qcfViewManager::SetProjectView(qcfProjectViewModel* project)
+
+void qcfViewManager::SetProjectView(
+    qcfProjectViewModel* project)
 {
-	m_cadRenderer->ClearAll();
-    for(const auto& station : project->GetStations())
+    if (!project)
+        return;
+
+    m_cadRenderer->ClearAll();
+
+    for (const auto& station : project->GetStations())
     {
-        CADRenderer()->AddTopoDS_Shape(station->GetUnionShape());
-	}
-    CADRenderer()->GetVTKNativeRenderer()->ResetCamera();
+        if (!station)
+            continue;
+
+        m_cadRenderer->AddTopoDS_Shape(
+            station->GetUnionShape());
+    }
+
+    // Fit CAD geometry to the camera
+    m_baseRenderer->ResetCamera();
+
     m_renderWindow->Render();
 }
