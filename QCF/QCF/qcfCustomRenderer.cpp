@@ -1,5 +1,7 @@
 #include "qcfCustomRenderer.h"
 
+
+
 qcfCustomRenderer::qcfCustomRenderer()
 {
     m_renderer =
@@ -41,4 +43,72 @@ void qcfCustomRenderer::ClearAll()
         return;
 
     m_renderer->RemoveAllViewProps();
+}
+
+vtkSmartPointer<vtkActor> qcfCustomRenderer::ConvertTopoDSShapeToVTKActor(TopoDS_Shape shape)
+{
+
+    if (shape.IsNull())
+        return nullptr;
+
+    // ---------------------------------------------------------
+    // 1. Wrap OpenCascade shape
+    // ---------------------------------------------------------
+
+    IVtkOCC_Shape::Handle occShape =
+        new IVtkOCC_Shape(shape);
+
+    // ---------------------------------------------------------
+    // 2. Create OCCT -> VTK data source
+    // ---------------------------------------------------------
+
+    auto shapeSource =
+        vtkSmartPointer<IVtkTools_ShapeDataSource>::New();
+
+    shapeSource->SetShape(occShape);
+
+    // ---------------------------------------------------------
+    // 3. Create VTK mapper
+    // ---------------------------------------------------------
+
+    auto mapper =
+        vtkSmartPointer<vtkPolyDataMapper>::New();
+
+    mapper->SetInputConnection(
+        shapeSource->GetOutputPort());
+
+    // ---------------------------------------------------------
+    // 4. Create VTK actor
+    // ---------------------------------------------------------
+
+    auto actor =
+        vtkSmartPointer<vtkActor>::New();
+
+    actor->SetMapper(mapper);
+
+    // ---------------------------------------------------------
+    // 5. Appearance
+    // ---------------------------------------------------------
+
+    actor->GetProperty()->SetColor(
+        0.2,
+        0.6,
+        0.9
+    );
+
+    // ---------------------------------------------------------
+    // 6. Keep OCC <-> VTK relationship alive
+    // ---------------------------------------------------------
+
+    IVtkTools_ShapeObject::SetShapeSource(
+        shapeSource,
+        actor
+    );
+
+    return actor;
+}
+
+void qcfCustomRenderer::AddTopoDS_Shape(TopoDS_Shape shape)
+{
+    m_renderer->AddActor(ConvertTopoDSShapeToVTKActor(shape));
 }

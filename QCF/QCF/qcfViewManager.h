@@ -9,6 +9,7 @@
 #include <vtkOrientationMarkerWidget.h>
 
 #include "qcfCADRenderer.h"
+#include "qcfAnnotationRenderer.h"
 #include "qcfProjectViewModel.h"
 
 class qcfViewManager
@@ -41,6 +42,7 @@ private:
         m_selectionRenderer;
 
     qcfCADRenderer* m_cadRenderer = nullptr;
+    qcfAnnotationRenderer* m_annotationRenderer = nullptr;
 
     // Fixed bottom-left XYZ orientation gizmo
     vtkSmartPointer<vtkAxesActor>

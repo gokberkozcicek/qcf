@@ -100,6 +100,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="qcfAnnotationRenderer.cpp" />
     <ClCompile Include="qcfCADRenderer.cpp" />
     <ClCompile Include="qcfCircularSectionViewModel.cpp" />
     <ClCompile Include="qcfCustomActor.cpp" />
@@ -143,6 +144,7 @@
     <QtMoc Include="qcfProjectWindow.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="qcfAnnotationRenderer.h" />
     <ClInclude Include="qcfCADRenderer.h" />
     <ClInclude Include="qcfCircularSectionViewModel.h" />
     <ClInclude Include="qcfCommandType.h" />
@@ -156,6 +158,7 @@
     <ClInclude Include="qcfIdManager.h" />
     <ClInclude Include="qcfPoint3D.h" />
     <ClInclude Include="qcfProjectCollectionViewModel.h" />
+    <ClInclude Include="qcfTransferType.h" />
     <ClInclude Include="qcfTrapezodialSectionViewModel.h" />
     <ClInclude Include="qcfSectionHeaderViewModel.h" />
     <ClInclude Include="qcfTrapezodialSection.h" />

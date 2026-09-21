@@ -4,7 +4,7 @@ qcfStationViewModel::qcfStationViewModel()
 {
 	Name("New Station");
 	setText("New Station");
-
+    TransferType = qcfTransferType::Direct;
 	// 2. Alt baþlýklarý ham pointer olarak oluþturun
 	m_punchSectionsHeader = new qcfPunchSectionsHeaderViewModel();
 	m_workPieceSectionsHeader = new qcfWorkPieceSectionsHeaderViewModel();

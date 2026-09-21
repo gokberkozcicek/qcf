@@ -114,6 +114,10 @@ qcfViewManager::qcfViewManager(
 
     m_cadRenderer->SetVTKNativeRenderer(
         m_baseRenderer);
+
+    m_annotationRenderer = new qcfAnnotationRenderer();
+    m_annotationRenderer->SetVTKNativeRenderer(
+        m_baseRenderer);
 }
 
 
@@ -141,13 +145,12 @@ void qcfViewManager::SetProjectView(
     {
         if (!station)
             continue;
-
-        m_cadRenderer->AddTopoDS_Shape(
-            station->GetUnionShape());
+        TopoDS_Shape shape = station->GetUnionShape();
+        m_cadRenderer->AddTopoDS_Shape(shape);
     }
-
+    m_annotationRenderer->DrawStationNumbers(project);
     // Fit CAD geometry to the camera
     m_baseRenderer->ResetCamera();
-
+    
     m_renderWindow->Render();
 }

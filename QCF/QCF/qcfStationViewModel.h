@@ -4,7 +4,7 @@
 #include "qcfPunchSectionsHeaderViewModel.h"
 #include "qcfWorkPieceSectionsHeaderViewModel.h"
 #include "qcfDieSectionsHeaderViewModel.h"
-
+#include "qcfTransferType.h"
 
 class qcfStationViewModel : public qcfViewItem
 {
@@ -12,7 +12,7 @@ public:
     qcfStationViewModel();
     ~qcfStationViewModel() override;
     std::vector<qcfCommandType> SupportedCommands() override;
-
+    qcfTransferType TransferType;
     void ExecuteCommand(
         qcfCommandType command,
         qcfViewItem* item) override;

@@ -2,7 +2,19 @@
 #include "qcfCustomActor.h"
 #include <vtkRenderer.h>
 #include <map>
+#include <BRepPrimAPI_MakeBox.hxx>
+#include <TopoDS_Shape.hxx>
 
+// OpenCascade -> VTK integration
+#include <IVtkOCC_Shape.hxx>
+#include <IVtkTools_ShapeDataSource.hxx>
+#include <IVtkTools_ShapeObject.hxx>
+
+// VTK
+#include <vtkActor.h>
+#include <vtkPolyDataMapper.h>
+#include <vtkProperty.h>
+#include <vtkSmartPointer.h>
 class  qcfCustomRenderer
 {
 public:
@@ -23,6 +35,9 @@ public:
 
     // Clear all actors
     void ClearAll();
+
+    vtkSmartPointer<vtkActor> ConvertTopoDSShapeToVTKActor(TopoDS_Shape shape);
+    void AddTopoDS_Shape(TopoDS_Shape shape);
 
 protected:
     vtkSmartPointer<vtkRenderer> m_renderer;
