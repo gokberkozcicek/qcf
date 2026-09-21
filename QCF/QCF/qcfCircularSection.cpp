@@ -24,7 +24,7 @@ void qcfCircularSection::CreateShape()
         m_position.Z()
     );
 
-    gp_Ax2 axis(origin, gp_Dir(0, 0, 1));
+    gp_Ax2 axis(origin, m_geometry->Direction());
 
     BRepPrimAPI_MakeCylinder cylinder(
         axis,

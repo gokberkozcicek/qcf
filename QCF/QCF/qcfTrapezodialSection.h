@@ -5,13 +5,13 @@ class qcfTrapezodialSection : public qcfSection
 {
 public:
     qcfTrapezodialSection();
-    qcfTrapezodialSection(double w1, double w2, double height);
+    qcfTrapezodialSection(double d1, double d2, double height);
     ~qcfTrapezodialSection();
 
     void CreateShape() override;
 
 private:
-    double m_w1 = 5;
-    double m_w2 = 10;
-    double m_height = 15;
+    double m_d1 = 8;
+    double m_d2 = 10;
+    double m_height = 10;
 };

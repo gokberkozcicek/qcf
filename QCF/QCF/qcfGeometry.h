@@ -5,6 +5,7 @@
 
 #include "qcfIdManager.h"
 #include "TopoDS_Compound.hxx"
+#include "gp_Dir.hxx"
 class qcfGeometry
 {
 	public:
@@ -16,9 +17,12 @@ class qcfGeometry
 		const TopoDS_Shape& GetShape() const { return m_shape; }
 		int Id() const { return m_id; }
 		double Height();
+		gp_Dir& Direction() { return m_dir; }
+		void Direction(gp_Dir vec) { m_dir = vec; }
 private:
 	TopoDS_Shape m_shape;
 	int m_id = 0;
+	gp_Dir m_dir;
 
 };
 

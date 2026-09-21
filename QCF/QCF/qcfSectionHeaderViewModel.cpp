@@ -65,8 +65,8 @@ std::vector<qcfGeometry*> qcfSectionHeaderViewModel::GetSectionGeometries()
 void qcfSectionHeaderViewModel::Position(qcfPoint3D position, bool reverse,double initialOffset) {
 	
 	m_position = position;
-	m_direction = reverse;
-	const double direction = reverse ? -1.0 : 1.0;
+	int zVal = reverse;
+	gp_Vec vector(0, 0, zVal);
 
 	qcfPoint3D currentPosition = m_position;
 
@@ -82,14 +82,14 @@ void qcfSectionHeaderViewModel::Position(qcfPoint3D position, bool reverse,doubl
 
 		// Current section position
 		section->Position(currentPosition);
-
+		section->Geometry()->Direction(vector);
 		// Get current section height
 		double height = section->Geometry()->Height();
 
 		// Move to the position of the next section
 		currentPosition.SetZ(
 			currentPosition.Z() +
-			direction * (height + initialOffset)
+			(height + initialOffset)
 		);
 	}
 }

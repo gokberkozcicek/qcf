@@ -4,6 +4,7 @@
 qcfGeometry::qcfGeometry()
 {
 	m_id = qcfIdManager::Instance().GenerateId();
+    m_dir = gp_Vec(0, 0, 1);
 }
 
 qcfGeometry::~qcfGeometry()
