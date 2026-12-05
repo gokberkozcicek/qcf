@@ -105,70 +105,80 @@ void UserActionController::ShowContextMenu(QMenu& menu)
 
 void UserActionController::UpdateGeometry()
 {
+    if (!m_project || !m_viewer)
+        return;
+
+    m_project->RenumberStations();
     m_project->RecalculatePositions();
     m_viewer->ViewManager()->SetProjectView(m_project);
 }
 
-void UserActionController::onDeleteItem()
+void UserActionController::ExecuteOnSelection(qcfCommandType command)
 {
-    for (qcfViewItem* item : m_selectedItems)
+    // Work on a copy: commands change the model, and the selection model
+    // then calls back into the tree view, which rebuilds m_selectedItems.
+    const std::vector<qcfViewItem*> items = m_selectedItems;
+
+    for (qcfViewItem* item : items)
     {
         if (item)
         {
-            item->ExecuteCommand(qcfCommandType::DeleteItem, nullptr);
+            item->ExecuteCommand(command, nullptr);
         }
+    }
+    UpdateGeometry();
+}
+
+void UserActionController::onDeleteItem()
+{
+    const std::vector<qcfViewItem*> selected = m_selectedItems;
+    m_selectedItems.clear();
+
+    // Skip items whose parent (or grand parent) is also selected: deleting
+    // the parent already deletes them, and they would be dangling pointers.
+    std::vector<qcfViewItem*> toDelete;
+    for (qcfViewItem* item : selected)
+    {
+        if (!item)
+            continue;
+
+        bool ancestorSelected = false;
+        for (QStandardItem* parent = item->parent(); parent; parent = parent->parent())
+        {
+            if (std::find(selected.begin(), selected.end(), parent) != selected.end())
+            {
+                ancestorSelected = true;
+                break;
+            }
+        }
+
+        if (!ancestorSelected)
+            toDelete.push_back(item);
+    }
+
+    for (qcfViewItem* item : toDelete)
+    {
+        item->ExecuteCommand(qcfCommandType::DeleteItem, nullptr);
     }
     UpdateGeometry();
 }
 
 void UserActionController::onAddCircularSection()
 {
-    for (qcfViewItem* item : m_selectedItems)
-    {
-        if (item)
-        {
-            item->ExecuteCommand(qcfCommandType::AddCircularSection, nullptr);
-        }
-    }
-    UpdateGeometry();
+    ExecuteOnSelection(qcfCommandType::AddCircularSection);
 }
 
 void UserActionController::onAddHexagonSection()
 {
-    for (qcfViewItem* item : m_selectedItems)
-    {
-        if (item)
-        {
-            item->ExecuteCommand(qcfCommandType::AddHexagonSection, nullptr);
-        }
-    }
-    UpdateGeometry();
+    ExecuteOnSelection(qcfCommandType::AddHexagonSection);
 }
 
 void UserActionController::onAddTrapezoidalSection()
 {
-    for (qcfViewItem* item : m_selectedItems)
-    {
-        if (item)
-        {
-            item->ExecuteCommand(qcfCommandType::AddTrapezoidalSection, nullptr);
-        }
-    }
-    UpdateGeometry();
+    ExecuteOnSelection(qcfCommandType::AddTrapezoidalSection);
 }
-
-
-
 
 void UserActionController::onAddStation()
 {
-    for (qcfViewItem* item : m_selectedItems)
-    {
-        if (item)
-        {
-            item->ExecuteCommand(qcfCommandType::CreateStation, nullptr);
-        }
-    }
-    m_viewer->ViewManager()->SetProjectView(m_project);
-    UpdateGeometry();
+    ExecuteOnSelection(qcfCommandType::CreateStation);
 }

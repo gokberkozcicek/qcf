@@ -27,6 +27,18 @@ qcfProjectWindow::qcfProjectWindow(QWidget* parent)
 
 qcfProjectWindow::~qcfProjectWindow()
 {
+    // QStandardItemModel deletes the items it holds, but the project item is
+    // owned by a shared_ptr (project collection). Take it back out so it is
+    // not deleted twice.
+    if (projectTree && projectTree->selectionModel())
+    {
+        projectTree->selectionModel()->disconnect(this);
+    }
+
+    if (m_treeModel && m_treeModel->rowCount() > 0)
+    {
+        m_treeModel->takeRow(0);
+    }
 }
 
 void qcfProjectWindow::onTreeSelectionChanged(
@@ -133,12 +145,17 @@ void qcfProjectWindow::SetProjectViewModel(
 
 void qcfProjectWindow::onTreeContextMenuRequested(const QPoint& pos)
 {
+    if (!projectTree->indexAt(pos).isValid())
+        return;
+
     QMenu menu;
 
     m_userActionController->ShowContextMenu(menu);
 
+    if (menu.isEmpty())
+        return;
+
     menu.exec(projectTree->viewport()->mapToGlobal(pos));
-        
 }
 
 void qcfProjectWindow::createDockWidgets()

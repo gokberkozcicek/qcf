@@ -11,37 +11,23 @@ public:
     {
     }
 
-signals:
-    void contextMenuRequested(const QPoint& pos);
-
 protected:
+    // Right click only adjusts the selection. The menu itself comes from
+    // Qt's customContextMenuRequested (policy Qt::CustomContextMenu), so it
+    // opens once and at the platform's usual moment.
     void mousePressEvent(QMouseEvent* event) override
     {
         if (event->button() == Qt::RightButton)
         {
             const QModelIndex index =
-                indexAt(event->pos());
+                indexAt(event->position().toPoint());
 
-            if (!index.isValid())
-                return;
-
-            if (selectionModel() &&
-                selectionModel()->isSelected(index))
+            // Keep a multi-selection when right clicking one of its items.
+            if (!index.isValid() ||
+                (selectionModel() && selectionModel()->isSelected(index)))
             {
-                emit customContextMenuRequested(
-                    event->pos()
-                );
-
                 return;
             }
-
-            QTreeView::mousePressEvent(event);
-
-            emit customContextMenuRequested(
-                event->pos()
-            );
-
-            return;
         }
 
         QTreeView::mousePressEvent(event);

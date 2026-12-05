@@ -4,6 +4,7 @@
 #include <BRepBuilderAPI_MakeFace.hxx>
 #include <BRepPrimAPI_MakePrism.hxx>
 
+#include <gp_Ax2.hxx>
 #include <gp_Pnt.hxx>
 #include <gp_Vec.hxx>
 
@@ -26,12 +27,22 @@ qcfHexagonSection::~qcfHexagonSection()
 
 void qcfHexagonSection::CreateShape()
 {
-    const double x = m_position.X();
-    const double y = m_position.Y();
-    const double z = m_position.Z();
+    const gp_Pnt origin(
+        m_position.X(),
+        m_position.Y(),
+        m_position.Z()
+    );
 
-    // For a regular hexagon, circumradius = side length.
-    const double radius = m_sw;
+    // Local frame of the section: the hexagon lies in the plane normal
+    // to the section direction and is extruded along that direction.
+    const gp_Dir direction = m_geometry->Direction();
+    const gp_Ax2 axis(origin, direction);
+    const gp_Vec xDir(axis.XDirection());
+    const gp_Vec yDir(axis.YDirection());
+
+    // m_sw is the width across flats (SW). For a regular hexagon the
+    // circumradius (= side length) is SW / sqrt(3).
+    const double radius = m_sw / std::sqrt(3.0);
 
     BRepBuilderAPI_MakePolygon polygon;
 
@@ -41,10 +52,9 @@ void qcfHexagonSection::CreateShape()
         const double angle =
             i * M_PI / 3.0;
 
-        gp_Pnt point(
-            x + radius * std::cos(angle),
-            y + radius * std::sin(angle),
-            z
+        const gp_Pnt point = origin.Translated(
+            xDir * (radius * std::cos(angle)) +
+            yDir * (radius * std::sin(angle))
         );
 
         polygon.Add(point);
@@ -58,12 +68,8 @@ void qcfHexagonSection::CreateShape()
     BRepBuilderAPI_MakeFace faceMaker(wire);
     TopoDS_Face face = faceMaker.Face();
 
-    // Extrude along Z
-    gp_Vec extrusion(
-        0.0,
-        0.0,
-        m_height
-    );
+    // Extrude along the section direction
+    const gp_Vec extrusion = gp_Vec(direction) * m_height;
 
     BRepPrimAPI_MakePrism prism(face, extrusion);
 

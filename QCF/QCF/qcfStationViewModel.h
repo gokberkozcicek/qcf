@@ -22,10 +22,13 @@ public:
     void Position(qcfPoint3D position)
     {
         m_position = position;
+        // Work piece: from the station origin upwards (+Z).
+        // Punch: stacked on top of the work piece (+Z).
+        // Die: from the station origin downwards (-Z).
         double wpHeight = m_workPieceSectionsHeader->GetWorkpieceHeight();
-        m_punchSectionsHeader->Position(position,true, wpHeight);
-        m_workPieceSectionsHeader->Position(position,true,0);
-        m_dieSectionsHeader->Position(position,false, wpHeight);
+        m_workPieceSectionsHeader->Position(position, false, 0.0);
+        m_punchSectionsHeader->Position(position, false, wpHeight);
+        m_dieSectionsHeader->Position(position, true, 0.0);
     }
     void DefaultIcon() override {
         setIcon(QIcon(":/QCF/icons/flag.png"));

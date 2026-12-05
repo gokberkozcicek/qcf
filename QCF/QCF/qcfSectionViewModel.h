@@ -13,6 +13,11 @@ class qcfSectionViewModel :public qcfViewItem
 		{
 			m_section->Position(position);
 		}
+		void Direction(const gp_Dir& direction)
+		{
+			m_section->Direction(direction);
+		}
+		double Height() const { return m_section->Height(); }
 		void DefaultIcon() override {
 			setIcon(QIcon(":/QCF/icons/hexagon.png"));
 		}

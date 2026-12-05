@@ -42,7 +42,8 @@ TopoDS_Shape qcfStationViewModel::GetUnionShape()
 
     TopoDS_Shape die =m_dieSectionsHeader->GetCompoundShape();
 
-    if (workPiece.IsNull())
+    // An empty compound (all work piece sections deleted) is not IsNull().
+    if (workPiece.IsNull() || m_workPieceSectionsHeader->rowCount() == 0)
         return TopoDS_Shape();
 
     if (!punch.IsNull())

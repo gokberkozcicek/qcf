@@ -16,7 +16,7 @@ class qcfGeometry
 		}
 		const TopoDS_Shape& GetShape() const { return m_shape; }
 		int Id() const { return m_id; }
-		double Height();
+		double Height() const;
 		gp_Dir& Direction() { return m_dir; }
 		void Direction(gp_Dir vec) { m_dir = vec; }
 private:

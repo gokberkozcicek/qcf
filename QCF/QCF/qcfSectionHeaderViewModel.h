@@ -10,10 +10,11 @@ class qcfSectionHeaderViewModel: public qcfViewItem
 		std::vector<qcfCommandType> SupportedCommands() override;
 		std::vector<qcfGeometry*> GetSectionGeometries();
 		TopoDS_Shape GetCompoundShape();
-		virtual void Position(qcfPoint3D position,bool reverse, double initialOffset);
-		void RecalculatePosition();
+		// Stacks the sections along Z starting at position + initialOffset.
+		// reverse == false grows towards +Z, reverse == true towards -Z.
+		virtual void Position(qcfPoint3D position, bool reverse, double initialOffset);
+		double TotalHeight() const;
 protected:
 	qcfPoint3D m_position;
-	bool m_direction=false;
 };
 

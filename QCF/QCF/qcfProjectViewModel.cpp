@@ -31,7 +31,11 @@ std::vector<qcfCommandType> qcfProjectViewModel::SupportedCommands()
 
 void qcfProjectViewModel::ExecuteCommand(qcfCommandType command, qcfViewItem* item)
 {
-	CreateStation();
+	Q_UNUSED(item);
+	if (command == qcfCommandType::CreateStation)
+	{
+		CreateStation();
+	}
 }
 
 std::vector<qcfStationViewModel*> qcfProjectViewModel::GetStations()

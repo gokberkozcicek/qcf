@@ -130,6 +130,9 @@ qcfViewManager::~qcfViewManager()
 
     delete m_cadRenderer;
     m_cadRenderer = nullptr;
+
+    delete m_annotationRenderer;
+    m_annotationRenderer = nullptr;
 }
 
 

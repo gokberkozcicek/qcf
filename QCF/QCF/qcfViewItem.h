@@ -4,12 +4,6 @@
 #include <memory>
 #include <string>
 #include "qcfCommandType.h"
-#pragma once
-
-#include <vector>
-#include <memory>
-#include <string>
-#include "qcfCommandType.h"
 #include <QStandardItem>
 
 class qcfViewItem : public QStandardItem

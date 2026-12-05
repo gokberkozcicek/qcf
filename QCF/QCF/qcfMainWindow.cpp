@@ -26,6 +26,12 @@ qcfMainWindow::qcfMainWindow(QWidget* parent)
 
 qcfMainWindow::~qcfMainWindow()
 {
+    // Project windows hand their project item back to the collection when
+    // they are destroyed, so they must go before the collection does.
+    // (Members are destroyed before Qt deletes child widgets.)
+    // This also covers closed tabs whose deleteLater() has not run yet.
+    const auto projectWindows = findChildren<qcfProjectWindow*>();
+    qDeleteAll(projectWindows);
 }
 
 void qcfMainWindow::createCentralWidget()

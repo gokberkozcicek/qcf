@@ -18,8 +18,9 @@ class UserActionController : public QObject
 		void SetProject(qcfProjectViewModel* project) { m_project = project; }
 		void UpdateGeometry();
 private:
-	qcfViewer* m_viewer;
-	qcfProjectViewModel* m_project;
+	void ExecuteOnSelection(qcfCommandType command);
+	qcfViewer* m_viewer = nullptr;
+	qcfProjectViewModel* m_project = nullptr;
 	std::vector<qcfViewItem*> m_selectedItems;
 	QAction* m_addStationAction;
 	QAction* m_deleteItemAction;

@@ -34,7 +34,6 @@ void qcfSectionHeaderViewModel::ExecuteCommand(qcfCommandType command, qcfViewIt
 		newSection->Position(m_position);
 		AddChild(newSection);
 	}
-	RecalculatePosition();
 }
 
 std::vector<qcfCommandType> qcfSectionHeaderViewModel::SupportedCommands()
@@ -62,59 +61,49 @@ std::vector<qcfGeometry*> qcfSectionHeaderViewModel::GetSectionGeometries()
 	}
 	return geometries;
 }
-void qcfSectionHeaderViewModel::Position(qcfPoint3D position, bool reverse,double initialOffset) {
-	
+void qcfSectionHeaderViewModel::Position(qcfPoint3D position, bool reverse, double initialOffset)
+{
 	m_position = position;
-	int zVal = reverse;
-	gp_Vec vector(0, 0, zVal);
 
+	// A zero vector here would make gp_Dir throw Standard_ConstructionError.
+	const double sign = reverse ? -1.0 : 1.0;
+	const gp_Dir direction(0.0, 0.0, sign);
+
+	// The offset is applied once, before the first section.
 	qcfPoint3D currentPosition = m_position;
+	currentPosition.SetZ(currentPosition.Z() + sign * initialOffset);
 
 	for (int i = 0; i < rowCount(); ++i)
 	{
-		QStandardItem* item = child(i);
-
 		auto* section =
-			dynamic_cast<qcfSectionViewModel*>(item);
+			dynamic_cast<qcfSectionViewModel*>(child(i));
 
 		if (!section)
 			continue;
 
-		// Current section position
+		// Direction first, so the shape is built with the right axis.
+		section->Direction(direction);
 		section->Position(currentPosition);
-		section->Geometry()->Direction(vector);
-		// Get current section height
-		double height = section->Geometry()->Height();
 
-		// Move to the position of the next section
+		// Move to the start of the next section
 		currentPosition.SetZ(
-			currentPosition.Z() +
-			(height + initialOffset)
+			currentPosition.Z() + sign * section->Height()
 		);
 	}
 }
 
-void qcfSectionHeaderViewModel::RecalculatePosition()
+double qcfSectionHeaderViewModel::TotalHeight() const
 {
 	double height = 0.0;
-	double direction = 1;
-
-	if (m_direction)
-	{
-		direction = -1;
-	}
 
 	for (int i = 0; i < rowCount(); ++i)
 	{
-		QStandardItem* item = child(i);
-
-		if (auto* section = dynamic_cast<qcfSectionViewModel*>(item))
+		if (auto* section = dynamic_cast<qcfSectionViewModel*>(child(i)))
 		{
-			qcfPoint3D point = m_position;
-			point.SetZ(height);
-			height += ((section->Geometry()->Height())* direction);
+			height += section->Height();
 		}
 	}
+	return height;
 }
 
 TopoDS_Shape qcfSectionHeaderViewModel::GetCompoundShape()

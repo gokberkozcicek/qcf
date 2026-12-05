@@ -3,9 +3,9 @@
 #include <QMainWindow>
 #include "qcfProjectViewModel.h"
 #include <qcfProjectTreeView.h>
-#include <QTableWidget.h>
-#include <QTextEdit.h>
-#include <QLabel.h>
+#include <QTableWidget>
+#include <QTextEdit>
+#include <QLabel>
 #include "qcfViewer.h"
 #include <QItemSelection>
 #include <vector>
@@ -32,10 +32,10 @@ private:
     void createDockWidgets();
     QString m_projectName;
     QString m_projectFile;
-    qcfProjectTreeView* projectTree;
-    QTableWidget* propertiesTable;
+    qcfProjectTreeView* projectTree = nullptr;
+    QTableWidget* propertiesTable = nullptr;
 	std::shared_ptr<qcfProjectViewModel> m_projectViewModel;
     QStandardItemModel* m_treeModel = nullptr;
-	qcfViewer* m_viewer;
+	qcfViewer* m_viewer = nullptr;
 	std::unique_ptr<UserActionController> m_userActionController;
 };

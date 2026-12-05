@@ -45,6 +45,10 @@ void qcfAnnotationRenderer::DrawStationNumbers(
             shape,
             bbox);
 
+        // Bnd_Box::Get() throws on an empty box (e.g. no work piece sections)
+        if (bbox.IsVoid())
+            continue;
+
         Standard_Real xmin, ymin, zmin;
         Standard_Real xmax, ymax, zmax;
 
@@ -78,8 +82,6 @@ void qcfAnnotationRenderer::DrawStationNumbers(
     // ---------------------------------------------------------
     // Create station labels
     // ---------------------------------------------------------
-    int number = 0;
-
     for (const auto& station : project->GetStations())
     {
         if (!station)
@@ -99,6 +101,10 @@ void qcfAnnotationRenderer::DrawStationNumbers(
         BRepBndLib::Add(
             shape,
             bbox);
+
+        // Bnd_Box::Get() throws on an empty box (e.g. no work piece sections)
+        if (bbox.IsVoid())
+            continue;
 
         Standard_Real xmin, ymin, zmin;
         Standard_Real xmax, ymax, zmax;
@@ -128,7 +134,7 @@ void qcfAnnotationRenderer::DrawStationNumbers(
             vtkBillboardTextActor3D>::New();
 
         const std::string text =
-            std::to_string(number);
+            std::to_string(station->StationId());
 
         textActor->SetInput(
             text.c_str());
@@ -160,7 +166,5 @@ void qcfAnnotationRenderer::DrawStationNumbers(
         // ---------------------------------------------
         m_renderer->AddActor(
             textActor);
-
-        number++;
     }
 }

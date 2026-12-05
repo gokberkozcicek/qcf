@@ -3,6 +3,7 @@
 
 qcfTrapezodialSection::qcfTrapezodialSection()
 {
+	CreateShape();
 }
 
 qcfTrapezodialSection::qcfTrapezodialSection(double d1, double d2, double height)

@@ -7,6 +7,7 @@ class qcfCircularSection :public qcfSection
 		qcfCircularSection(double radius,double height);
 		~qcfCircularSection();
 		void CreateShape() override;
+		double Height() const override { return m_height; }
 private:
 	
 	double m_radius=5;

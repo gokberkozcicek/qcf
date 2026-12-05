@@ -11,7 +11,7 @@ qcfGeometry::~qcfGeometry()
 {
 }
 
-double qcfGeometry::Height()
+double qcfGeometry::Height() const
 {
     if (m_shape.IsNull())
         return 0.0;

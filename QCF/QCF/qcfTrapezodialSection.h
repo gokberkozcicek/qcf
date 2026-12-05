@@ -9,6 +9,7 @@ public:
     ~qcfTrapezodialSection();
 
     void CreateShape() override;
+    double Height() const override { return m_height; }
 
 private:
     double m_d1 = 8;
