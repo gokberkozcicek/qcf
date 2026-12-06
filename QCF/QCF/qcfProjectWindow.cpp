@@ -39,17 +39,11 @@ qcfProjectWindow::qcfProjectWindow(QWidget* parent)
 
 qcfProjectWindow::~qcfProjectWindow()
 {
-    // QStandardItemModel deletes the items it holds, but the project item is
-    // owned by a shared_ptr (project collection). Take it back out so it is
-    // not deleted twice.
+    // The tree model (and with it every item) is deleted with this window;
+    // stop listening to its selection first.
     if (projectTree && projectTree->selectionModel())
     {
         projectTree->selectionModel()->disconnect(this);
-    }
-
-    if (m_treeModel && m_treeModel->rowCount() > 0)
-    {
-        m_treeModel->takeRow(0);
     }
 }
 
@@ -257,21 +251,20 @@ QString qcfProjectWindow::projectFile() const
     return m_projectFile;
 }
 
-void qcfProjectWindow::SetProjectViewModel(
-    std::shared_ptr<qcfProjectViewModel> viewModel)
+void qcfProjectWindow::SetProject(
+    std::shared_ptr<qcfProject> project)
 {
-    if (!viewModel)
+    if (!project || m_project)
         return;
 
-    m_projectViewModel = viewModel;
-    m_userActionController->SetProject(m_projectViewModel.get());
+    m_project = project;
+    m_projectItem = new qcfProjectViewModel(m_project);
+    m_userActionController->SetProject(m_projectItem);
     m_userActionController->SetViewer(m_viewer);
-    // Temporary test station
-    m_projectViewModel->CreateStation();
 
     m_treeModel = new QStandardItemModel(this);
 
-    m_treeModel->appendRow(m_projectViewModel.get());
+    m_treeModel->appendRow(m_projectItem);
 
     projectTree->setModel(m_treeModel);
 

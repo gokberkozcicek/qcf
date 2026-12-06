@@ -1,12 +1,12 @@
 #pragma once
 #include "qcfCustomRenderer.h"
-#include <qcfProjectViewModel.h>
+#include "qcfProject.h"
 class qcfAnnotationRenderer:public qcfCustomRenderer
 {
 public:
 	qcfAnnotationRenderer();
 	~qcfAnnotationRenderer();
-	void DrawStationNumbers(qcfProjectViewModel* project);
+	void DrawStationNumbers(const qcfProject* project);
 	int StationFontSize = 40;
 };
 

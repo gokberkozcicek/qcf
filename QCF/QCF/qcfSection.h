@@ -43,6 +43,10 @@ class qcfSection
 			CreateShape();
 		}
 		virtual std::string TypeName() const { return "Section"; }
+		// Type id used in project files (see qcfSectionFactory).
+		virtual std::string TypeKey() const { return ""; }
+		const std::string& Name() const { return m_name; }
+		void SetName(const std::string& name) { m_name = name; }
 		// Editable dimensions, in display order.
 		virtual std::vector<qcfSectionParameter> Parameters() const { return {}; }
 		// Sets one dimension and rebuilds the shape. Returns false for an
@@ -56,5 +60,6 @@ class qcfSection
 protected:
 	std::shared_ptr<qcfGeometry> m_geometry;
 	qcfPoint3D m_position;
+	std::string m_name;
 };
 

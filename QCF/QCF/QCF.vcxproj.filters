@@ -76,9 +76,6 @@
     <ClCompile Include="qcfProjectViewModel.cpp">
       <Filter>ViewModel\Project</Filter>
     </ClCompile>
-    <ClCompile Include="qcfProjectCollectionViewModel.cpp">
-      <Filter>ViewModel\Project</Filter>
-    </ClCompile>
     <ClCompile Include="qcfStationViewModel.cpp">
       <Filter>ViewModel\Station</Filter>
     </ClCompile>
@@ -118,24 +115,9 @@
     <ClCompile Include="qcfPoint3D.cpp">
       <Filter>Core\Geometry</Filter>
     </ClCompile>
-    <ClCompile Include="qcfWorkPieceSectionsHeaderViewModel.cpp">
-      <Filter>ViewModel\Sections\Header</Filter>
-    </ClCompile>
     <ClCompile Include="qcfIdManager.cpp" />
     <ClCompile Include="qcfSectionViewModel.cpp">
       <Filter>ViewModel\Sections\Section</Filter>
-    </ClCompile>
-    <ClCompile Include="qcfSectionHeaderViewModel.cpp">
-      <Filter>ViewModel\Sections\Header</Filter>
-    </ClCompile>
-    <ClCompile Include="qcfCircularSectionViewModel.cpp">
-      <Filter>ViewModel\Sections\Section\Circular</Filter>
-    </ClCompile>
-    <ClCompile Include="qcfHexagonSectionViewModel.cpp">
-      <Filter>ViewModel\Sections\Section\Hexagon</Filter>
-    </ClCompile>
-    <ClCompile Include="qcfTrapezodialSectionViewModel.cpp">
-      <Filter>ViewModel\Sections\Section\Rectangular</Filter>
     </ClCompile>
     <ClCompile Include="qcfCircularSection.cpp">
       <Filter>Core\Sections</Filter>
@@ -165,9 +147,6 @@
     </QtMoc>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="qcfProjectCollectionViewModel.h">
-      <Filter>ViewModel\Project</Filter>
-    </ClInclude>
     <ClInclude Include="qcfProjectViewModel.h">
       <Filter>ViewModel\Project</Filter>
     </ClInclude>
@@ -201,27 +180,12 @@
     <ClInclude Include="qcfPoint3D.h">
       <Filter>Core\Geometry</Filter>
     </ClInclude>
-    <ClInclude Include="qcfSectionHeaderViewModel.h">
-      <Filter>ViewModel\Sections\Header</Filter>
-    </ClInclude>
-    <ClInclude Include="qcfWorkPieceSectionsHeaderViewModel.h">
-      <Filter>ViewModel\Sections\Header</Filter>
-    </ClInclude>
     <ClInclude Include="qcfSectionType.h">
       <Filter>Core\Sections</Filter>
     </ClInclude>
     <ClInclude Include="qcfIdManager.h" />
     <ClInclude Include="qcfSectionViewModel.h">
       <Filter>ViewModel\Sections\Section</Filter>
-    </ClInclude>
-    <ClInclude Include="qcfCircularSectionViewModel.h">
-      <Filter>ViewModel\Sections\Section\Circular</Filter>
-    </ClInclude>
-    <ClInclude Include="qcfHexagonSectionViewModel.h">
-      <Filter>ViewModel\Sections\Section\Hexagon</Filter>
-    </ClInclude>
-    <ClInclude Include="qcfTrapezodialSectionViewModel.h">
-      <Filter>ViewModel\Sections\Section\Rectangular</Filter>
     </ClInclude>
     <ClInclude Include="qcfCircularSection.h">
       <Filter>Core\Sections</Filter>

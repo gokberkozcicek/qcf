@@ -9,6 +9,7 @@ class qcfCircularSection :public qcfSection
 		void CreateShape() override;
 		double Height() const override { return m_height; }
 		std::string TypeName() const override { return "Cylinder"; }
+		std::string TypeKey() const override { return "cylinder"; }
 		std::vector<qcfSectionParameter> Parameters() const override;
 	protected:
 		bool ApplyParameter(const std::string& key, double value) override;

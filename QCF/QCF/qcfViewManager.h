@@ -10,7 +10,7 @@
 
 #include "qcfCADRenderer.h"
 #include "qcfAnnotationRenderer.h"
-#include "qcfProjectViewModel.h"
+#include "qcfProject.h"
 
 class qcfViewManager
 {
@@ -21,7 +21,7 @@ public:
     ~qcfViewManager();
 
     void SetProjectView(
-        qcfProjectViewModel* project,
+        const qcfProject* project,
         bool resetCamera = true);
 
     qcfCADRenderer* CADRenderer() const

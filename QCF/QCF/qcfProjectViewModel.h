@@ -1,25 +1,26 @@
 #pragma once
+#include <memory>
 #include "qcfViewItem.h"
-#include "qcfStationViewModel.h"
-class qcfProjectViewModel:public qcfViewItem
+#include "qcfProject.h"
+
+// Root tree item. The data lives in qcfProject (document model); the item
+// tree is built from it and kept in step by the commands.
+class qcfProjectViewModel : public qcfViewItem
 {
 public:
-	qcfProjectViewModel();
-	~qcfProjectViewModel();
+	explicit qcfProjectViewModel(std::shared_ptr<qcfProject> project);
+	~qcfProjectViewModel() override;
+
+	const std::shared_ptr<qcfProject>& Project() const { return m_project; }
 	void CreateStation();
-	std::vector<qcfCommandType> SupportedCommands()  override;
+	std::vector<qcfCommandType> SupportedCommands() override;
 	void ExecuteCommand(qcfCommandType command, qcfViewItem* item) override;
-	std::vector<qcfStationViewModel*> GetStations();
-	double DistanceBetweenStations() const { return m_distanceBetweenStations; }
-	void RenumberStations();
-	void RecalculatePositions();
 	qcfPropertyList Properties() override;
 	bool SetProperty(const std::string& key, const QVariant& value) override;
 	void DefaultIcon() override {
 		setIcon(QIcon(":/QCF/icons/folder.png"));
 	}
+
 private:
-	double m_distanceBetweenStations = 20.0;
-
+	std::shared_ptr<qcfProject> m_project;
 };
-

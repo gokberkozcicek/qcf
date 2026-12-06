@@ -102,13 +102,11 @@
   <ItemGroup>
     <ClCompile Include="qcfAnnotationRenderer.cpp" />
     <ClCompile Include="qcfCADRenderer.cpp" />
-    <ClCompile Include="qcfCircularSectionViewModel.cpp" />
     <ClCompile Include="qcfCustomActor.cpp" />
     <ClCompile Include="qcfCustomRenderer.cpp" />
     <ClCompile Include="qcfCircularSection.cpp" />
     <ClCompile Include="qcfGeometry.cpp" />
     <ClCompile Include="qcfHexagonSection.cpp" />
-    <ClCompile Include="qcfHexagonSectionViewModel.cpp" />
     <ClCompile Include="qcfIdManager.cpp" />
     <ClCompile Include="qcfMainWindow.cpp">
       <DynamicSource Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">input</DynamicSource>
@@ -117,19 +115,19 @@
       <QtMocFileName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">%(Filename).moc</QtMocFileName>
     </ClCompile>
     <ClCompile Include="qcfPoint3D.cpp" />
-    <ClCompile Include="qcfProjectCollectionViewModel.cpp" />
     <ClCompile Include="qcfProjectTreeView.cpp" />
     <ClCompile Include="qcfProjectViewModel.cpp" />
     <ClCompile Include="qcfProjectWindow.cpp" />
-    <ClCompile Include="qcfTrapezodialSectionViewModel.cpp" />
     <ClCompile Include="qcfSection.cpp" />
+    <ClCompile Include="qcfProjectSerializer.cpp" />
+    <ClCompile Include="qcfSectionFactory.cpp" />
+    <ClCompile Include="qcfProject.cpp" />
+    <ClCompile Include="qcfStation.cpp" />
     <ClCompile Include="qcfSectionViewModel.cpp" />
     <ClCompile Include="qcfStationViewModel.cpp" />
     <ClCompile Include="qcfViewer.cpp" />
     <ClCompile Include="qcfViewItem.cpp" />
     <ClCompile Include="qcfViewManager.cpp" />
-    <ClCompile Include="qcfWorkPieceSectionsHeaderViewModel.cpp" />
-    <ClCompile Include="qcfSectionHeaderViewModel.cpp" />
     <ClCompile Include="qcfTrapezodialSection.cpp" />
     <ClCompile Include="UserActionController.cpp" />
     <QtRcc Include="QCF.qrc" />
@@ -144,21 +142,20 @@
   <ItemGroup>
     <ClInclude Include="qcfAnnotationRenderer.h" />
     <ClInclude Include="qcfProperty.h" />
+    <ClInclude Include="qcfProjectSerializer.h" />
+    <ClInclude Include="qcfSectionFactory.h" />
+    <ClInclude Include="qcfProject.h" />
+    <ClInclude Include="qcfStation.h" />
     <ClInclude Include="qcfCADRenderer.h" />
-    <ClInclude Include="qcfCircularSectionViewModel.h" />
     <ClInclude Include="qcfCommandType.h" />
     <ClInclude Include="qcfCustomActor.h" />
     <ClInclude Include="qcfCustomRenderer.h" />
     <ClInclude Include="qcfCircularSection.h" />
     <ClInclude Include="qcfGeometry.h" />
     <ClInclude Include="qcfHexagonSection.h" />
-    <ClInclude Include="qcfHexagonSectionViewModel.h" />
     <ClInclude Include="qcfIdManager.h" />
     <ClInclude Include="qcfPoint3D.h" />
-    <ClInclude Include="qcfProjectCollectionViewModel.h" />
     <ClInclude Include="qcfTransferType.h" />
-    <ClInclude Include="qcfTrapezodialSectionViewModel.h" />
-    <ClInclude Include="qcfSectionHeaderViewModel.h" />
     <ClInclude Include="qcfTrapezodialSection.h" />
     <QtMoc Include="UserActionController.h" />
     <QtMoc Include="qcfProjectTreeView.h" />
@@ -170,7 +167,6 @@
     <QtMoc Include="qcfViewer.h" />
     <ClInclude Include="qcfViewItem.h" />
     <ClInclude Include="qcfViewManager.h" />
-    <ClInclude Include="qcfWorkPieceSectionsHeaderViewModel.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Condition="Exists('$(QtMsBuild)\qt.targets')">

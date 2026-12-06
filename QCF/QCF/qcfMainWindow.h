@@ -1,9 +1,12 @@
 #pragma once
 
 #include <QMainWindow>
-#include <qtabwidget.h>
-#include "qcfProjectCollectionViewModel.h"
+#include <QTabWidget>
 #include <memory>
+
+class qcfProject;
+class qcfProjectWindow;
+
 class qcfMainWindow : public QMainWindow
 {
     Q_OBJECT
@@ -21,8 +24,14 @@ private:
     void newProject();
     void openProject();
     void closeCurrentProject();
+    bool saveProject();
+    bool saveProjectAs();
+
+    qcfProjectWindow* currentProjectWindow() const;
+    // Opens a tab for the project; fileName may be empty (not saved yet).
+    void addProjectTab(std::shared_ptr<qcfProject> project, const QString& fileName);
+    bool saveProjectTo(qcfProjectWindow* window, const QString& fileName);
 
 private:
-    QTabWidget* projectTabs;
-	std::unique_ptr<qcfProjectCollectionViewModel> m_projectCollectionViewModel;
+    QTabWidget* projectTabs = nullptr;
 };

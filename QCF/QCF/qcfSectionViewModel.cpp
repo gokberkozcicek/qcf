@@ -1,24 +1,41 @@
 #include "qcfSectionViewModel.h"
-#include "BRepPrimAPI_MakeBox.hxx"
-#include "qcfCircularSection.h"
+#include "qcfStation.h"
 #include <Standard_Failure.hxx>
-qcfSectionViewModel::qcfSectionViewModel()
+
+qcfSectionViewModel::qcfSectionViewModel(std::shared_ptr<qcfSection> section, std::shared_ptr<qcfStation> station)
+	: m_section(std::move(section))
+	, m_station(station)
 {
-	Name("Cylinder");
-	m_section = std::make_shared<qcfCircularSection>();
+	setText(QString::fromStdString(m_section->Name()));
 	DefaultIcon();
 }
 
 qcfSectionViewModel::~qcfSectionViewModel()
 {
+}
 
+void qcfSectionViewModel::DefaultIcon()
+{
+	if (!m_section)
+		return;
+
+	const std::string type = m_section->TypeKey();
+	if (type == "cylinder")
+		setIcon(QIcon(":/QCF/icons/circular.png"));
+	else if (type == "cone")
+		setIcon(QIcon(":/QCF/icons/rectangular.png"));
+	else
+		setIcon(QIcon(":/QCF/icons/hexagon.png"));
 }
 
 void qcfSectionViewModel::ExecuteCommand(qcfCommandType command, qcfViewItem* item)
 {
-	if (command==qcfCommandType::DeleteItem)
+	Q_UNUSED(item);
+	if (command == qcfCommandType::DeleteItem)
 	{
-		DeleteItem(this);
+		if (auto station = m_station.lock())
+			station->RemoveSection(m_section.get());
+		DeleteItem(this); // deletes this item: nothing may follow
 	}
 }
 
@@ -41,14 +58,19 @@ qcfPropertyList qcfSectionViewModel::Properties()
 	}
 
 	properties.push_back(qcfProperty::Number("z", "Result", "Start Z (mm)", m_section->Position().Z(), false, -1e6));
-	properties.push_back(qcfProperty::Number("volume", "Result", "Volume (mm³)", Volume(), false));
+	properties.push_back(qcfProperty::Number("volume", "Result", "Volume (mm³)", m_section->Volume(), false));
 	return properties;
 }
 
 bool qcfSectionViewModel::SetProperty(const std::string& key, const QVariant& value)
 {
-	if (qcfViewItem::SetProperty(key, value))
+	if (key == "name")
+	{
+		if (!qcfViewItem::SetProperty(key, value))
+			return false;
+		m_section->SetName(text().toStdString());
 		return true;
+	}
 
 	bool ok = false;
 	const double number = value.toDouble(&ok);

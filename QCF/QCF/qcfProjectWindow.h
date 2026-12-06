@@ -33,7 +33,9 @@ public:
 
     QString projectName() const;
     QString projectFile() const;
-	void SetProjectViewModel(std::shared_ptr<qcfProjectViewModel> viewModel);
+	// Shows the project: builds the tree from it and draws it.
+	void SetProject(std::shared_ptr<qcfProject> project);
+	const std::shared_ptr<qcfProject>& Project() const { return m_project; }
 private slots:
     void onTreeSelectionChanged(const QItemSelection& selected, const QItemSelection& deselected);
     void onTreeContextMenuRequested(const QPoint& pos);
@@ -54,7 +56,8 @@ private:
     std::map<QtProperty*, std::string> m_propertyKeys;
     QPersistentModelIndex m_propertyIndex;
     bool m_propertyUpdating = false;
-	std::shared_ptr<qcfProjectViewModel> m_projectViewModel;
+	std::shared_ptr<qcfProject> m_project;      // document model, owned here
+	qcfProjectViewModel* m_projectItem = nullptr; // owned by m_treeModel
     QStandardItemModel* m_treeModel = nullptr;
 	qcfViewer* m_viewer = nullptr;
 	std::unique_ptr<UserActionController> m_userActionController;

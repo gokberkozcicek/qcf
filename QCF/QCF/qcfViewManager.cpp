@@ -137,7 +137,7 @@ qcfViewManager::~qcfViewManager()
 
 
 void qcfViewManager::SetProjectView(
-    qcfProjectViewModel* project,
+    const qcfProject* project,
     bool resetCamera)
 {
     if (!project)
@@ -145,12 +145,11 @@ void qcfViewManager::SetProjectView(
 
     m_cadRenderer->ClearAll();
 
-    for (const auto& station : project->GetStations())
+    for (const auto& station : project->Stations())
     {
-        if (!station)
-            continue;
-        TopoDS_Shape shape = station->GetUnionShape();
-        m_cadRenderer->AddTopoDS_Shape(shape);
+        const TopoDS_Shape shape = station->Shape();
+        if (!shape.IsNull())
+            m_cadRenderer->AddTopoDS_Shape(shape);
     }
     m_annotationRenderer->DrawStationNumbers(project);
     // Fit CAD geometry to the camera

@@ -18,7 +18,7 @@ qcfAnnotationRenderer::~qcfAnnotationRenderer()
 }
 
 void qcfAnnotationRenderer::DrawStationNumbers(
-    qcfProjectViewModel* project)
+    const qcfProject* project)
 {
     if (!project || !m_renderer)
         return;
@@ -28,13 +28,13 @@ void qcfAnnotationRenderer::DrawStationNumbers(
     // ---------------------------------------------------------
     double globalZMax = -std::numeric_limits<double>::max();
 
-    for (const auto& station : project->GetStations())
+    for (const auto& station : project->Stations())
     {
         if (!station)
             continue;
 
         TopoDS_Shape shape =
-            station->GetUnionShape();
+            station->Shape();
 
         if (shape.IsNull())
             continue;
@@ -82,13 +82,13 @@ void qcfAnnotationRenderer::DrawStationNumbers(
     // ---------------------------------------------------------
     // Create station labels
     // ---------------------------------------------------------
-    for (const auto& station : project->GetStations())
+    for (const auto& station : project->Stations())
     {
         if (!station)
             continue;
 
         TopoDS_Shape shape =
-            station->GetUnionShape();
+            station->Shape();
 
         if (shape.IsNull())
             continue;
@@ -134,7 +134,7 @@ void qcfAnnotationRenderer::DrawStationNumbers(
             vtkBillboardTextActor3D>::New();
 
         const std::string text =
-            std::to_string(station->StationId());
+            std::to_string(project->StationNumber(station.get()));
 
         textActor->SetInput(
             text.c_str());

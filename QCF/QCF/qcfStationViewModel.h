@@ -1,38 +1,31 @@
 #pragma once
 
+#include <memory>
 #include "qcfViewItem.h"
-#include "qcfWorkPieceSectionsHeaderViewModel.h"
-#include "qcfTransferType.h"
+#include "qcfStation.h"
 
-// One forming stage. Only the work piece is modelled (no tooling): its
-// sections are stacked from the station origin upwards (+Z).
+class qcfProject;
+
+// Tree item for one station; its children are the work piece sections.
+// The data lives in qcfStation (document model).
 class qcfStationViewModel : public qcfViewItem
 {
 public:
-    qcfStationViewModel();
+    qcfStationViewModel(std::shared_ptr<qcfStation> station, std::shared_ptr<qcfProject> project);
     ~qcfStationViewModel() override;
+
+    const std::shared_ptr<qcfStation>& Station() const { return m_station; }
     std::vector<qcfCommandType> SupportedCommands() override;
-    qcfTransferType TransferType;
-    void ExecuteCommand(
-        qcfCommandType command,
-        qcfViewItem* item) override;
+    void ExecuteCommand(qcfCommandType command, qcfViewItem* item) override;
     qcfPropertyList Properties() override;
-    int StationId() const { return m_stationId; }
-    void StationId(int id) { m_stationId = id; }
-    // Work piece shape of this station (null when it has no sections).
-    TopoDS_Shape GetUnionShape();
-    double WorkPieceVolume();
-    double WorkPieceHeight();
-    void Position(qcfPoint3D position)
-    {
-        m_position = position;
-        m_workPieceSectionsHeader->Position(position, false, 0.0);
-    }
+    bool SetProperty(const std::string& key, const QVariant& value) override;
     void DefaultIcon() override {
         setIcon(QIcon(":/QCF/icons/flag.png"));
     }
+
 private:
-    qcfWorkPieceSectionsHeaderViewModel* m_workPieceSectionsHeader = nullptr;
-    int m_stationId = 0;
-    qcfPoint3D m_position;
+    void AddSection(const char* typeKey);
+
+    std::shared_ptr<qcfStation> m_station;
+    std::weak_ptr<qcfProject> m_project;
 };

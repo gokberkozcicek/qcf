@@ -108,9 +108,8 @@ void UserActionController::UpdateGeometry(bool resetCamera)
     if (!m_project || !m_viewer)
         return;
 
-    m_project->RenumberStations();
-    m_project->RecalculatePositions();
-    m_viewer->ViewManager()->SetProjectView(m_project, resetCamera);
+    m_project->Project()->Layout();
+    m_viewer->ViewManager()->SetProjectView(m_project->Project().get(), resetCamera);
     emit ProjectChanged();
 }
 

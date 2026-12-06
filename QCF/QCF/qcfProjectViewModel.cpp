@@ -1,8 +1,12 @@
 #include "qcfProjectViewModel.h"
+#include "qcfStationViewModel.h"
 
-qcfProjectViewModel::qcfProjectViewModel()
+qcfProjectViewModel::qcfProjectViewModel(std::shared_ptr<qcfProject> project)
+	: m_project(std::move(project))
 {
-	Name("New Project");
+	setText(QString::fromStdString(m_project->Name()));
+	for (const auto& station : m_project->Stations())
+		AddChild(new qcfStationViewModel(station, m_project));
 	DefaultIcon();
 }
 
@@ -12,13 +16,8 @@ qcfProjectViewModel::~qcfProjectViewModel()
 
 void qcfProjectViewModel::CreateStation()
 {
-	auto* newStation = new qcfStationViewModel();
-
-	std::string stationName = "Station";
-	newStation->Name(stationName);
-	AddChild(newStation);
-	RenumberStations();
-	RecalculatePositions();
+	auto station = m_project->AddStation();
+	AddChild(new qcfStationViewModel(station, m_project));
 }
 
 std::vector<qcfCommandType> qcfProjectViewModel::SupportedCommands()
@@ -27,7 +26,6 @@ std::vector<qcfCommandType> qcfProjectViewModel::SupportedCommands()
 		qcfCommandType::CreateStation
 	};
 }
-
 
 void qcfProjectViewModel::ExecuteCommand(qcfCommandType command, qcfViewItem* item)
 {
@@ -38,52 +36,11 @@ void qcfProjectViewModel::ExecuteCommand(qcfCommandType command, qcfViewItem* it
 	}
 }
 
-std::vector<qcfStationViewModel*> qcfProjectViewModel::GetStations()
-{
-	std::vector<qcfStationViewModel*> stations;
-
-	for (int i = 0; i < rowCount(); ++i)
-	{
-		QStandardItem* item = child(i);
-
-		if (auto* station = dynamic_cast<qcfStationViewModel*>(item))
-		{
-			stations.push_back(station);
-		}
-	}
-
-	return stations;
-}
-
-void qcfProjectViewModel::RenumberStations()
-{
-	auto stations = GetStations();
-
-	for (size_t i = 0; i < stations.size(); ++i)
-	{
-
-		stations[i]->StationId(i+1);
-	}
-}
-
-void qcfProjectViewModel::RecalculatePositions()
-{
-	qcfPoint3D m_lastStationPoint;
-
-	auto stations = GetStations();
-
-	for (size_t i = 0; i < stations.size(); ++i)
-	{
-		stations[i]->Position(m_lastStationPoint);
-		m_lastStationPoint.SetX(m_lastStationPoint.X() + m_distanceBetweenStations);
-	}
-}
-
 qcfPropertyList qcfProjectViewModel::Properties()
 {
 	qcfPropertyList properties = qcfViewItem::Properties();
-	properties.push_back(qcfProperty::Number("stations", "General", "Stations", static_cast<double>(GetStations().size()), false, 0, 1e6, 0));
-	properties.push_back(qcfProperty::Number("distance", "Layout", "Distance between stations (mm)", m_distanceBetweenStations, true, 0.0));
+	properties.push_back(qcfProperty::Number("stations", "General", "Stations", static_cast<double>(m_project->Stations().size()), false, 0, 1e6, 0));
+	properties.push_back(qcfProperty::Number("distance", "Layout", "Distance between stations (mm)", m_project->DistanceBetweenStations(), true, 0.0));
 	return properties;
 }
 
@@ -92,10 +49,15 @@ bool qcfProjectViewModel::SetProperty(const std::string& key, const QVariant& va
 	if (key == "distance")
 	{
 		const double distance = value.toDouble();
-		if (distance < 0.0 || distance == m_distanceBetweenStations)
+		if (distance < 0.0 || distance == m_project->DistanceBetweenStations())
 			return false;
-		m_distanceBetweenStations = distance;
+		m_project->SetDistanceBetweenStations(distance);
 		return true;
 	}
-	return qcfViewItem::SetProperty(key, value);
+	if (key == "name" && qcfViewItem::SetProperty(key, value))
+	{
+		m_project->SetName(text().toStdString());
+		return true;
+	}
+	return false;
 }

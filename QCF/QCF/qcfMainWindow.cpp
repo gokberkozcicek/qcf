@@ -9,7 +9,11 @@
 #include <QStatusBar>
 #include <QTabWidget>
 #include <QToolBar>
-#include <qstyle.h>
+#include <QMessageBox>
+#include <QStyle>
+
+#include "qcfProject.h"
+#include "qcfProjectSerializer.h"
 qcfMainWindow::qcfMainWindow(QWidget* parent)
     : QMainWindow(parent)
 {
@@ -21,17 +25,10 @@ qcfMainWindow::qcfMainWindow(QWidget* parent)
     createToolBar();
     createCentralWidget();
     createStatusBar();
-	m_projectCollectionViewModel = std::make_unique<qcfProjectCollectionViewModel>();
 }
 
 qcfMainWindow::~qcfMainWindow()
 {
-    // Project windows hand their project item back to the collection when
-    // they are destroyed, so they must go before the collection does.
-    // (Members are destroyed before Qt deletes child widgets.)
-    // This also covers closed tabs whose deleteLater() has not run yet.
-    const auto projectWindows = findChildren<qcfProjectWindow*>();
-    qDeleteAll(projectWindows);
 }
 
 void qcfMainWindow::createCentralWidget()
@@ -138,11 +135,14 @@ void qcfMainWindow::createMenus()
 
     saveAction->setShortcut(QKeySequence::Save);
 
+    connect(saveAction, &QAction::triggered, this, &qcfMainWindow::saveProject);
+
     QAction* saveAsAction =
         fileMenu->addAction("Save &As...");
 
-    Q_UNUSED(saveAction);
-    Q_UNUSED(saveAsAction);
+    saveAsAction->setShortcut(QKeySequence::SaveAs);
+
+    connect(saveAsAction, &QAction::triggered, this, &qcfMainWindow::saveProjectAs);
 
     fileMenu->addSeparator();
 
@@ -299,8 +299,6 @@ void qcfMainWindow::createToolBar()
         "Create a new project"
     );
 
-    newAction->setShortcut(QKeySequence::New);
-
     connect(
         newAction,
         &QAction::triggered,
@@ -327,8 +325,6 @@ void qcfMainWindow::createToolBar()
     openAction->setToolTip(
         "Open a project"
     );
-
-    openAction->setShortcut(QKeySequence::Open);
 
     connect(
         openAction,
@@ -357,7 +353,7 @@ void qcfMainWindow::createToolBar()
         "Save current project"
     );
 
-    saveAction->setShortcut(QKeySequence::Save);
+    connect(saveAction, &QAction::triggered, this, &qcfMainWindow::saveProject);
 
     toolBar->addAction(saveAction);
 
@@ -382,10 +378,6 @@ void qcfMainWindow::createToolBar()
         "Close current project"
     );
 
-    closeAction->setShortcut(
-        QKeySequence(Qt::CTRL | Qt::Key_W)
-    );
-
     connect(
         closeAction,
         &QAction::triggered,
@@ -404,25 +396,14 @@ void qcfMainWindow::createStatusBar()
 
 void qcfMainWindow::newProject()
 {
-    
-    auto* project =
-        new qcfProjectWindow(this);
-
-    project->setProjectName("Untitled Project");
-	
-    int index =
-        projectTabs->addTab(
-            project,
-            "Untitled Project"
-        );
-
-    projectTabs->setCurrentIndex(index);
+    auto project = std::make_shared<qcfProject>();
+    project->AddStation();
+    addProjectTab(project, QString());
 
     statusBar()->showMessage(
         "New project created",
         3000
     );
-    project->SetProjectViewModel(m_projectCollectionViewModel->CreateNewProject("Untitled Project"));
 }
 
 void qcfMainWindow::openProject()
@@ -438,30 +419,97 @@ void qcfMainWindow::openProject()
     if (fileName.isEmpty())
         return;
 
-    QFileInfo fileInfo(fileName);
+    QString error;
+    std::shared_ptr<qcfProject> project = qcfProjectSerializer::Load(fileName, &error);
+    if (!project)
+    {
+        QMessageBox::warning(this, "Open QCF Project",
+            QString("Could not open %1:\n%2").arg(fileName, error));
+        return;
+    }
 
-    auto* project =
-        new qcfProjectWindow(this);
-
-    project->setProjectName(
-        fileInfo.completeBaseName()
-    );
-
-    project->setProjectFile(fileName);
-
-    int index =
-        projectTabs->addTab(
-            project,
-            fileInfo.fileName()
-        );
-
-    projectTabs->setCurrentIndex(index);
+    addProjectTab(project, fileName);
 
     statusBar()->showMessage(
         QString("Opened: %1")
         .arg(fileName),
         3000
     );
+}
+
+qcfProjectWindow* qcfMainWindow::currentProjectWindow() const
+{
+    return qobject_cast<qcfProjectWindow*>(projectTabs->currentWidget());
+}
+
+void qcfMainWindow::addProjectTab(std::shared_ptr<qcfProject> project, const QString& fileName)
+{
+    auto* window = new qcfProjectWindow(this);
+    window->SetProject(project);
+    window->setProjectFile(fileName);
+
+    const QString title = fileName.isEmpty()
+        ? QString::fromStdString(project->Name())
+        : QFileInfo(fileName).fileName();
+    window->setProjectName(title);
+
+    const int index = projectTabs->addTab(window, title);
+    projectTabs->setCurrentIndex(index);
+}
+
+bool qcfMainWindow::saveProjectTo(qcfProjectWindow* window, const QString& fileName)
+{
+    QString error;
+    if (!qcfProjectSerializer::Save(*window->Project(), fileName, &error))
+    {
+        QMessageBox::warning(this, "Save QCF Project",
+            QString("Could not save %1:\n%2").arg(fileName, error));
+        return false;
+    }
+
+    window->setProjectFile(fileName);
+    const QString title = QFileInfo(fileName).fileName();
+    window->setProjectName(title);
+    const int index = projectTabs->indexOf(window);
+    if (index >= 0)
+        projectTabs->setTabText(index, title);
+
+    statusBar()->showMessage(QString("Saved: %1").arg(fileName), 3000);
+    return true;
+}
+
+bool qcfMainWindow::saveProject()
+{
+    qcfProjectWindow* window = currentProjectWindow();
+    if (!window)
+        return false;
+
+    if (window->projectFile().isEmpty())
+        return saveProjectAs();
+
+    return saveProjectTo(window, window->projectFile());
+}
+
+bool qcfMainWindow::saveProjectAs()
+{
+    qcfProjectWindow* window = currentProjectWindow();
+    if (!window)
+        return false;
+
+    const QString fileName =
+        QFileDialog::getSaveFileName(
+            this,
+            "Save QCF Project",
+            window->projectFile().isEmpty()
+                ? QString::fromStdString(window->Project()->Name()) + ".qcf"
+                : window->projectFile(),
+            "QCF Project (*.qcf)"
+        );
+
+    if (fileName.isEmpty())
+        return false;
+
+    return saveProjectTo(window, fileName);
 }
 
 void qcfMainWindow::closeCurrentProject()
