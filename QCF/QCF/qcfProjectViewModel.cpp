@@ -79,4 +79,23 @@ void qcfProjectViewModel::RecalculatePositions()
 	}
 }
 
+qcfPropertyList qcfProjectViewModel::Properties()
+{
+	qcfPropertyList properties = qcfViewItem::Properties();
+	properties.push_back(qcfProperty::Number("stations", "General", "Stations", static_cast<double>(GetStations().size()), false, 0, 1e6, 0));
+	properties.push_back(qcfProperty::Number("distance", "Layout", "Distance between stations (mm)", m_distanceBetweenStations, true, 0.0));
+	return properties;
+}
 
+bool qcfProjectViewModel::SetProperty(const std::string& key, const QVariant& value)
+{
+	if (key == "distance")
+	{
+		const double distance = value.toDouble();
+		if (distance < 0.0 || distance == m_distanceBetweenStations)
+			return false;
+		m_distanceBetweenStations = distance;
+		return true;
+	}
+	return qcfViewItem::SetProperty(key, value);
+}

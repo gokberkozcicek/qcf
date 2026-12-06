@@ -16,7 +16,12 @@ class UserActionController : public QObject
 		void ShowContextMenu(QMenu& menu);
 		void SetViewer(qcfViewer* viewer) { m_viewer=viewer; }
 		void SetProject(qcfProjectViewModel* project) { m_project = project; }
-		void UpdateGeometry();
+		// Recomputes station positions and redraws. resetCamera = false keeps
+		// the view, e.g. while dimensions are edited in the property grid.
+		void UpdateGeometry(bool resetCamera = true);
+signals:
+	// Emitted after every model change, once the view is redrawn.
+	void ProjectChanged();
 private:
 	void ExecuteOnSelection(qcfCommandType command);
 	qcfViewer* m_viewer = nullptr;

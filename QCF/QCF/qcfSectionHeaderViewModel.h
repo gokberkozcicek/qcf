@@ -14,6 +14,8 @@ class qcfSectionHeaderViewModel: public qcfViewItem
 		// reverse == false grows towards +Z, reverse == true towards -Z.
 		virtual void Position(qcfPoint3D position, bool reverse, double initialOffset);
 		double TotalHeight() const;
+		double TotalVolume() const;
+		qcfPropertyList Properties() override;
 protected:
 	qcfPoint3D m_position;
 };

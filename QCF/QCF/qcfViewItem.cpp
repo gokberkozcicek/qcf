@@ -32,3 +32,21 @@ void qcfViewItem::Name(const std::string& name)
 {
     setText(QString::fromStdString(name));
 }
+
+qcfPropertyList qcfViewItem::Properties()
+{
+    return { qcfProperty::Text("name", "General", "Name", text(), true) };
+}
+
+bool qcfViewItem::SetProperty(const std::string& key, const QVariant& value)
+{
+    if (key == "name")
+    {
+        const QString name = value.toString().trimmed();
+        if (name.isEmpty() || name == text())
+            return false;
+        setText(name);
+        return true;
+    }
+    return false;
+}

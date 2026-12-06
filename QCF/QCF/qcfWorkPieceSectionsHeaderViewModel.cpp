@@ -2,7 +2,7 @@
 #include "qcfCircularSectionViewModel.h"
 qcfWorkPieceSectionsHeaderViewModel::qcfWorkPieceSectionsHeaderViewModel()
 {
-	Name("Work Piece Sections");
+	Name("Work Piece");
 	qcfCircularSectionViewModel* newSection = new qcfCircularSectionViewModel();
 	newSection->Position(m_position);
 	AddChild(newSection);

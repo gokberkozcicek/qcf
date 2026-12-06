@@ -10,6 +10,11 @@ public:
 
     void CreateShape() override;
     double Height() const override { return m_height; }
+    std::string TypeName() const override { return "Hexagon"; }
+    std::vector<qcfSectionParameter> Parameters() const override;
+
+protected:
+    bool ApplyParameter(const std::string& key, double value) override;
 
 private:
     double m_sw = 12;

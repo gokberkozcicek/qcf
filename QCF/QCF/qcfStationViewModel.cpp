@@ -1,18 +1,12 @@
 #include "qcfStationViewModel.h"
-#include "BRepAlgoAPI_Cut.hxx"
+#include "qcfProjectViewModel.h"
+
 qcfStationViewModel::qcfStationViewModel()
 {
-	Name("New Station");
-	setText("New Station");
+    Name("New Station");
     TransferType = qcfTransferType::Direct;
-	// 2. Alt baþlýklarý ham pointer olarak oluþturun
-	m_punchSectionsHeader = new qcfPunchSectionsHeaderViewModel();
-	m_workPieceSectionsHeader = new qcfWorkPieceSectionsHeaderViewModel();
-	m_dieSectionsHeader = new qcfDieSectionsHeaderViewModel();
-
-	AddChild(m_punchSectionsHeader);
-	AddChild(m_workPieceSectionsHeader);
-	AddChild(m_dieSectionsHeader);
+    m_workPieceSectionsHeader = new qcfWorkPieceSectionsHeaderViewModel();
+    AddChild(m_workPieceSectionsHeader);
     DefaultIcon();
 }
 
@@ -22,49 +16,61 @@ qcfStationViewModel::~qcfStationViewModel()
 
 std::vector<qcfCommandType> qcfStationViewModel::SupportedCommands()
 {
-	return std::vector<qcfCommandType>{qcfCommandType::DeleteItem};
+    return std::vector<qcfCommandType>{qcfCommandType::DeleteItem};
 }
 
 void qcfStationViewModel::ExecuteCommand(qcfCommandType command, qcfViewItem* item)
 {
     if (command == qcfCommandType::DeleteItem)
     {
-		DeleteItem(item);
+        DeleteItem(item);
     }
 }
 
 TopoDS_Shape qcfStationViewModel::GetUnionShape()
 {
-    
-    TopoDS_Shape workPiece =m_workPieceSectionsHeader->GetCompoundShape();
-
-    TopoDS_Shape punch =m_punchSectionsHeader->GetCompoundShape();
-
-    TopoDS_Shape die =m_dieSectionsHeader->GetCompoundShape();
-
     // An empty compound (all work piece sections deleted) is not IsNull().
-    if (workPiece.IsNull() || m_workPieceSectionsHeader->rowCount() == 0)
+    if (m_workPieceSectionsHeader->rowCount() == 0)
         return TopoDS_Shape();
 
-    if (!punch.IsNull())
+    return m_workPieceSectionsHeader->GetCompoundShape();
+}
+
+double qcfStationViewModel::WorkPieceVolume()
+{
+    return m_workPieceSectionsHeader->TotalVolume();
+}
+
+double qcfStationViewModel::WorkPieceHeight()
+{
+    return m_workPieceSectionsHeader->TotalHeight();
+}
+
+qcfPropertyList qcfStationViewModel::Properties()
+{
+    qcfPropertyList properties = qcfViewItem::Properties();
+    properties.push_back(qcfProperty::Number("stationId", "General", "Station no", m_stationId, false, 0, 1e6, 0));
+
+    const double volume = WorkPieceVolume();
+    properties.push_back(qcfProperty::Number("height", "Work piece", "Height (mm)", WorkPieceHeight(), false));
+    properties.push_back(qcfProperty::Number("volume", "Work piece", "Volume (mmÂ³)", volume, false));
+
+    // Cold forging keeps the volume: show the change against the station before.
+    qcfStationViewModel* previous = nullptr;
+    if (auto* project = dynamic_cast<qcfProjectViewModel*>(parent()))
     {
-        BRepAlgoAPI_Cut cut(workPiece, punch);
-
-        if (!cut.IsDone())
-            return TopoDS_Shape();
-
-        workPiece = cut.Shape();
+        for (qcfStationViewModel* station : project->GetStations())
+        {
+            if (station == this)
+                break;
+            previous = station;
+        }
     }
-
-    if (!die.IsNull())
+    if (previous)
     {
-        BRepAlgoAPI_Cut cut(workPiece, die);
-
-        if (!cut.IsDone())
-            return TopoDS_Shape();
-
-        workPiece = cut.Shape();
+        const double previousVolume = previous->WorkPieceVolume();
+        const double change = previousVolume > 0.0 ? (volume - previousVolume) / previousVolume * 100.0 : 0.0;
+        properties.push_back(qcfProperty::Number("volumeChange", "Work piece", "Volume vs previous station (%)", change, false, -1e6, 1e6, 2));
     }
-
-    return workPiece;
+    return properties;
 }

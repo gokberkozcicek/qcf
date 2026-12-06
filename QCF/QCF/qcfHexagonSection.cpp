@@ -77,3 +77,18 @@ void qcfHexagonSection::CreateShape()
 
     m_geometry->SetShape(hexagonShape);
 }
+
+std::vector<qcfSectionParameter> qcfHexagonSection::Parameters() const
+{
+    return {
+        { "sw", "Width across flats SW", m_sw },
+        { "height", "Height L", m_height },
+    };
+}
+
+bool qcfHexagonSection::ApplyParameter(const std::string& key, double value)
+{
+    if (key == "sw") { m_sw = value; return true; }
+    if (key == "height") { m_height = value; return true; }
+    return false;
+}

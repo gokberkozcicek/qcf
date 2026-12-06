@@ -8,7 +8,12 @@
 #include <QTableWidget>
 #include <QTextEdit>
 #include <QTreeView>
+#include <QTimer>
 
+#include <qttreepropertybrowser.h>
+#include <qtvariantproperty.h>
+
+#include <utility>
 
 
 qcfProjectWindow::qcfProjectWindow(QWidget* parent)
@@ -22,7 +27,14 @@ qcfProjectWindow::qcfProjectWindow(QWidget* parent)
 
     createDockWidgets();
 	m_userActionController = std::make_unique<UserActionController>();
-    
+
+    // Adding or deleting from the context menu changes heights and volumes.
+    connect(
+        m_userActionController.get(),
+        &UserActionController::ProjectChanged,
+        this,
+        &qcfProjectWindow::RefreshPropertyValues
+    );
 }
 
 qcfProjectWindow::~qcfProjectWindow()
@@ -52,7 +64,7 @@ void qcfProjectWindow::onTreeSelectionChanged(
 
     const QModelIndexList indexes = projectTree->selectionModel()->selectedIndexes();
 
-    // QStandardItemModel kullandýðýnýzý varsayarsak:
+    // QStandardItemModel kullandÄ±ÄŸÄ±nÄ±zÄ± varsayarsak:
     auto* model = qobject_cast<QStandardItemModel*>(projectTree->model());
     if (!model)
         return;
@@ -62,21 +74,164 @@ void qcfProjectWindow::onTreeSelectionChanged(
         if (!index.isValid())
             continue;
 
-        // TreeView'larda her satýr için birden fazla kolon seçildiyse 
-        // mükerrer kayýt eklememek için sadece 0. kolonu baz alýn
+        // TreeView'larda her satÄ±r iÃ§in birden fazla kolon seÃ§ildiyse 
+        // mÃ¼kerrer kayÄ±t eklememek iÃ§in sadece 0. kolonu baz alÄ±n
         if (index.column() != 0)
             continue;
 
-        // QModelIndex'ten doðru QStandardItem'ý çekin
+        // QModelIndex'ten doÄŸru QStandardItem'Ä± Ã§ekin
         QStandardItem* rawItem = model->itemFromIndex(index);
 
-        // Güvenli dönüþüm (dynamic_cast kullanýmý vtable hatasýný engeller)
+        // GÃ¼venli dÃ¶nÃ¼ÅŸÃ¼m (dynamic_cast kullanÄ±mÄ± vtable hatasÄ±nÄ± engeller)
         auto* item = dynamic_cast<qcfViewItem*>(rawItem);
         if (item)
         {
             m_userActionController->GetSelectedItems().push_back(item);
         }
     }
+
+    ShowProperties();
+}
+
+qcfViewItem* qcfProjectWindow::PropertyItem() const
+{
+    if (!m_propertyIndex.isValid() || !m_treeModel)
+        return nullptr;
+
+    return dynamic_cast<qcfViewItem*>(m_treeModel->itemFromIndex(m_propertyIndex));
+}
+
+void qcfProjectWindow::ShowProperties()
+{
+    m_propertyUpdating = true;
+    m_propertyBrowser->clear();
+    m_propertyManager->clear();
+    m_propertyKeys.clear();
+    m_propertyIndex = QPersistentModelIndex();
+
+    const auto& selected = m_userActionController->GetSelectedItems();
+    qcfViewItem* item = selected.size() == 1 ? selected.front() : nullptr;
+    if (!item)
+    {
+        m_propertyUpdating = false;
+        return;
+    }
+    m_propertyIndex = QPersistentModelIndex(item->index());
+
+    // Groups keep the order in which the item lists them.
+    std::vector<std::pair<QString, QtProperty*>> groups;
+    for (const qcfProperty& row : item->Properties())
+    {
+        QtProperty* group = nullptr;
+        for (const auto& entry : groups)
+        {
+            if (entry.first == row.group)
+                group = entry.second;
+        }
+        if (!group)
+        {
+            group = m_propertyManager->addProperty(QtVariantPropertyManager::groupTypeId(), row.group);
+            m_propertyBrowser->addProperty(group);
+            groups.emplace_back(row.group, group);
+        }
+
+        QtVariantProperty* property = nullptr;
+        if (!row.choices.isEmpty())
+        {
+            property = m_propertyManager->addProperty(QtVariantPropertyManager::enumTypeId(), row.name);
+            property->setAttribute(QLatin1String("enumNames"), row.choices);
+            property->setValue(row.value.toInt());
+        }
+        else if (row.editable && row.value.typeId() == QMetaType::Double)
+        {
+            property = m_propertyManager->addProperty(QMetaType::Double, row.name);
+            property->setAttribute(QLatin1String("minimum"), row.minimum);
+            property->setAttribute(QLatin1String("maximum"), row.maximum);
+            property->setAttribute(QLatin1String("decimals"), row.decimals);
+            property->setAttribute(QLatin1String("singleStep"), row.step);
+            property->setValue(row.value);
+        }
+        else
+        {
+            // Read-only numbers are shown as formatted text.
+            property = m_propertyManager->addProperty(QMetaType::QString, row.name);
+            property->setValue(row.value.typeId() == QMetaType::Double
+                ? QString::number(row.value.toDouble(), 'f', row.decimals)
+                : row.value.toString());
+        }
+
+        // This QtPropertyBrowser build has no "readOnly" attribute.
+        property->setEnabled(row.editable);
+        m_propertyKeys[property] = row.key;
+        group->addSubProperty(property);
+    }
+
+    for (QtBrowserItem* browserItem : m_propertyBrowser->topLevelItems())
+        m_propertyBrowser->setExpanded(browserItem, true);
+
+    m_propertyUpdating = false;
+}
+
+void qcfProjectWindow::RefreshPropertyValues()
+{
+    qcfViewItem* item = PropertyItem();
+    if (!item)
+    {
+        if (!m_propertyKeys.empty())
+            ShowProperties();
+        return;
+    }
+
+    const qcfPropertyList rows = item->Properties();
+
+    // A row appeared or disappeared: build the grid again.
+    if (rows.size() != m_propertyKeys.size())
+    {
+        ShowProperties();
+        return;
+    }
+
+    m_propertyUpdating = true;
+    for (const auto& [property, key] : m_propertyKeys)
+    {
+        for (const qcfProperty& row : rows)
+        {
+            if (row.key != key)
+                continue;
+
+            auto* variant = m_propertyManager->variantProperty(property);
+            if (!variant)
+                break;
+
+            if (variant->propertyType() == QMetaType::QString && row.value.typeId() == QMetaType::Double)
+                variant->setValue(QString::number(row.value.toDouble(), 'f', row.decimals));
+            else
+                variant->setValue(row.value);
+            break;
+        }
+    }
+    m_propertyUpdating = false;
+}
+
+void qcfProjectWindow::onPropertyValueChanged(QtProperty* property, const QVariant& value)
+{
+    if (m_propertyUpdating)
+        return;
+
+    const auto it = m_propertyKeys.find(property);
+    qcfViewItem* item = PropertyItem();
+    if (it == m_propertyKeys.end() || !item)
+        return;
+
+    if (item->SetProperty(it->second, value))
+    {
+        // Keep the camera where the user put it while editing.
+        m_userActionController->UpdateGeometry(false);
+    }
+
+    // Derived rows (volume, positions) change, and a refused value is put
+    // back. Deferred: the editor that sent this signal is still running.
+    QTimer::singleShot(0, this, &qcfProjectWindow::RefreshPropertyValues);
 }
 void qcfProjectWindow::setProjectName(
     const QString& name)
@@ -141,6 +296,9 @@ void qcfProjectWindow::SetProjectViewModel(
         this,
         &qcfProjectWindow::onTreeSelectionChanged
     );
+
+    // Draw the initial station.
+    m_userActionController->UpdateGeometry();
 }
 
 void qcfProjectWindow::onTreeContextMenuRequested(const QPoint& pos)
@@ -215,30 +373,25 @@ void qcfProjectWindow::createDockWidgets()
         Qt::LeftDockWidgetArea
     );
 
-    propertiesTable =
-        new QTableWidget(
-            propertiesDock
-        );
+    m_propertyBrowser = new QtTreePropertyBrowser(propertiesDock);
+    m_propertyBrowser->setPropertiesWithoutValueMarked(true);
+    m_propertyBrowser->setHeaderVisible(true);
+    m_propertyBrowser->setResizeMode(QtTreePropertyBrowser::Interactive);
+    m_propertyBrowser->setSplitterPosition(170);
 
-    propertiesTable->setColumnCount(2);
+    m_propertyManager = new QtVariantPropertyManager(this);
+    m_propertyFactory = new QtVariantEditorFactory(this);
+    m_propertyBrowser->setFactoryForManager(m_propertyManager, m_propertyFactory);
 
-    propertiesTable->setHorizontalHeaderLabels(
-        {
-            "Property",
-            "Value"
-        }
-    );
-
-    propertiesTable
-        ->horizontalHeader()
-        ->setStretchLastSection(true);
-
-    propertiesTable->setEditTriggers(
-        QAbstractItemView::NoEditTriggers
+    connect(
+        m_propertyManager,
+        &QtVariantPropertyManager::valueChanged,
+        this,
+        &qcfProjectWindow::onPropertyValueChanged
     );
 
     propertiesDock->setWidget(
-        propertiesTable
+        m_propertyBrowser
     );
 
     addDockWidget(

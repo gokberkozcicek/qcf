@@ -13,6 +13,8 @@ public:
 	double DistanceBetweenStations() const { return m_distanceBetweenStations; }
 	void RenumberStations();
 	void RecalculatePositions();
+	qcfPropertyList Properties() override;
+	bool SetProperty(const std::string& key, const QVariant& value) override;
 	void DefaultIcon() override {
 		setIcon(QIcon(":/QCF/icons/folder.png"));
 	}

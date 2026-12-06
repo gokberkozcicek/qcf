@@ -1,11 +1,11 @@
 #pragma once
 
 #include "qcfViewItem.h"
-#include "qcfPunchSectionsHeaderViewModel.h"
 #include "qcfWorkPieceSectionsHeaderViewModel.h"
-#include "qcfDieSectionsHeaderViewModel.h"
 #include "qcfTransferType.h"
 
+// One forming stage. Only the work piece is modelled (no tooling): its
+// sections are stacked from the station origin upwards (+Z).
 class qcfStationViewModel : public qcfViewItem
 {
 public:
@@ -16,27 +16,23 @@ public:
     void ExecuteCommand(
         qcfCommandType command,
         qcfViewItem* item) override;
-	int StationId() const { return m_stationId; }
-	void StationId(int id) { m_stationId = id; }
-	TopoDS_Shape GetUnionShape();
+    qcfPropertyList Properties() override;
+    int StationId() const { return m_stationId; }
+    void StationId(int id) { m_stationId = id; }
+    // Work piece shape of this station (null when it has no sections).
+    TopoDS_Shape GetUnionShape();
+    double WorkPieceVolume();
+    double WorkPieceHeight();
     void Position(qcfPoint3D position)
     {
         m_position = position;
-        // Work piece: from the station origin upwards (+Z).
-        // Punch: stacked on top of the work piece (+Z).
-        // Die: from the station origin downwards (-Z).
-        double wpHeight = m_workPieceSectionsHeader->GetWorkpieceHeight();
         m_workPieceSectionsHeader->Position(position, false, 0.0);
-        m_punchSectionsHeader->Position(position, false, wpHeight);
-        m_dieSectionsHeader->Position(position, true, 0.0);
     }
     void DefaultIcon() override {
         setIcon(QIcon(":/QCF/icons/flag.png"));
     }
 private:
-    qcfPunchSectionsHeaderViewModel* m_punchSectionsHeader = nullptr;
     qcfWorkPieceSectionsHeaderViewModel* m_workPieceSectionsHeader = nullptr;
-    qcfDieSectionsHeaderViewModel* m_dieSectionsHeader = nullptr;
-	int m_stationId = 0;
+    int m_stationId = 0;
     qcfPoint3D m_position;
 };

@@ -137,7 +137,8 @@ qcfViewManager::~qcfViewManager()
 
 
 void qcfViewManager::SetProjectView(
-    qcfProjectViewModel* project)
+    qcfProjectViewModel* project,
+    bool resetCamera)
 {
     if (!project)
         return;
@@ -153,7 +154,15 @@ void qcfViewManager::SetProjectView(
     }
     m_annotationRenderer->DrawStationNumbers(project);
     // Fit CAD geometry to the camera
-    m_baseRenderer->ResetCamera();
+    if (resetCamera)
+    {
+        m_baseRenderer->ResetCamera();
+    }
+    else
+    {
+        // Geometry may have grown: keep the view, only fix the clipping range.
+        m_baseRenderer->ResetCameraClippingRange();
+    }
     
     m_renderWindow->Render();
 }

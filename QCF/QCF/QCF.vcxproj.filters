@@ -118,12 +118,6 @@
     <ClCompile Include="qcfPoint3D.cpp">
       <Filter>Core\Geometry</Filter>
     </ClCompile>
-    <ClCompile Include="qcfDieSectionsHeaderViewModel.cpp">
-      <Filter>ViewModel\Sections\Header</Filter>
-    </ClCompile>
-    <ClCompile Include="qcfPunchSectionsHeaderViewModel.cpp">
-      <Filter>ViewModel\Sections\Header</Filter>
-    </ClCompile>
     <ClCompile Include="qcfWorkPieceSectionsHeaderViewModel.cpp">
       <Filter>ViewModel\Sections\Header</Filter>
     </ClCompile>
@@ -206,12 +200,6 @@
     </ClInclude>
     <ClInclude Include="qcfPoint3D.h">
       <Filter>Core\Geometry</Filter>
-    </ClInclude>
-    <ClInclude Include="qcfDieSectionsHeaderViewModel.h">
-      <Filter>ViewModel\Sections\Header</Filter>
-    </ClInclude>
-    <ClInclude Include="qcfPunchSectionsHeaderViewModel.h">
-      <Filter>ViewModel\Sections\Header</Filter>
     </ClInclude>
     <ClInclude Include="qcfSectionHeaderViewModel.h">
       <Filter>ViewModel\Sections\Header</Filter>

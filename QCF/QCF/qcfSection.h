@@ -2,6 +2,18 @@
 #include "qcfGeometry.h"
 #include "qcfSectionType.h"
 #include "qcfPoint3D.h"
+#include <string>
+#include <vector>
+
+// An editable dimension of a section (mm).
+struct qcfSectionParameter
+{
+	std::string key;   // stable id, e.g. "diameter"
+	std::string name;  // label, e.g. "Diameter D"
+	double value = 0.0;
+	double minimum = 0.01;
+};
+
 class qcfSection
 {
 	public:
@@ -30,6 +42,17 @@ class qcfSection
 			m_geometry->Direction(direction);
 			CreateShape();
 		}
+		virtual std::string TypeName() const { return "Section"; }
+		// Editable dimensions, in display order.
+		virtual std::vector<qcfSectionParameter> Parameters() const { return {}; }
+		// Sets one dimension and rebuilds the shape. Returns false for an
+		// unknown key or a value below the parameter's minimum.
+		bool SetParameter(const std::string& key, double value);
+		// Volume of the current shape (mm3).
+		double Volume() const;
+	protected:
+		// Writes the value into the member behind key; false if unknown.
+		virtual bool ApplyParameter(const std::string& key, double value) { return false; }
 protected:
 	std::shared_ptr<qcfGeometry> m_geometry;
 	qcfPoint3D m_position;

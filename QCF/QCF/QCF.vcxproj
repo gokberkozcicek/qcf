@@ -65,10 +65,10 @@
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\libs\OCCT-7_9_1\install\inc;C:\libs\VTK-9.4.1\install\include\vtk-9.4;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\libs\OCCT-7_9_1\install\inc;C:\libs\VTK-9.4.1\install\include\vtk-9.4;C:\libs\QtPropertyBrowser\install\include\QtPropertyBrowser;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>C:\libs\VTK-9.4.1\install\lib\*d.lib;C:\libs\OCCT-7_9_1\install\win64\vc14\libd\*.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>C:\libs\VTK-9.4.1\install\lib\*d.lib;C:\libs\OCCT-7_9_1\install\win64\vc14\libd\*.lib;C:\libs\QtPropertyBrowser\install\libd\QtPropertyBrowser.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'" Label="Configuration">
@@ -106,7 +106,6 @@
     <ClCompile Include="qcfCustomActor.cpp" />
     <ClCompile Include="qcfCustomRenderer.cpp" />
     <ClCompile Include="qcfCircularSection.cpp" />
-    <ClCompile Include="qcfDieSectionsHeaderViewModel.cpp" />
     <ClCompile Include="qcfGeometry.cpp" />
     <ClCompile Include="qcfHexagonSection.cpp" />
     <ClCompile Include="qcfHexagonSectionViewModel.cpp" />
@@ -122,7 +121,6 @@
     <ClCompile Include="qcfProjectTreeView.cpp" />
     <ClCompile Include="qcfProjectViewModel.cpp" />
     <ClCompile Include="qcfProjectWindow.cpp" />
-    <ClCompile Include="qcfPunchSectionsHeaderViewModel.cpp" />
     <ClCompile Include="qcfTrapezodialSectionViewModel.cpp" />
     <ClCompile Include="qcfSection.cpp" />
     <ClCompile Include="qcfSectionViewModel.cpp" />
@@ -145,13 +143,13 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="qcfAnnotationRenderer.h" />
+    <ClInclude Include="qcfProperty.h" />
     <ClInclude Include="qcfCADRenderer.h" />
     <ClInclude Include="qcfCircularSectionViewModel.h" />
     <ClInclude Include="qcfCommandType.h" />
     <ClInclude Include="qcfCustomActor.h" />
     <ClInclude Include="qcfCustomRenderer.h" />
     <ClInclude Include="qcfCircularSection.h" />
-    <ClInclude Include="qcfDieSectionsHeaderViewModel.h" />
     <ClInclude Include="qcfGeometry.h" />
     <ClInclude Include="qcfHexagonSection.h" />
     <ClInclude Include="qcfHexagonSectionViewModel.h" />
@@ -165,7 +163,6 @@
     <QtMoc Include="UserActionController.h" />
     <QtMoc Include="qcfProjectTreeView.h" />
     <ClInclude Include="qcfProjectViewModel.h" />
-    <ClInclude Include="qcfPunchSectionsHeaderViewModel.h" />
     <ClInclude Include="qcfSection.h" />
     <ClInclude Include="qcfSectionType.h" />
     <ClInclude Include="qcfSectionViewModel.h" />

@@ -35,3 +35,18 @@ void qcfCircularSection::CreateShape()
     m_geometry->SetShape(cylinderShape);
 
 }
+
+std::vector<qcfSectionParameter> qcfCircularSection::Parameters() const
+{
+	return {
+		{ "diameter", "Diameter D", 2.0 * m_radius },
+		{ "height", "Height L", m_height },
+	};
+}
+
+bool qcfCircularSection::ApplyParameter(const std::string& key, double value)
+{
+	if (key == "diameter") { m_radius = value / 2.0; return true; }
+	if (key == "height") { m_height = value; return true; }
+	return false;
+}

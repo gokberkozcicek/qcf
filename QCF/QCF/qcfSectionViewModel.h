@@ -18,6 +18,9 @@ class qcfSectionViewModel :public qcfViewItem
 			m_section->Direction(direction);
 		}
 		double Height() const { return m_section->Height(); }
+		double Volume() const { return m_section->Volume(); }
+		qcfPropertyList Properties() override;
+		bool SetProperty(const std::string& key, const QVariant& value) override;
 		void DefaultIcon() override {
 			setIcon(QIcon(":/QCF/icons/hexagon.png"));
 		}

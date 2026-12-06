@@ -21,7 +21,8 @@ public:
     ~qcfViewManager();
 
     void SetProjectView(
-        qcfProjectViewModel* project);
+        qcfProjectViewModel* project,
+        bool resetCamera = true);
 
     qcfCADRenderer* CADRenderer() const
     {

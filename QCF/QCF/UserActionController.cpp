@@ -1,5 +1,5 @@
 #include "UserActionController.h"
-#include <algorithm> // std::set_intersection ve std::sort için þart
+#include <algorithm> // std::set_intersection ve std::sort iÃ§in ÅŸart
 #include <iterator>
 #include <QMenu>
 #include <QAction>
@@ -35,7 +35,7 @@ std::vector<qcfCommandType> UserActionController::GetCommonCommands()
     if (m_selectedItems.empty())
         return {};
 
-    // Ýlk geçerli nesneyi bul
+    // Ä°lk geÃ§erli nesneyi bul
     size_t firstValidIdx = 0;
     while (firstValidIdx < m_selectedItems.size() && m_selectedItems[firstValidIdx] == nullptr)
     {
@@ -45,7 +45,7 @@ std::vector<qcfCommandType> UserActionController::GetCommonCommands()
     if (firstValidIdx >= m_selectedItems.size())
         return {};
 
-    // Ýlk elemanýn komutlarýný al ve sýrala
+    // Ä°lk elemanÄ±n komutlarÄ±nÄ± al ve sÄ±rala
     std::vector<qcfCommandType> commonCommands = m_selectedItems[firstValidIdx]->SupportedCommands();
     std::sort(commonCommands.begin(), commonCommands.end());
 
@@ -103,14 +103,15 @@ void UserActionController::ShowContextMenu(QMenu& menu)
     }
 }
 
-void UserActionController::UpdateGeometry()
+void UserActionController::UpdateGeometry(bool resetCamera)
 {
     if (!m_project || !m_viewer)
         return;
 
     m_project->RenumberStations();
     m_project->RecalculatePositions();
-    m_viewer->ViewManager()->SetProjectView(m_project);
+    m_viewer->ViewManager()->SetProjectView(m_project, resetCamera);
+    emit ProjectChanged();
 }
 
 void UserActionController::ExecuteOnSelection(qcfCommandType command)

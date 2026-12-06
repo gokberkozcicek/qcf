@@ -1,6 +1,5 @@
 #include "qcfSectionHeaderViewModel.h"
 #include "qcfSectionViewModel.h"
-#include "qcfDieSectionsHeaderViewModel.h"
 #include "qcfCircularSectionViewModel.h"
 #include "qcfTrapezodialSectionViewModel.h"
 #include "qcfHexagonSectionViewModel.h"
@@ -120,3 +119,26 @@ TopoDS_Shape qcfSectionHeaderViewModel::GetCompoundShape()
 	return compound;
 }
 
+double qcfSectionHeaderViewModel::TotalVolume() const
+{
+	double volume = 0.0;
+
+	for (int i = 0; i < rowCount(); ++i)
+	{
+		if (auto* section = dynamic_cast<qcfSectionViewModel*>(child(i)))
+		{
+			volume += section->Volume();
+		}
+	}
+	return volume;
+}
+
+qcfPropertyList qcfSectionHeaderViewModel::Properties()
+{
+	return {
+		qcfProperty::Text("name", "General", "Name", text(), false),
+		qcfProperty::Number("count", "Result", "Sections", rowCount(), false, 0, 1e6, 0),
+		qcfProperty::Number("height", "Result", "Height (mm)", TotalHeight(), false),
+		qcfProperty::Number("volume", "Result", "Volume (mm³)", TotalVolume(), false),
+	};
+}

@@ -1,5 +1,8 @@
 #include "qcfTrapezodialSection.h"
 #include <BRepPrimAPI_MakeCone.hxx>
+#include <BRepPrimAPI_MakeCylinder.hxx>
+#include <Precision.hxx>
+#include <cmath>
 
 qcfTrapezodialSection::qcfTrapezodialSection()
 {
@@ -36,6 +39,13 @@ void qcfTrapezodialSection::CreateShape()
     const double r1 = m_d1 / 2.0;
     const double r2 = m_d2 / 2.0;
 
+    // MakeCone refuses equal radii: that is a cylinder.
+    if (std::abs(r1 - r2) < Precision::Confusion())
+    {
+        m_geometry->SetShape(BRepPrimAPI_MakeCylinder(axis, r1, m_height).Shape());
+        return;
+    }
+
     BRepPrimAPI_MakeCone cone(
         axis,
         r1,
@@ -45,4 +55,21 @@ void qcfTrapezodialSection::CreateShape()
 
     m_geometry->SetShape(cone.Shape());
 
+}
+
+std::vector<qcfSectionParameter> qcfTrapezodialSection::Parameters() const
+{
+    return {
+        { "d1", "Start diameter D1", m_d1 },
+        { "d2", "End diameter D2", m_d2 },
+        { "height", "Height L", m_height },
+    };
+}
+
+bool qcfTrapezodialSection::ApplyParameter(const std::string& key, double value)
+{
+    if (key == "d1") { m_d1 = value; return true; }
+    if (key == "d2") { m_d2 = value; return true; }
+    if (key == "height") { m_height = value; return true; }
+    return false;
 }
