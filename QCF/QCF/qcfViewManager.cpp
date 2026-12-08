@@ -248,7 +248,10 @@ void qcfViewManager::SetProjectView(
     m_annotationRenderer->DrawStationNumbers(project);
     m_annotationRenderer->DrawTransferArrows(project);
     if (m_sectionView)
+    {
         m_annotationRenderer->DrawTopViews(project);
+        m_annotationRenderer->DrawSideDimensions(project);
+    }
     // Fit CAD geometry to the camera
     if (resetCamera)
     {

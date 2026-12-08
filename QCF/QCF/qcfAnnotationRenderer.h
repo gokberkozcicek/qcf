@@ -19,6 +19,10 @@ public:
 	// top (along -Z, hidden lines removed), drawn in the X-Z plane, with
 	// the outer diameter and the hexagon wrench sizes dimensioned.
 	void DrawTopViews(const qcfProject* project);
+	// Section view: dimensions on the cut side views of the work pieces:
+	// each section's height (chained on the left, with the total), and its
+	// diameter or wrench size across it, with the value on the right.
+	void DrawSideDimensions(const qcfProject* project);
 	int StationFontSize = 40;
 	// Writes each station's volume under its number.
 	bool ShowVolumes = false;

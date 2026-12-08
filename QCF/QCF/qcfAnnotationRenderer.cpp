@@ -655,3 +655,97 @@ void qcfAnnotationRenderer::DrawTopViews(const qcfProject* project)
             dims.AddTo(m_renderer, dimensionColor);
     }
 }
+
+void qcfAnnotationRenderer::DrawSideDimensions(const qcfProject* project)
+{
+    if (!project || !m_renderer || !ShowDimensions)
+        return;
+
+    // Largest part radius: sizes of arrows and gaps follow it.
+    double rmax = 0.0;
+    for (const auto& station : project->Stations())
+        for (const auto& section : station->Sections(qcfSectionRole::WorkPiece))
+            rmax = std::max(rmax, std::max(section->StartDiameter(), section->EndDiameter()) / 2.0);
+    if (rmax <= 0.0)
+        return;
+    const double arrow = std::max(0.4, rmax * 0.12);
+    const double gap = std::max(1.0, rmax * 0.45);
+    const double color[3] = { 0.15, 0.25, 0.55 };
+
+    for (const auto& station : project->Stations())
+    {
+        const auto& sections = station->Sections(qcfSectionRole::WorkPiece);
+        if (sections.empty())
+            continue;
+        const double axisX = station->Origin().X();
+        // Just in front of the cut face (the camera looks along +Y).
+        const double y = station->Origin().Y() - rmax * 0.02;
+
+        Drawing dims;
+        dims.x0 = axisX;
+        dims.y = y;
+        dims.z0 = 0.0;
+
+        // Half width of each section in the cut (hexagon: across corners).
+        auto halfWidth = [](const qcfSection& section)
+        {
+            const double d = std::max(section.StartDiameter(), section.EndDiameter());
+            return section.TypeKey() == "hexagon" ? d / std::sqrt(3.0) : d / 2.0;
+        };
+        double stationHalf = 0.0;
+        for (const auto& section : sections)
+            stationHalf = std::max(stationHalf, halfWidth(*section));
+
+        // Heights: a chain on the left, the total further out.
+        const double chainU = -stationHalf - gap;
+        const double totalU = chainU - gap * 1.4;
+        const double zStart = sections.front()->Position().Z();
+        double zEnd = zStart;
+        for (const auto& section : sections)
+        {
+            const double z0 = section->Position().Z();
+            const double z1 = z0 + section->Height();
+            zEnd = std::max(zEnd, z1);
+            const double h = halfWidth(*section);
+            // Extension lines from the section's corners.
+            dims.Segment(-h, z0, chainU - arrow * 0.5, z0);
+            dims.Segment(-h, z1, chainU - arrow * 0.5, z1);
+            dims.Segment(chainU, z0, chainU, z1);
+            if (z1 - z0 > arrow * 2.2)
+            {
+                dims.Arrow(chainU, z1, 0.0, 1.0, arrow);
+                dims.Arrow(chainU, z0, 0.0, -1.0, arrow);
+            }
+            AddText(m_renderer, Format(z1 - z0), axisX + chainU - arrow * 0.6, y, (z0 + z1) / 2.0, 12, color, false);
+        }
+        if (sections.size() > 1)
+        {
+            dims.Segment(chainU - arrow * 0.5, zStart, totalU - arrow * 0.5, zStart);
+            dims.Segment(chainU - arrow * 0.5, zEnd, totalU - arrow * 0.5, zEnd);
+            dims.Segment(totalU, zStart, totalU, zEnd);
+            dims.Arrow(totalU, zEnd, 0.0, 1.0, arrow);
+            dims.Arrow(totalU, zStart, 0.0, -1.0, arrow);
+            AddText(m_renderer, Format(zEnd - zStart), axisX + totalU - arrow * 0.6, y, (zStart + zEnd) / 2.0, 12, color, false);
+        }
+
+        // Diameters: across each section at its middle, value on the right.
+        for (const auto& section : sections)
+        {
+            const double z = section->Position().Z() + section->Height() / 2.0;
+            const double h = halfWidth(*section);
+            dims.Segment(-h, z, h, z);
+            dims.Arrow(-h, z, -1.0, 0.0, arrow);
+            dims.Arrow(h, z, 1.0, 0.0, arrow);
+            dims.Segment(h, z, stationHalf + gap * 0.4, z);
+            std::string label;
+            if (section->TypeKey() == "hexagon")
+                label = "SW" + Format(section->StartDiameter());
+            else if (std::abs(section->StartDiameter() - section->EndDiameter()) > 1e-6)
+                label = "\xC3\x98" + Format(section->StartDiameter()) + "/" + Format(section->EndDiameter());
+            else
+                label = "\xC3\x98" + Format(section->StartDiameter());
+            AddText(m_renderer, label, axisX + stationHalf + gap * 0.5, y, z, 12, color, true);
+        }
+        dims.AddTo(m_renderer, color);
+    }
+}
