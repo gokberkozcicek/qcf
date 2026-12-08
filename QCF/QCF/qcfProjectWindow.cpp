@@ -85,11 +85,28 @@ void qcfProjectWindow::UpdateCharts()
 
 void qcfProjectWindow::SetChartsVisible(bool on)
 {
-    if (!m_chartsDock)
+    if (!m_chartsDock || m_chartsDock->isVisible() == on)
         return;
+
+    // The charts take their width from the viewer, not from the left docks.
+    QList<QDockWidget*> leftDocks;
+    QList<int> widths;
+    for (QDockWidget* dock : findChildren<QDockWidget*>())
+    {
+        if (dock->isVisible() && dockWidgetArea(dock) == Qt::LeftDockWidgetArea)
+        {
+            leftDocks << dock;
+            widths << dock->width();
+        }
+    }
     m_chartsDock->setVisible(on);
+    if (!leftDocks.isEmpty())
+        resizeDocks(leftDocks, widths, Qt::Horizontal);
     if (on)
+    {
+        resizeDocks({ m_chartsDock }, { 320 }, Qt::Horizontal);
         UpdateCharts();
+    }
 }
 
 qcfProjectWindow::~qcfProjectWindow()
@@ -225,6 +242,7 @@ void qcfProjectWindow::OnHandlePressed(int index)
         return;
     m_handle = handles[index];
     m_handleActive = true;
+    m_dragging = true;
 
     qcfSectionParameter parameter;
     if (HandleParameter(parameter))
@@ -244,6 +262,8 @@ void qcfProjectWindow::OnHandleDragged(int index, double offset)
     m_applyQueued = true;
     QTimer::singleShot(0, this, [this]()
     {
+        if (!m_applyQueued)
+            return; // applied on release already
         m_applyQueued = false;
         if (m_handleActive)
             ApplyHandleValue(m_pendingValue, false);
@@ -253,6 +273,17 @@ void qcfProjectWindow::OnHandleDragged(int index, double offset)
 void qcfProjectWindow::OnHandleReleased(int index)
 {
     Q_UNUSED(index);
+    if (m_dragging)
+    {
+        m_dragging = false;
+        // Apply a value still waiting, then everything else.
+        if (m_applyQueued && m_handleActive)
+        {
+            m_applyQueued = false;
+            ApplyHandleValue(m_pendingValue, false);
+        }
+        m_userActionController->UpdateGeometry(false);
+    }
     qcfSectionParameter parameter;
     if (m_handleActive && HandleParameter(parameter))
     {
@@ -278,7 +309,16 @@ void qcfProjectWindow::ApplyHandleValue(double value, bool focusBox)
     value = std::clamp(value, parameter.minimum, parameter.maximum);
 
     if (std::abs(value - parameter.value) > 1e-12 && item->SetProperty(m_handle.key, value))
-        m_userActionController->UpdateGeometry(false);
+    {
+        // While dragging only the edited station is rebuilt; the rest
+        // (labels, top views, charts) follows on release.
+        auto* sectionItem = dynamic_cast<qcfSectionViewModel*>(item);
+        std::shared_ptr<qcfStation> station = sectionItem ? sectionItem->Station() : nullptr;
+        if (m_dragging && station)
+            m_userActionController->UpdateStation(station.get());
+        else
+            m_userActionController->UpdateGeometry(false);
+    }
     RefreshPropertyValues();
 
     if (HandleParameter(parameter))
@@ -701,5 +741,5 @@ void qcfProjectWindow::createDockWidgets()
     m_charts = new qcfVolumeCharts(m_chartsDock);
     m_chartsDock->setWidget(m_charts);
     addDockWidget(Qt::RightDockWidgetArea, m_chartsDock);
-    resizeDocks({ m_chartsDock }, { 320 }, Qt::Horizontal);
+    m_chartsDock->hide(); // shown from the ribbon
 }

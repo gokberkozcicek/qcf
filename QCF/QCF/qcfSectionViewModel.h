@@ -23,6 +23,7 @@ public:
 	void DefaultIcon() override;
 	TopoDS_Shape HighlightShape() const override;
 	qcfSectionRole Role() const { return m_role; }
+	std::shared_ptr<qcfStation> Station() const { return m_station.lock(); }
 
 private:
 	std::shared_ptr<qcfSection> m_section;

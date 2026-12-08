@@ -2,6 +2,8 @@
 #include "qcfSectionFactory.h"
 
 #include <BRepBndLib.hxx>
+#include <BRepBuilderAPI_MakeVertex.hxx>
+#include <BRepExtrema_DistShapeShape.hxx>
 #include <BRepClass3d_SolidClassifier.hxx>
 #include <Bnd_Box.hxx>
 #include <Standard_Failure.hxx>
@@ -153,11 +155,16 @@ namespace
         if (box.IsOut(point))
             return false;
 
+        // The picked point lies on a surface: measure its distance to the
+        // section's faces. (The solid classifier misses points on the
+        // flat faces of prisms such as the hexagon.)
         try
         {
+            BRepExtrema_DistShapeShape distance(BRepBuilderAPI_MakeVertex(point).Vertex(), shape);
+            if (distance.IsDone() && distance.Value() <= tolerance)
+                return true;
             BRepClass3d_SolidClassifier classifier(shape, point, tolerance);
-            const TopAbs_State state = classifier.State();
-            return state == TopAbs_IN || state == TopAbs_ON;
+            return classifier.State() == TopAbs_IN;
         }
         catch (const Standard_Failure&)
         {

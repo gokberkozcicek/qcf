@@ -317,7 +317,7 @@ void qcfMainWindow::createRibbon()
     m_chartsAction = createAction(qcfIcons::Charts(),
         "Volume Charts", "Show or hide the station volume charts");
     m_chartsAction->setCheckable(true);
-    m_chartsAction->setChecked(true);
+    m_chartsAction->setChecked(false);
     connect(m_chartsAction, &QAction::toggled, this, [this](bool on)
     {
         for (int i = 0; i < projectTabs->count(); ++i)

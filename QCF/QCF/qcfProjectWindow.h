@@ -83,6 +83,7 @@ private:
     bool m_handleActive = false;
     double m_pendingValue = 0.0;
     bool m_applyQueued = false;
+    bool m_dragging = false;
     void OnHandlePressed(int index);
     void OnHandleDragged(int index, double offset);
     void OnHandleReleased(int index);

@@ -21,6 +21,8 @@ class UserActionController : public QObject
 		void UpdateGeometry(bool resetCamera = true);
 		// Highlights the selected items in the viewer.
 		void UpdateHighlight();
+	// Lays out and redraws one station only (fast, while dragging).
+	void UpdateStation(qcfStation* station);
 		// Appends a station (a copy of the last one) and redraws.
 		void AddStation();
 signals:

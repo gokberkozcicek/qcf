@@ -128,6 +128,15 @@ void UserActionController::UpdateGeometry(bool resetCamera)
     emit ProjectChanged();
 }
 
+void UserActionController::UpdateStation(qcfStation* station)
+{
+    if (!station || !m_viewer)
+        return;
+    station->Layout(station->Origin());
+    m_viewer->ViewManager()->UpdateStation(station);
+    UpdateHighlight();
+}
+
 void UserActionController::UpdateHighlight()
 {
     if (!m_viewer)

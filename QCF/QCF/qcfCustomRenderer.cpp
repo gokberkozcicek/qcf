@@ -122,18 +122,18 @@ vtkSmartPointer<vtkActor> qcfCustomRenderer::ConvertTopoDSShapeToVTKActor(TopoDS
     return actor;
 }
 
-void qcfCustomRenderer::AddTopoDS_Shape(TopoDS_Shape shape)
+std::vector<vtkSmartPointer<vtkActor>> qcfCustomRenderer::AddTopoDS_Shape(TopoDS_Shape shape)
 {
     vtkSmartPointer<vtkActor> faces = ConvertTopoDSShapeToVTKActor(shape);
     if (!faces)
-        return;
+        return {};
     m_renderer->AddActor(faces);
 
     // Dark topological edges on the same shape source (no iso-lines, no
     // seam edges), as in GridGen.
     vtkSmartPointer<IVtkTools_ShapeDataSource> source = IVtkTools_ShapeObject::GetShapeSource(faces);
     if (!source)
-        return;
+        return { faces };
 
     auto edgeFilter = vtkSmartPointer<IVtkTools_DisplayModeFilter>::New();
     edgeFilter->SetInputConnection(source->GetOutputPort());
@@ -156,4 +156,5 @@ void qcfCustomRenderer::AddTopoDS_Shape(TopoDS_Shape shape)
     property->SetLineWidth(1.5f);
     property->LightingOff();
     m_renderer->AddActor(edges);
+    return { faces, edges };
 }

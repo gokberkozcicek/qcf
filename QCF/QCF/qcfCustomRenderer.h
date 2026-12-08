@@ -2,6 +2,7 @@
 #include "qcfCustomActor.h"
 #include <vtkRenderer.h>
 #include <map>
+#include <vector>
 #include <BRepPrimAPI_MakeBox.hxx>
 #include <TopoDS_Shape.hxx>
 
@@ -37,7 +38,8 @@ public:
     void ClearAll();
 
     vtkSmartPointer<vtkActor> ConvertTopoDSShapeToVTKActor(TopoDS_Shape shape);
-    void AddTopoDS_Shape(TopoDS_Shape shape);
+    // Adds the faces and edges actors of the shape and returns them.
+    std::vector<vtkSmartPointer<vtkActor>> AddTopoDS_Shape(TopoDS_Shape shape);
 
     // Part and edge colours (GridGen palette).
     static constexpr double FaceColor[3] = { 0.70, 0.75, 0.80 };

@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <vector>
+#include <map>
 
 #include <TopoDS_Shape.hxx>
 
@@ -45,6 +46,9 @@ public:
     bool HasGeometryAt(int x, int y) const;
     // Handles of the selected section and the box around it (bounds:
     // xmin, xmax, ymin, ymax, zmin, zmax); none hides them.
+    // Redraws one station only (while a handle is dragged); labels and
+    // top views wait for the next SetProjectView.
+    void UpdateStation(const qcfStation* station);
     void SetHandles(const std::vector<qcfViewHandle>& handles, const double* bounds);
     // Index of the handle at the display position (VTK pixels), or -1.
     int HandleAt(int x, int y) const;
@@ -87,6 +91,7 @@ private:
 
     bool m_sectionView = false;
     std::vector<qcfViewHandle> m_handles;
+    std::map<const qcfStation*, std::vector<vtkSmartPointer<vtkActor>>> m_stationActors;
     std::vector<vtkSmartPointer<vtkActor>> m_handleActors;
     void WorldToDisplay(const double world[3], double display[2]) const;
 

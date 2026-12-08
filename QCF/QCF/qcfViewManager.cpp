@@ -198,12 +198,13 @@ void qcfViewManager::SetProjectView(
         return;
 
     m_cadRenderer->ClearAll();
+    m_stationActors.clear();
 
     for (const auto& station : project->Stations())
     {
         const TopoDS_Shape shape = Displayed(station->Shape());
         if (!shape.IsNull())
-            m_cadRenderer->AddTopoDS_Shape(shape);
+            m_stationActors[station.get()] = m_cadRenderer->AddTopoDS_Shape(shape);
     }
     m_annotationRenderer->DrawStationNumbers(project);
     m_annotationRenderer->DrawTransferArrows(project);
@@ -284,6 +285,20 @@ void qcfViewManager::SetView(double dx, double dy, double dz, double upX, double
     camera->SetPosition(dx, dy, dz);
     camera->SetViewUp(upX, upY, upZ);
     m_baseRenderer->ResetCamera();
+    m_renderWindow->Render();
+}
+
+void qcfViewManager::UpdateStation(const qcfStation* station)
+{
+    if (!station)
+        return;
+    vtkRenderer* renderer = m_cadRenderer->GetVTKNativeRenderer();
+    for (const auto& actor : m_stationActors[station])
+        renderer->RemoveActor(actor);
+    const TopoDS_Shape shape = Displayed(station->Shape());
+    m_stationActors[station] = shape.IsNull()
+        ? std::vector<vtkSmartPointer<vtkActor>>()
+        : m_cadRenderer->AddTopoDS_Shape(shape);
     m_renderWindow->Render();
 }
 
