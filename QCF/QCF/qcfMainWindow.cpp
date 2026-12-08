@@ -462,6 +462,9 @@ void qcfMainWindow::openProject()
 
 qcfProjectWindow* qcfMainWindow::currentProjectWindow() const
 {
+    // The ribbon is built before the tab widget exists.
+    if (!projectTabs)
+        return nullptr;
     return qobject_cast<qcfProjectWindow*>(projectTabs->currentWidget());
 }
 
