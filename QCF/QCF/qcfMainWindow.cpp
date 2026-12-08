@@ -1,3 +1,5 @@
+#include "qcfAboutDialog.h"
+#include <QApplication>
 #include <QActionGroup>
 #include <QDir>
 #include <QFileInfo>
@@ -389,6 +391,17 @@ void qcfMainWindow::createRibbon()
                 window->SetChartsVisible(on);
         }
     });
+    // Help -----------------------------------------------------------------
+    tt::Group* helpGroup = home->AddGroup("Help");
+    QAction* aboutAction = createAction(QApplication::windowIcon(), "About",
+        "About QCF: summary, developer, GitHub page and sponsoring");
+    connect(aboutAction, &QAction::triggered, this, [this]()
+    {
+        qcfAboutDialog dialog(this);
+        dialog.exec();
+    });
+    helpGroup->AddAction(QToolButton::DelayedPopup, aboutAction);
+
     // Calculations ---------------------------------------------------------
     tt::Group* calculationsGroup = home->AddGroup("Calculations");
     calculationsGroup->AddAction(QToolButton::DelayedPopup, m_chartsAction);
