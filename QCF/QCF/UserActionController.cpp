@@ -5,6 +5,10 @@
 #include <QAction>
 #include "qcfIcons.h"
 #include "qcfSectionFactory.h"
+#include "qcfSectionViewModel.h"
+
+#include <BRepBndLib.hxx>
+#include <Bnd_Box.hxx>
 
 UserActionController::UserActionController(QObject* parent)
     : QObject(parent)
@@ -139,6 +143,42 @@ void UserActionController::UpdateHighlight()
             shapes.push_back(shape);
     }
     m_viewer->ViewManager()->SetHighlight(shapes);
+
+    // One section selected: its box and drag handles.
+    std::vector<qcfViewHandle> handles;
+    double bounds[6];
+    bool hasBox = false;
+    auto* sectionItem = m_selectedItems.size() == 1 ? dynamic_cast<qcfSectionViewModel*>(m_selectedItems[0]) : nullptr;
+    if (sectionItem && sectionItem->Section())
+    {
+        const std::shared_ptr<qcfSection>& section = sectionItem->Section();
+        const gp_Dir direction = section->Geometry()->Direction();
+        const qcfPoint3D& origin = section->Position();
+        for (const qcfSectionHandle& handle : section->Handles())
+        {
+            qcfViewHandle view;
+            view.position[0] = origin.X() + handle.r + direction.X() * handle.z;
+            view.position[1] = origin.Y() + direction.Y() * handle.z;
+            view.position[2] = origin.Z() + direction.Z() * handle.z;
+            view.direction[0] = handle.axial ? direction.X() : 1.0;
+            view.direction[1] = handle.axial ? direction.Y() : 0.0;
+            view.direction[2] = handle.axial ? direction.Z() : 0.0;
+            view.round = handle.angle;
+            handles.push_back(view);
+        }
+        const TopoDS_Shape& shape = section->Geometry()->GetShape();
+        if (!shape.IsNull())
+        {
+            Bnd_Box box;
+            BRepBndLib::Add(shape, box);
+            if (!box.IsVoid())
+            {
+                box.Get(bounds[0], bounds[2], bounds[4], bounds[1], bounds[3], bounds[5]);
+                hasBox = true;
+            }
+        }
+    }
+    m_viewer->ViewManager()->SetHandles(handles, hasBox ? bounds : nullptr);
 }
 
 void UserActionController::ExecuteOnSelection(qcfCommandType command)

@@ -1,3 +1,6 @@
+#define _USE_MATH_DEFINES
+#include <cmath>
+#include <algorithm>
 #include "qcfCircularSection.h"
 #include "BRepPrimAPI_MakeCylinder.hxx"
 qcfCircularSection::qcfCircularSection()
@@ -54,3 +57,11 @@ bool qcfCircularSection::ApplyParameter(const std::string& key, double value)
 double qcfCircularSection::StartDiameter() const { return 2.0 * m_radius; }
 double qcfCircularSection::EndDiameter() const { return 2.0 * m_radius; }
 bool qcfCircularSection::SetDiameter(double d) { return SetParameter("diameter", d); }
+
+std::vector<qcfSectionHandle> qcfCircularSection::Handles() const
+{
+    return {
+        { "diameter", m_radius, m_height * 0.5, false, false, [s = 2.0 * m_radius](double o) { return s + 2.0 * o; } },
+        { "height", 0.0, m_height, true, false, [s = m_height](double o) { return s + o; } },
+    };
+}

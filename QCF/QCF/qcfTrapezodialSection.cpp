@@ -1,3 +1,6 @@
+#define _USE_MATH_DEFINES
+#include <cmath>
+#include <algorithm>
 #include "qcfTrapezodialSection.h"
 #include <BRepPrimAPI_MakeCone.hxx>
 #include <BRepPrimAPI_MakeCylinder.hxx>
@@ -80,4 +83,13 @@ bool qcfTrapezodialSection::SetDiameter(double d)
 {
     // Starts as a cylinder of that diameter; D2 is then edited.
     return SetParameter("d1", d) && SetParameter("d2", d);
+}
+
+std::vector<qcfSectionHandle> qcfTrapezodialSection::Handles() const
+{
+    return {
+        { "d1", m_d1 * 0.5, 0.0, false, false, [s = m_d1](double o) { return s + 2.0 * o; } },
+        { "d2", m_d2 * 0.5, m_height, false, false, [s = m_d2](double o) { return s + 2.0 * o; } },
+        { "height", 0.0, m_height, true, false, [s = m_height](double o) { return s + o; } },
+    };
 }

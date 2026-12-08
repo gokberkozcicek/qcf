@@ -13,6 +13,7 @@
 #include <QStandardItemModel>
 #include <QPersistentModelIndex>
 #include <map>
+#include "qcfSection.h"
 #include <string>
 
 class QtTreePropertyBrowser;
@@ -72,6 +73,16 @@ private:
     QtVariantEditorFactory* m_propertyFactory = nullptr;
     std::map<QtProperty*, std::string> m_propertyKeys;
     QPersistentModelIndex m_propertyIndex;
+    // Handle drag / value box of the selected section.
+    qcfSectionHandle m_handle;
+    bool m_handleActive = false;
+    double m_pendingValue = 0.0;
+    bool m_applyQueued = false;
+    void OnHandlePressed(int index);
+    void OnHandleDragged(int index, double offset);
+    void OnHandleReleased(int index);
+    void ApplyHandleValue(double value, bool focusBox);
+    bool HandleParameter(qcfSectionParameter& parameter) const;
     bool m_propertyUpdating = false;
 	std::shared_ptr<qcfProject> m_project;      // document model, owned here
 	qcfProjectViewModel* m_projectItem = nullptr; // owned by m_treeModel

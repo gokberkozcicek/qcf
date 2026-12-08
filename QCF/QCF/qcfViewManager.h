@@ -15,6 +15,14 @@
 #include "qcfAnnotationRenderer.h"
 #include "qcfProject.h"
 
+// A drag handle in world coordinates.
+struct qcfViewHandle
+{
+    double position[3];
+    double direction[3];  // unit, the drag direction
+    bool round = false;   // ball (angle) instead of cube
+};
+
 class qcfViewManager
 {
 public:
@@ -35,6 +43,13 @@ public:
     // True when a station shape is drawn at the display position (device
     // pixels, origin bottom left). Labels and arrows do not count.
     bool HasGeometryAt(int x, int y) const;
+    // Handles of the selected section and the box around it (bounds:
+    // xmin, xmax, ymin, ymax, zmin, zmax); none hides them.
+    void SetHandles(const std::vector<qcfViewHandle>& handles, const double* bounds);
+    // Index of the handle at the display position (VTK pixels), or -1.
+    int HandleAt(int x, int y) const;
+    // Display pixels (x right, y up) moved per mm along handle i's direction.
+    bool HandleScreenDirection(int index, double& sx, double& sy) const;
     // The nearest visible part surface at the display position (z-buffer
     // pick); false over the background. Labels and arrows are skipped.
     bool PickPoint(int x, int y, double point[3]) const;
@@ -71,6 +86,9 @@ private:
     TopoDS_Shape Displayed(const TopoDS_Shape& shape) const;
 
     bool m_sectionView = false;
+    std::vector<qcfViewHandle> m_handles;
+    std::vector<vtkSmartPointer<vtkActor>> m_handleActors;
+    void WorldToDisplay(const double world[3], double display[2]) const;
 
     vtkSmartPointer<vtkGenericOpenGLRenderWindow>
         m_renderWindow;

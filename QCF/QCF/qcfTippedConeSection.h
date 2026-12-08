@@ -19,6 +19,7 @@ public:
     double StartDiameter() const override;
     double EndDiameter() const override;
     bool SetDiameter(double d) override;
+    std::vector<qcfSectionHandle> Handles() const override;
     std::vector<DerivedValue> DerivedValues() const override;
 
     // Included angle of the D1 -> D2 cone (degrees); 0 when D1 = D2,

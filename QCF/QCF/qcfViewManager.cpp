@@ -5,6 +5,11 @@
 #include <vtkProperty.h>
 #include <vtkCamera.h>
 #include <vtkPropPicker.h>
+#include <vtkCubeSource.h>
+#include <vtkSphereSource.h>
+#include <vtkOutlineSource.h>
+#include <vtkPolyDataMapper.h>
+#include <vtkActor.h>
 
 #include <cmath>
 
@@ -166,6 +171,7 @@ void qcfViewManager::SetHighlight(
     const std::vector<TopoDS_Shape>& shapes)
 {
     m_highlightRenderer->ClearAll();
+    m_handleActors.clear();
 
     for (const TopoDS_Shape& shape : shapes)
     {
@@ -279,6 +285,122 @@ void qcfViewManager::SetView(double dx, double dy, double dz, double upX, double
     camera->SetViewUp(upX, upY, upZ);
     m_baseRenderer->ResetCamera();
     m_renderWindow->Render();
+}
+
+void qcfViewManager::SetHandles(const std::vector<qcfViewHandle>& handles, const double* bounds)
+{
+    for (const auto& actor : m_handleActors)
+        m_selectionRenderer->RemoveActor(actor);
+    m_handleActors.clear();
+    m_handles = handles;
+
+    if (bounds)
+    {
+        // Box around the section, like a box widget.
+        auto outline = vtkSmartPointer<vtkOutlineSource>::New();
+        outline->SetBounds(bounds[0], bounds[1], bounds[2], bounds[3], bounds[4], bounds[5]);
+        auto mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+        mapper->SetInputConnection(outline->GetOutputPort());
+        auto actor = vtkSmartPointer<vtkActor>::New();
+        actor->SetMapper(mapper);
+        actor->GetProperty()->SetColor(1.0, 0.85, 0.2);
+        actor->GetProperty()->SetLineWidth(1.5f);
+        actor->GetProperty()->LightingOff();
+        actor->PickableOff();
+        m_handleActors.push_back(actor);
+    }
+
+    // Handle size: from the box, kept readable against the whole scene.
+    double size = 1.0;
+    if (bounds)
+    {
+        const double dx = bounds[1] - bounds[0], dy = bounds[3] - bounds[2], dz = bounds[5] - bounds[4];
+        size = std::sqrt(dx * dx + dy * dy + dz * dz) * 0.06;
+    }
+    const double scene = SceneSize();
+    if (scene > 0.0)
+        size = std::min(std::max(size, scene * 0.004), scene * 0.012);
+
+    for (const qcfViewHandle& handle : handles)
+    {
+        vtkSmartPointer<vtkPolyDataAlgorithm> source;
+        if (handle.round)
+        {
+            auto sphere = vtkSmartPointer<vtkSphereSource>::New();
+            sphere->SetCenter(handle.position[0], handle.position[1], handle.position[2]);
+            sphere->SetRadius(size * 0.6);
+            sphere->SetThetaResolution(20);
+            sphere->SetPhiResolution(12);
+            source = sphere;
+        }
+        else
+        {
+            auto cube = vtkSmartPointer<vtkCubeSource>::New();
+            cube->SetCenter(handle.position[0], handle.position[1], handle.position[2]);
+            cube->SetXLength(size);
+            cube->SetYLength(size);
+            cube->SetZLength(size);
+            source = cube;
+        }
+        auto mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+        mapper->SetInputConnection(source->GetOutputPort());
+        auto actor = vtkSmartPointer<vtkActor>::New();
+        actor->SetMapper(mapper);
+        if (handle.round)
+            actor->GetProperty()->SetColor(0.85, 0.25, 0.85);
+        else
+            actor->GetProperty()->SetColor(0.15, 0.55, 1.0);
+        actor->PickableOff();
+        m_handleActors.push_back(actor);
+    }
+
+    for (const auto& actor : m_handleActors)
+        m_selectionRenderer->AddActor(actor);
+    m_renderWindow->Render();
+}
+
+void qcfViewManager::WorldToDisplay(const double world[3], double display[2]) const
+{
+    m_baseRenderer->SetWorldPoint(world[0], world[1], world[2], 1.0);
+    m_baseRenderer->WorldToDisplay();
+    double point[3];
+    m_baseRenderer->GetDisplayPoint(point);
+    display[0] = point[0];
+    display[1] = point[1];
+}
+
+int qcfViewManager::HandleAt(int x, int y) const
+{
+    int best = -1;
+    double bestDistance = 12.0 * 12.0; // pixels
+    for (size_t i = 0; i < m_handles.size(); ++i)
+    {
+        double display[2];
+        WorldToDisplay(m_handles[i].position, display);
+        const double dx = display[0] - x, dy = display[1] - y;
+        if (dx * dx + dy * dy < bestDistance)
+        {
+            bestDistance = dx * dx + dy * dy;
+            best = static_cast<int>(i);
+        }
+    }
+    return best;
+}
+
+bool qcfViewManager::HandleScreenDirection(int index, double& sx, double& sy) const
+{
+    if (index < 0 || index >= static_cast<int>(m_handles.size()))
+        return false;
+    const qcfViewHandle& handle = m_handles[index];
+    const double end[3] = { handle.position[0] + handle.direction[0],
+                            handle.position[1] + handle.direction[1],
+                            handle.position[2] + handle.direction[2] };
+    double a[2], b[2];
+    WorldToDisplay(handle.position, a);
+    WorldToDisplay(end, b);
+    sx = b[0] - a[0];
+    sy = b[1] - a[1];
+    return true;
 }
 
 void qcfViewManager::FrontView()

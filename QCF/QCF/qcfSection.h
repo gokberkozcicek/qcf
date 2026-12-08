@@ -2,6 +2,7 @@
 #include "qcfGeometry.h"
 #include "qcfSectionType.h"
 #include "qcfPoint3D.h"
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -15,6 +16,20 @@ struct qcfSectionParameter
 	double maximum = 1e6;
 	// A length (mm). False for an angle (degrees): not scaled like sizes.
 	bool isLength = true;
+};
+
+// A drag handle of a section, in the section's own frame: r along world +X
+// (radial), z along the section direction from its position. Dragging
+// moves it along +X (radial) or along the direction (axial) by offset mm;
+// value(offset) is the parameter's new value.
+struct qcfSectionHandle
+{
+	std::string key;      // parameter it changes
+	double r = 0.0;
+	double z = 0.0;
+	bool axial = false;
+	bool angle = false;   // drawn as a ball (an angle), else as a cube
+	std::function<double(double)> value;
 };
 
 class qcfSection
@@ -66,6 +81,8 @@ class qcfSection
 		// (label, value, decimals).
 		struct DerivedValue { std::string name; double value; int decimals; };
 		virtual std::vector<DerivedValue> DerivedValues() const { return {}; }
+		// Drag handles for the viewer, captured from the current values.
+		virtual std::vector<qcfSectionHandle> Handles() const { return {}; }
 		// Volume of the current shape (mm3).
 		double Volume() const;
 	protected:

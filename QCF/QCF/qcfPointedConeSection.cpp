@@ -1,3 +1,6 @@
+#define _USE_MATH_DEFINES
+#include <cmath>
+#include <algorithm>
 #include "qcfPointedConeSection.h"
 
 #include <BRepPrimAPI_MakeCone.hxx>
@@ -53,3 +56,12 @@ double qcfPointedConeSection::StartDiameter() const { return 2.0 * m_baseRadius;
 // The tip is a point: a section on top of it continues from the base.
 double qcfPointedConeSection::EndDiameter() const { return 2.0 * m_baseRadius; }
 bool qcfPointedConeSection::SetDiameter(double d) { return SetParameter("baseRadius", d / 2.0); }
+
+std::vector<qcfSectionHandle> qcfPointedConeSection::Handles() const
+{
+    return {
+        { "baseRadius", m_baseRadius, 0.0, false, false, [s = m_baseRadius](double o) { return s + 1.0 * o; } },
+        { "angle", 0.0, Height(), true, true, [R = m_baseRadius, h = Height()](double o)
+            { return 2.0 * std::atan(R / std::max(h + o, R * 0.01)) * 180.0 / M_PI; } },
+    };
+}

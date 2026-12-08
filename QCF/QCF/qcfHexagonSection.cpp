@@ -1,3 +1,6 @@
+#define _USE_MATH_DEFINES
+#include <cmath>
+#include <algorithm>
 #include "qcfHexagonSection.h"
 
 #include <BRepBuilderAPI_MakePolygon.hxx>
@@ -148,3 +151,11 @@ bool qcfHexagonSection::ApplyParameter(const std::string& key, double value)
 double qcfHexagonSection::StartDiameter() const { return m_sw; }
 double qcfHexagonSection::EndDiameter() const { return m_sw; }
 bool qcfHexagonSection::SetDiameter(double d) { return SetParameter("sw", d); }
+
+std::vector<qcfSectionHandle> qcfHexagonSection::Handles() const
+{
+    return {
+        { "sw", m_sw / std::sqrt(3.0), m_height * 0.5, false, false, [s = m_sw](double o) { return s + std::sqrt(3.0) * o; } },
+        { "height", 0.0, m_height, true, false, [s = m_height](double o) { return s + o; } },
+    };
+}

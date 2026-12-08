@@ -14,6 +14,7 @@ class qcfCircularSection :public qcfSection
     double StartDiameter() const override;
     double EndDiameter() const override;
     bool SetDiameter(double d) override;
+    std::vector<qcfSectionHandle> Handles() const override;
 	protected:
 		bool ApplyParameter(const std::string& key, double value) override;
 private:

@@ -16,6 +16,7 @@
 #include <utility>
 #include <algorithm>
 #include <functional>
+#include <cmath>
 
 #include <gp_Pnt.hxx>
 
@@ -48,6 +49,15 @@ qcfProjectWindow::qcfProjectWindow(QWidget* parent)
     });
     // Clicking a part selects its section in the tree.
     connect(m_viewer, &qcfViewer::geometryClicked, this, &qcfProjectWindow::SelectAt);
+    // Handles of the selected section and the value box.
+    connect(m_viewer, &qcfViewer::handlePressed, this, &qcfProjectWindow::OnHandlePressed);
+    connect(m_viewer, &qcfViewer::handleDragged, this, &qcfProjectWindow::OnHandleDragged);
+    connect(m_viewer, &qcfViewer::handleReleased, this, &qcfProjectWindow::OnHandleReleased);
+    connect(m_viewer, &qcfViewer::valueEntered, this, [this](double value)
+    {
+        if (m_handleActive)
+            ApplyHandleValue(value, true);
+    });
 	m_userActionController = std::make_unique<UserActionController>();
 
     // Adding or deleting from the context menu changes heights and volumes.
@@ -77,6 +87,8 @@ void qcfProjectWindow::onTreeSelectionChanged(
     Q_UNUSED(deselected);
 
     m_userActionController->GetSelectedItems().clear();
+    m_handleActive = false;
+    m_viewer->HideValue();
 
     const QModelIndexList indexes = projectTree->selectionModel()->selectedIndexes();
 
@@ -161,6 +173,94 @@ void qcfProjectWindow::SelectAt(double x, double y, double z, bool addToSelectio
     projectTree->selectionModel()->select(index,
         addToSelection ? QItemSelectionModel::Toggle : QItemSelectionModel::ClearAndSelect);
     projectTree->selectionModel()->setCurrentIndex(index, QItemSelectionModel::NoUpdate);
+}
+
+bool qcfProjectWindow::HandleParameter(qcfSectionParameter& parameter) const
+{
+    auto* item = dynamic_cast<qcfSectionViewModel*>(PropertyItem());
+    if (!item || !item->Section())
+        return false;
+    for (const qcfSectionParameter& p : item->Section()->Parameters())
+    {
+        if (p.key == m_handle.key)
+        {
+            parameter = p;
+            return true;
+        }
+    }
+    return false;
+}
+
+void qcfProjectWindow::OnHandlePressed(int index)
+{
+    auto* item = dynamic_cast<qcfSectionViewModel*>(PropertyItem());
+    m_handleActive = false;
+    if (!item || !item->Section())
+        return;
+    const std::vector<qcfSectionHandle> handles = item->Section()->Handles();
+    if (index < 0 || index >= static_cast<int>(handles.size()))
+        return;
+    m_handle = handles[index];
+    m_handleActive = true;
+
+    qcfSectionParameter parameter;
+    if (HandleParameter(parameter))
+        m_viewer->ShowValue(QString::fromStdString(parameter.name), parameter.value,
+            parameter.isLength ? 2 : 1, false);
+}
+
+void qcfProjectWindow::OnHandleDragged(int index, double offset)
+{
+    Q_UNUSED(index);
+    if (!m_handleActive || !m_handle.value)
+        return;
+    m_pendingValue = m_handle.value(offset);
+    // Mouse moves come faster than the parts are rebuilt: apply the last.
+    if (m_applyQueued)
+        return;
+    m_applyQueued = true;
+    QTimer::singleShot(0, this, [this]()
+    {
+        m_applyQueued = false;
+        if (m_handleActive)
+            ApplyHandleValue(m_pendingValue, false);
+    });
+}
+
+void qcfProjectWindow::OnHandleReleased(int index)
+{
+    Q_UNUSED(index);
+    qcfSectionParameter parameter;
+    if (m_handleActive && HandleParameter(parameter))
+    {
+        // Open for typing an exact value.
+        m_viewer->ShowValue(QString::fromStdString(parameter.name), parameter.value,
+            parameter.isLength ? 2 : 1, true);
+    }
+}
+
+void qcfProjectWindow::ApplyHandleValue(double value, bool focusBox)
+{
+    qcfViewItem* item = PropertyItem();
+    qcfSectionParameter parameter;
+    if (!item || !HandleParameter(parameter))
+        return;
+
+    // Round while dragging (0.01 mm, 0.1°), keep within the limits.
+    if (!focusBox)
+    {
+        const double step = parameter.isLength ? 0.01 : 0.1;
+        value = std::round(value / step) * step;
+    }
+    value = std::clamp(value, parameter.minimum, parameter.maximum);
+
+    if (std::abs(value - parameter.value) > 1e-12 && item->SetProperty(m_handle.key, value))
+        m_userActionController->UpdateGeometry(false);
+    RefreshPropertyValues();
+
+    if (HandleParameter(parameter))
+        m_viewer->ShowValue(QString::fromStdString(parameter.name), parameter.value,
+            parameter.isLength ? 2 : 1, focusBox);
 }
 
 void qcfProjectWindow::ShowProperties()

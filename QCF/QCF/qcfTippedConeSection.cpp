@@ -1,3 +1,6 @@
+#define _USE_MATH_DEFINES
+#include <cmath>
+#include <algorithm>
 #include "qcfTippedConeSection.h"
 
 #include <BRepBuilderAPI_MakeFace.hxx>
@@ -92,4 +95,15 @@ double qcfTippedConeSection::EndDiameter() const { return m_d2; }
 bool qcfTippedConeSection::SetDiameter(double d)
 {
     return SetParameter("d1", d) && SetParameter("d2", d);
+}
+
+std::vector<qcfSectionHandle> qcfTippedConeSection::Handles() const
+{
+    return {
+        { "d1", m_d1 * 0.5, 0.0, false, false, [s = m_d1](double o) { return s + 2.0 * o; } },
+        { "d2", m_d2 * 0.5, m_length, false, false, [s = m_d2](double o) { return s + 2.0 * o; } },
+        { "length", -m_d2 * 0.5, m_length, true, false, [s = m_length](double o) { return s + o; } },
+        { "tipAngle", 0.0, m_length + TipHeight(), true, true, [R = m_d2 * 0.5, h = TipHeight()](double o)
+            { return 2.0 * std::atan(R / std::max(h + o, R * 0.01)) * 180.0 / M_PI; } },
+    };
 }
