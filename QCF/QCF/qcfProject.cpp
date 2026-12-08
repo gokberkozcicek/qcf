@@ -35,6 +35,19 @@ bool qcfProject::RemoveStation(const qcfStation* station)
     return true;
 }
 
+std::shared_ptr<qcfStation> qcfProject::DuplicateStation(const qcfStation* station)
+{
+    const int index = IndexOf(station);
+    if (index < 0)
+        return nullptr;
+
+    std::shared_ptr<qcfStation> copy = station->Clone();
+    copy->SetName(station->Name() + " (copy)");
+    m_stations.insert(m_stations.begin() + index + 1, copy);
+    Layout();
+    return copy;
+}
+
 int qcfProject::IndexOf(const qcfStation* station) const
 {
     for (size_t i = 0; i < m_stations.size(); ++i)

@@ -1,5 +1,6 @@
 #include "qcfStationViewModel.h"
 #include "qcfProject.h"
+#include "qcfProjectViewModel.h"
 #include "qcfSectionFactory.h"
 #include "qcfSectionGroupViewModel.h"
 
@@ -21,6 +22,7 @@ qcfStationViewModel::~qcfStationViewModel()
 std::vector<qcfCommandType> qcfStationViewModel::SupportedCommands()
 {
     return std::vector<qcfCommandType>{
+        qcfCommandType::DuplicateStation,
         qcfCommandType::DeleteItem
     };
 }
@@ -30,6 +32,10 @@ void qcfStationViewModel::ExecuteCommand(qcfCommandType command, qcfViewItem* it
     Q_UNUSED(item);
     switch (command)
     {
+    case qcfCommandType::DuplicateStation:
+        if (auto* projectItem = dynamic_cast<qcfProjectViewModel*>(parent()))
+            projectItem->DuplicateStation(m_station);
+        break;
     case qcfCommandType::DeleteItem:
         if (auto project = m_project.lock())
             project->RemoveStation(m_station.get());

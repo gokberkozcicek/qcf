@@ -208,6 +208,16 @@ void qcfViewManager::SetProjectView(
 }
 
 
+void qcfViewManager::SetShowVolumes(bool on)
+{
+    m_annotationRenderer->ShowVolumes = on;
+}
+
+bool qcfViewManager::ShowVolumes() const
+{
+    return m_annotationRenderer->ShowVolumes;
+}
+
 bool qcfViewManager::HasGeometryAt(int x, int y) const
 {
     auto picker = vtkSmartPointer<vtkPropPicker>::New();

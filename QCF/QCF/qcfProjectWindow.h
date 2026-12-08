@@ -38,6 +38,10 @@ public:
 	const std::shared_ptr<qcfProject>& Project() const { return m_project; }
 	// Shows the parts cut in half, seen from the front.
 	void SetSectionView(bool on);
+	// Station volumes under the station numbers in the viewer.
+	void SetShowVolumes(bool on);
+	// Appends a station (copy of the last one).
+	void AddStation();
 private slots:
     void onTreeSelectionChanged(const QItemSelection& selected, const QItemSelection& deselected);
     void onTreeContextMenuRequested(const QPoint& pos);

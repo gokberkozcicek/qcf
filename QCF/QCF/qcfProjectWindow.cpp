@@ -318,6 +318,22 @@ void qcfProjectWindow::SetSectionView(bool on)
         viewManager->FrontView();
 }
 
+void qcfProjectWindow::SetShowVolumes(bool on)
+{
+    auto viewManager = m_viewer->ViewManager();
+    if (viewManager->ShowVolumes() == on)
+        return;
+
+    viewManager->SetShowVolumes(on);
+    m_userActionController->UpdateGeometry(false);
+}
+
+void qcfProjectWindow::AddStation()
+{
+    m_userActionController->AddStation();
+    projectTree->expandAll();
+}
+
 void qcfProjectWindow::onTreeContextMenuRequested(const QPoint& pos)
 {
     if (!projectTree->indexAt(pos).isValid())

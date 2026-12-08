@@ -39,6 +39,10 @@ public:
     // Looks at the XZ plane from -Y with Z up (stations left to right).
     void FrontView();
 
+    // Writes station volumes under the station numbers (next SetProjectView).
+    void SetShowVolumes(bool on);
+    bool ShowVolumes() const;
+
     // Draws the shapes highlighted on top of the model (selection layer),
     // replacing the previous highlight. An empty list clears it.
     void SetHighlight(const std::vector<TopoDS_Shape>& shapes);

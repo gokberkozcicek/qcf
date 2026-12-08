@@ -21,6 +21,8 @@ class UserActionController : public QObject
 		void UpdateGeometry(bool resetCamera = true);
 		// Highlights the selected items in the viewer.
 		void UpdateHighlight();
+		// Appends a station (a copy of the last one) and redraws.
+		void AddStation();
 signals:
 	// Emitted after every model change, once the view is redrawn.
 	void ProjectChanged();
@@ -33,8 +35,10 @@ private:
 	std::vector<qcfViewItem*> m_selectedItems;
 	QAction* m_addStationAction;
 	QAction* m_deleteItemAction;
+	QAction* m_duplicateStationAction;
 private slots:
 	void onAddStation();
 	void onDeleteItem();
+	void onDuplicateStation();
 };
 

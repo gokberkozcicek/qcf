@@ -400,6 +400,36 @@ void qcfMainWindow::createToolBar()
     toolBar->addSeparator();
 
     // =========================================================
+    // Add Station
+    // =========================================================
+
+    QAction* addStationAction =
+        new QAction(
+            QIcon(":/QCF/icons/flag.png"),
+            "Add Station",
+            this
+        );
+
+    addStationAction->setToolTip(
+        "Add a station (a copy of the last one)"
+    );
+
+    connect(
+        addStationAction,
+        &QAction::triggered,
+        this,
+        [this]()
+        {
+            if (qcfProjectWindow* window = currentProjectWindow())
+                window->AddStation();
+        }
+    );
+
+    toolBar->addAction(addStationAction);
+
+    toolBar->addSeparator();
+
+    // =========================================================
     // Section view
     // =========================================================
 
@@ -430,6 +460,38 @@ void qcfMainWindow::createToolBar()
     );
 
     toolBar->addAction(m_sectionViewAction);
+
+    // =========================================================
+    // Volume text
+    // =========================================================
+
+    m_volumeTextAction =
+        new QAction(
+            qcfIcons::VolumeText(),
+            "Volume Text",
+            this
+        );
+
+    m_volumeTextAction->setCheckable(true);
+    m_volumeTextAction->setToolTip(
+        "Show each station's volume under its number"
+    );
+
+    connect(
+        m_volumeTextAction,
+        &QAction::toggled,
+        this,
+        [this](bool on)
+        {
+            for (int i = 0; i < projectTabs->count(); ++i)
+            {
+                if (auto* window = qobject_cast<qcfProjectWindow*>(projectTabs->widget(i)))
+                    window->SetShowVolumes(on);
+            }
+        }
+    );
+
+    toolBar->addAction(m_volumeTextAction);
 }
 
 
@@ -492,6 +554,8 @@ void qcfMainWindow::addProjectTab(std::shared_ptr<qcfProject> project, const QSt
     window->SetProject(project);
     if (m_sectionViewAction && m_sectionViewAction->isChecked())
         window->SetSectionView(true);
+    if (m_volumeTextAction && m_volumeTextAction->isChecked())
+        window->SetShowVolumes(true);
     window->setProjectFile(fileName);
 
     const QString title = fileName.isEmpty()

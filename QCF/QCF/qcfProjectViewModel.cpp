@@ -20,6 +20,15 @@ void qcfProjectViewModel::CreateStation()
 	AddChild(new qcfStationViewModel(station, m_project));
 }
 
+void qcfProjectViewModel::DuplicateStation(const std::shared_ptr<qcfStation>& station)
+{
+	auto copy = m_project->DuplicateStation(station.get());
+	if (!copy)
+		return;
+	auto* item = new qcfStationViewModel(copy, m_project);
+	insertRow(m_project->IndexOf(copy.get()), item);
+}
+
 std::vector<qcfCommandType> qcfProjectViewModel::SupportedCommands()
 {
 	return std::vector<qcfCommandType>{

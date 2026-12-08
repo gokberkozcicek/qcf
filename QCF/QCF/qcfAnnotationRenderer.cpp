@@ -20,6 +20,7 @@
 #include <limits>
 #include <vector>
 #include <string>
+#include <cstdio>
 
 qcfAnnotationRenderer::qcfAnnotationRenderer()
 {
@@ -179,6 +180,26 @@ void qcfAnnotationRenderer::DrawStationNumbers(
         textActor->PickableOff();
         m_renderer->AddActor(
             textActor);
+
+        if (ShowVolumes)
+        {
+            // Same anchor as the number, moved down on screen so it stays
+            // under the number from every view direction.
+            char volumeText[64];
+            std::snprintf(volumeText, sizeof(volumeText), "V = %.1f mm³", station->Volume());
+
+            auto volumeActor = vtkSmartPointer<vtkBillboardTextActor3D>::New();
+            volumeActor->SetInput(volumeText);
+            volumeActor->SetPosition(centerX, centerY, labelZ);
+            volumeActor->SetDisplayOffset(0, -(StationFontSize / 2 + VolumeFontSize));
+            vtkTextProperty* volumeProperty = volumeActor->GetTextProperty();
+            volumeProperty->SetFontSize(VolumeFontSize);
+            volumeProperty->SetColor(1.0, 1.0, 1.0);
+            volumeProperty->SetJustificationToCentered();
+            volumeProperty->SetVerticalJustificationToCentered();
+            volumeActor->PickableOff();
+            m_renderer->AddActor(volumeActor);
+        }
     }
 }
 

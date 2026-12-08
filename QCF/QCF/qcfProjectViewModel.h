@@ -13,6 +13,8 @@ public:
 
 	const std::shared_ptr<qcfProject>& Project() const { return m_project; }
 	void CreateStation();
+	// Copies the station (document and tree) and puts the copy after it.
+	void DuplicateStation(const std::shared_ptr<qcfStation>& station);
 	std::vector<qcfCommandType> SupportedCommands() override;
 	void ExecuteCommand(qcfCommandType command, qcfViewItem* item) override;
 	qcfPropertyList Properties() override;

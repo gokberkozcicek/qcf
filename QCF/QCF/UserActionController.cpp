@@ -12,6 +12,9 @@ UserActionController::UserActionController(QObject* parent)
     m_addStationAction = new QAction("Add Station", this);
     connect(m_addStationAction, &QAction::triggered, this, &UserActionController::onAddStation);
 
+    m_duplicateStationAction = new QAction("Duplicate", this);
+    connect(m_duplicateStationAction, &QAction::triggered, this, &UserActionController::onDuplicateStation);
+
     m_deleteItemAction = new QAction("Delete", this);
     connect(m_deleteItemAction, &QAction::triggered, this, &UserActionController::onDeleteItem);
 
@@ -77,6 +80,10 @@ void UserActionController::ShowContextMenu(QMenu& menu)
         if (command == qcfCommandType::CreateStation)
         {
             menu.addAction(m_addStationAction);
+        }
+        else if (command == qcfCommandType::DuplicateStation)
+        {
+            menu.addAction(m_duplicateStationAction);
         }
         else if (command == qcfCommandType::DeleteItem)
         {
@@ -191,4 +198,17 @@ void UserActionController::AddSectionToSelection(const std::string& typeKey)
 void UserActionController::onAddStation()
 {
     ExecuteOnSelection(qcfCommandType::CreateStation);
+}
+
+void UserActionController::onDuplicateStation()
+{
+    ExecuteOnSelection(qcfCommandType::DuplicateStation);
+}
+
+void UserActionController::AddStation()
+{
+    if (!m_project)
+        return;
+    m_project->CreateStation();
+    UpdateGeometry(false);
 }

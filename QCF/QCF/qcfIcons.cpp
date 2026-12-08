@@ -140,3 +140,32 @@ QIcon qcfIcons::SectionView()
     }
     return icon;
 }
+
+QIcon qcfIcons::VolumeText()
+{
+    QIcon icon;
+    for (int size : { 16, 24, 32, 48 })
+    {
+        QPixmap pixmap(size, size);
+        pixmap.fill(Qt::transparent);
+        QPainter painter(&pixmap);
+        painter.setRenderHint(QPainter::Antialiasing);
+
+        const double m = size * 0.08;
+        const QRectF label(m, m, size - 2.0 * m, size - 2.0 * m);
+        painter.setPen(QPen(QColor(60, 70, 80), size / 16.0));
+        painter.setBrush(QColor(255, 255, 255));
+        painter.drawRoundedRect(label, size * 0.15, size * 0.15);
+
+        QFont font = painter.font();
+        font.setBold(true);
+        font.setPixelSize(static_cast<int>(size * 0.62));
+        painter.setFont(font);
+        painter.setPen(QColor(40, 110, 190));
+        painter.drawText(label, Qt::AlignCenter, QStringLiteral("V"));
+        painter.end();
+
+        icon.addPixmap(pixmap);
+    }
+    return icon;
+}

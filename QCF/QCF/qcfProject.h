@@ -26,6 +26,9 @@ public:
     // previous stage made), or with one default cylinder if there is none.
     std::shared_ptr<qcfStation> AddStation(std::shared_ptr<qcfStation> station = nullptr);
     bool RemoveStation(const qcfStation* station);
+    // Inserts a copy of the station right after it; nullptr if the station
+    // is not in this project.
+    std::shared_ptr<qcfStation> DuplicateStation(const qcfStation* station);
     // 0-based position, -1 if the station is not in this project.
     int IndexOf(const qcfStation* station) const;
     // Station number shown to the user (1-based), 0 if not found.

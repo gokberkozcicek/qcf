@@ -12,5 +12,8 @@ public:
 	// rotated (turned over) transfer.
 	void DrawTransferArrows(const qcfProject* project);
 	int StationFontSize = 40;
+	// Writes each station's volume under its number.
+	bool ShowVolumes = false;
+	int VolumeFontSize = 18;
 };
 

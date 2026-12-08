@@ -13,4 +13,6 @@ namespace qcfIcons
     QIcon Group(qcfSectionRole role);
     // Toolbar: a part cut in half, the cut face hatched.
     QIcon SectionView();
+    // Toolbar: a label with "V", for the station volume text.
+    QIcon VolumeText();
 }
