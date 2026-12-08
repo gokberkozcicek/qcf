@@ -8,5 +8,7 @@
         <file>icons/hexagon.png</file>
         <file>icons/rectangular.png</file>
         <file>icons/circular.png</file>
+        <file>icons/qcf.ico</file>
+        <file>icons/qcf.png</file>
     </qresource>
 </RCC>

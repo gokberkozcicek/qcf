@@ -30,8 +30,8 @@ public:
     std::shared_ptr<qcfStation> AddStation(std::shared_ptr<qcfStation> station = nullptr);
     bool RemoveStation(const qcfStation* station);
     // Changes the height of the station's top work piece section that has
-    // one, so the station's volume (after the cut) equals the previous
-    // station's. False if there is nothing to match or no such section.
+    // one, so the station's volume (after the cut) equals station 1's.
+    // False if there is nothing to match or no such section.
     bool MatchVolumeToPrevious(qcfStation* station);
     // Inserts a copy of the station right after it; nullptr if the station
     // is not in this project.

@@ -46,7 +46,8 @@ bool qcfProject::MatchVolumeToPrevious(qcfStation* station)
     const int index = IndexOf(station);
     if (index < 1)
         return false;
-    const double target = m_stations[index - 1]->Volume();
+    // Volume is kept through the stations: station 1 is the reference.
+    const double target = m_stations[0]->Volume();
     if (target <= 0.0)
         return false;
 

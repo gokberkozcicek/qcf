@@ -142,6 +142,7 @@ xcopy /y /d /i "$(ProjectDir)examples\*.qcf" "$(OutDir)examples\"</Command>
     <ClCompile Include="qcfTrapezodialSection.cpp" />
     <ClCompile Include="UserActionController.cpp" />
     <QtRcc Include="QCF.qrc" />
+    <ResourceCompile Include="QCF.rc" />
     <ClCompile Include="app.cpp" />
   </ItemGroup>
   <ItemGroup>
