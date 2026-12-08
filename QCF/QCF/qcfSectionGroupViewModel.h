@@ -22,7 +22,7 @@ public:
     void DefaultIcon() override;
 
     // Adds a section of the given type to the stack and to the tree.
-    void AddSection(const char* typeKey);
+    void AddSection(const std::string& typeKey) override;
 
 private:
     qcfSectionRole m_role;

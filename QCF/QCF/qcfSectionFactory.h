@@ -1,19 +1,33 @@
 #pragma once
 
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
 
 #include "qcfSection.h"
 
-// Creates sections from their type key ("cylinder", "hexagon", "cone"),
-// the name stored in project files.
+// All section types in one list. A new type is its qcfSection subclass, a
+// line in Types() (qcfSectionFactory.cpp) and, for its tree icon, an
+// outline in qcfIcons.cpp. Menus, the property grid and project files pick
+// it up from here.
 class qcfSectionFactory
 {
 public:
     static constexpr const char* CylinderKey = "cylinder";
     static constexpr const char* HexagonKey = "hexagon";
     static constexpr const char* ConeKey = "cone";
+    static constexpr const char* PointedConeKey = "pointedCone";
+
+    struct Type
+    {
+        std::string key;    // stored in project files, never change it
+        std::string name;   // shown in menus
+        std::function<std::shared_ptr<qcfSection>()> create;
+    };
+
+    // In menu order.
+    static const std::vector<Type>& Types();
 
     // A section with default dimensions; nullptr for an unknown key.
     static std::shared_ptr<qcfSection> Create(const std::string& typeKey);

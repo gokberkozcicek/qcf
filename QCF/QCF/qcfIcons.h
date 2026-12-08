@@ -5,11 +5,11 @@
 
 #include "qcfSectionRole.h"
 
-// Tree icons drawn at run time: the side view of a section in the colour
-// of its role (work piece amber, punch red, die blue-grey).
+// Icons drawn at run time. A section icon is the side view of its type and
+// looks the same in the punch, work piece and die groups.
 namespace qcfIcons
 {
-    QIcon Section(const std::string& typeKey, qcfSectionRole role);
+    QIcon Section(const std::string& typeKey);
     QIcon Group(qcfSectionRole role);
     // Toolbar: a part cut in half, the cut face hatched.
     QIcon SectionView();

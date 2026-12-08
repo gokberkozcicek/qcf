@@ -2,9 +2,7 @@
 enum class qcfCommandType
 {
 	CreateStation,
-	AddCircularSection,
-	AddTrapezoidalSection,
-	AddHexagonSection,
+	AddSection, // a submenu with every section type (qcfSectionFactory)
 	RemoveSection,
 	DeleteItem
 };

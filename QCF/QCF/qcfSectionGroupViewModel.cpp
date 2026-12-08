@@ -30,13 +30,11 @@ void qcfSectionGroupViewModel::DefaultIcon()
 std::vector<qcfCommandType> qcfSectionGroupViewModel::SupportedCommands()
 {
     return std::vector<qcfCommandType>{
-        qcfCommandType::AddCircularSection,
-        qcfCommandType::AddTrapezoidalSection,
-        qcfCommandType::AddHexagonSection
+        qcfCommandType::AddSection
     };
 }
 
-void qcfSectionGroupViewModel::AddSection(const char* typeKey)
+void qcfSectionGroupViewModel::AddSection(const std::string& typeKey)
 {
     auto station = m_station.lock();
     if (!station)
@@ -52,6 +50,8 @@ void qcfSectionGroupViewModel::AddSection(const char* typeKey)
         // all away: start with half the width and a shallow depth.
         for (const qcfSectionParameter& parameter : section->Parameters())
         {
+            if (!parameter.isLength)
+                continue;
             if (parameter.key == "height")
                 section->SetParameter(parameter.key, std::min(parameter.value, 5.0));
             else
@@ -65,21 +65,9 @@ void qcfSectionGroupViewModel::AddSection(const char* typeKey)
 
 void qcfSectionGroupViewModel::ExecuteCommand(qcfCommandType command, qcfViewItem* item)
 {
+    // Sections are added through AddSection(typeKey).
+    Q_UNUSED(command);
     Q_UNUSED(item);
-    switch (command)
-    {
-    case qcfCommandType::AddCircularSection:
-        AddSection(qcfSectionFactory::CylinderKey);
-        break;
-    case qcfCommandType::AddTrapezoidalSection:
-        AddSection(qcfSectionFactory::ConeKey);
-        break;
-    case qcfCommandType::AddHexagonSection:
-        AddSection(qcfSectionFactory::HexagonKey);
-        break;
-    default:
-        break;
-    }
 }
 
 qcfPropertyList qcfSectionGroupViewModel::Properties()

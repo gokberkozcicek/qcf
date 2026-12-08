@@ -2,21 +2,40 @@
 
 #include "qcfCircularSection.h"
 #include "qcfHexagonSection.h"
+#include "qcfPointedConeSection.h"
 #include "qcfTrapezodialSection.h"
+
+namespace
+{
+    template <class T>
+    std::shared_ptr<qcfSection> Make()
+    {
+        return std::make_shared<T>();
+    }
+}
+
+const std::vector<qcfSectionFactory::Type>& qcfSectionFactory::Types()
+{
+    static const std::vector<Type> types = {
+        { CylinderKey, "Cylinder", &Make<qcfCircularSection> },
+        { ConeKey, "Cone", &Make<qcfTrapezodialSection> },
+        { PointedConeKey, "Pointed cone", &Make<qcfPointedConeSection> },
+        { HexagonKey, "Hexagon", &Make<qcfHexagonSection> },
+    };
+    return types;
+}
 
 std::shared_ptr<qcfSection> qcfSectionFactory::Create(const std::string& typeKey)
 {
-    std::shared_ptr<qcfSection> section;
-    if (typeKey == CylinderKey)
-        section = std::make_shared<qcfCircularSection>();
-    else if (typeKey == HexagonKey)
-        section = std::make_shared<qcfHexagonSection>();
-    else if (typeKey == ConeKey)
-        section = std::make_shared<qcfTrapezodialSection>();
-
-    if (section)
+    for (const Type& type : Types())
+    {
+        if (type.key != typeKey)
+            continue;
+        std::shared_ptr<qcfSection> section = type.create();
         section->SetName(section->TypeName());
-    return section;
+        return section;
+    }
+    return nullptr;
 }
 
 std::shared_ptr<qcfSection> qcfSectionFactory::Clone(const qcfSection& section)
@@ -33,5 +52,8 @@ std::shared_ptr<qcfSection> qcfSectionFactory::Clone(const qcfSection& section)
 
 std::vector<std::string> qcfSectionFactory::TypeKeys()
 {
-    return { CylinderKey, HexagonKey, ConeKey };
+    std::vector<std::string> keys;
+    for (const Type& type : Types())
+        keys.push_back(type.key);
+    return keys;
 }

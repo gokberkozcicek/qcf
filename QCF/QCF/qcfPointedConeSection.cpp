@@ -1,0 +1,50 @@
+#include "qcfPointedConeSection.h"
+
+#include <BRepPrimAPI_MakeCone.hxx>
+#include <gp_Ax2.hxx>
+
+#include <cmath>
+
+namespace
+{
+    constexpr double Pi = 3.14159265358979323846;
+}
+
+qcfPointedConeSection::qcfPointedConeSection()
+{
+    CreateShape();
+}
+
+qcfPointedConeSection::~qcfPointedConeSection()
+{
+}
+
+double qcfPointedConeSection::Height() const
+{
+    return m_baseRadius / std::tan(m_angle * Pi / 360.0);
+}
+
+void qcfPointedConeSection::CreateShape()
+{
+    const gp_Pnt origin(m_position.X(), m_position.Y(), m_position.Z());
+    const gp_Ax2 axis(origin, m_geometry->Direction());
+
+    // Top radius 0: the cone closes in a point.
+    BRepPrimAPI_MakeCone cone(axis, m_baseRadius, 0.0, Height());
+    m_geometry->SetShape(cone.Shape());
+}
+
+std::vector<qcfSectionParameter> qcfPointedConeSection::Parameters() const
+{
+    return {
+        { "baseRadius", "Base radius R (mm)", m_baseRadius },
+        { "angle", "Cone angle α (°)", m_angle, 1.0, 179.0, false },
+    };
+}
+
+bool qcfPointedConeSection::ApplyParameter(const std::string& key, double value)
+{
+    if (key == "baseRadius") { m_baseRadius = value; return true; }
+    if (key == "angle") { m_angle = value; return true; }
+    return false;
+}

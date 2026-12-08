@@ -27,6 +27,9 @@ public:
     // changed (the caller then rebuilds the geometry and the view).
     virtual bool SetProperty(const std::string& key, const QVariant& value);
     virtual void DefaultIcon();
+    // Adds a section of the type (qcfSectionFactory key); for items that
+    // support qcfCommandType::AddSection.
+    virtual void AddSection(const std::string& typeKey) { (void)typeKey; }
     // Shape drawn highlighted in the viewer while the item is selected;
     // null for none.
     virtual TopoDS_Shape HighlightShape() const { return TopoDS_Shape(); }

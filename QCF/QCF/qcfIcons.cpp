@@ -7,20 +7,9 @@
 
 #include <map>
 #include <vector>
-#include <utility>
 
 namespace
 {
-    QColor RoleColor(qcfSectionRole role)
-    {
-        switch (role)
-        {
-        case qcfSectionRole::Punch: return QColor(214, 72, 64);
-        case qcfSectionRole::Die: return QColor(96, 125, 150);
-        default: return QColor(240, 180, 60);
-        }
-    }
-
     // Side view of the section in a size x size box.
     std::vector<QPainterPath> Outline(const std::string& typeKey, double size)
     {
@@ -29,7 +18,15 @@ namespace
         const double w = r - l;
         QPainterPath path;
 
-        if (typeKey == "cone")
+        if (typeKey == "pointedCone")
+        {
+            // Base at the bottom, tip at the top.
+            QPolygonF polygon;
+            polygon << QPointF(l, b) << QPointF(r, b) << QPointF((l + r) * 0.5, t - size * 0.04);
+            path.addPolygon(polygon);
+            path.closeSubpath();
+        }
+        else if (typeKey == "cone")
         {
             // Narrow end at the bottom (D1), wide end at the top (D2).
             QPolygonF polygon;
@@ -63,14 +60,14 @@ namespace
         return { path };
     }
 
-    QPixmap Draw(const std::string& typeKey, qcfSectionRole role, int size)
+    QPixmap Draw(const std::string& typeKey, int size)
     {
         QPixmap pixmap(size, size);
         pixmap.fill(Qt::transparent);
 
         QPainter painter(&pixmap);
         painter.setRenderHint(QPainter::Antialiasing);
-        const QColor color = RoleColor(role);
+        const QColor color(240, 180, 60);
         painter.setPen(QPen(color.darker(170), size / 16.0));
         painter.setBrush(color);
         for (const QPainterPath& path : Outline(typeKey, size))
@@ -79,17 +76,17 @@ namespace
     }
 }
 
-QIcon qcfIcons::Section(const std::string& typeKey, qcfSectionRole role)
+QIcon qcfIcons::Section(const std::string& typeKey)
 {
-    static std::map<std::pair<std::string, int>, QIcon> cache;
-    const auto key = std::make_pair(typeKey, static_cast<int>(role));
+    static std::map<std::string, QIcon> cache;
+    const std::string& key = typeKey;
     auto it = cache.find(key);
     if (it != cache.end())
         return it->second;
 
     QIcon icon;
     for (int size : { 16, 24, 32, 48 })
-        icon.addPixmap(Draw(typeKey, role, size));
+        icon.addPixmap(Draw(typeKey, size));
     cache[key] = icon;
     return icon;
 }

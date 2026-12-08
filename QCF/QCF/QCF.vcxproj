@@ -119,6 +119,7 @@
     <ClCompile Include="qcfProjectViewModel.cpp" />
     <ClCompile Include="qcfProjectWindow.cpp" />
     <ClCompile Include="qcfSection.cpp" />
+    <ClCompile Include="qcfPointedConeSection.cpp" />
     <ClCompile Include="qcfSectionGroupViewModel.cpp" />
     <ClCompile Include="qcfIcons.cpp" />
     <ClCompile Include="qcfProjectSerializer.cpp" />
@@ -144,6 +145,7 @@
   <ItemGroup>
     <ClInclude Include="qcfAnnotationRenderer.h" />
     <ClInclude Include="qcfProperty.h" />
+    <ClInclude Include="qcfPointedConeSection.h" />
     <ClInclude Include="qcfSectionRole.h" />
     <ClInclude Include="qcfSectionGroupViewModel.h" />
     <ClInclude Include="qcfIcons.h" />

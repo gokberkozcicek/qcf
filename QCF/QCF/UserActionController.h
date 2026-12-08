@@ -26,19 +26,15 @@ signals:
 	void ProjectChanged();
 private:
 	void ExecuteOnSelection(qcfCommandType command);
+	// Adds a section of the type to every selected item.
+	void AddSectionToSelection(const std::string& typeKey);
 	qcfViewer* m_viewer = nullptr;
 	qcfProjectViewModel* m_project = nullptr;
 	std::vector<qcfViewItem*> m_selectedItems;
 	QAction* m_addStationAction;
 	QAction* m_deleteItemAction;
-	QAction* m_addCircularSectionAction;
-	QAction* m_addTrapezoidalSectionAction;
-	QAction* m_addHexagonSectionAction;
 private slots:
 	void onAddStation();
 	void onDeleteItem();
-	void onAddCircularSection();
-	void onAddHexagonSection();
-	void onAddTrapezoidalSection();
 };
 

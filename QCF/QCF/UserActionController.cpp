@@ -3,6 +3,8 @@
 #include <iterator>
 #include <QMenu>
 #include <QAction>
+#include "qcfIcons.h"
+#include "qcfSectionFactory.h"
 
 UserActionController::UserActionController(QObject* parent)
     : QObject(parent)
@@ -13,14 +15,6 @@ UserActionController::UserActionController(QObject* parent)
     m_deleteItemAction = new QAction("Delete", this);
     connect(m_deleteItemAction, &QAction::triggered, this, &UserActionController::onDeleteItem);
 
-    m_addCircularSectionAction = new QAction("Circular Section", this);
-    connect(m_addCircularSectionAction, &QAction::triggered, this, &UserActionController::onAddCircularSection);
-
-    m_addTrapezoidalSectionAction = new QAction("Trapezoidal Section", this);
-    connect(m_addTrapezoidalSectionAction, &QAction::triggered, this, &UserActionController::onAddTrapezoidalSection);
-
-    m_addHexagonSectionAction = new QAction("Hexagon Section", this);
-    connect(m_addHexagonSectionAction, &QAction::triggered, this, &UserActionController::onAddHexagonSection);
 }
 
 UserActionController::~UserActionController() = default;
@@ -88,17 +82,18 @@ void UserActionController::ShowContextMenu(QMenu& menu)
         {
             menu.addAction(m_deleteItemAction);
         }
-        else if (command == qcfCommandType::AddCircularSection)
+        else if (command == qcfCommandType::AddSection)
         {
-            menu.addAction(m_addCircularSectionAction);
-        }
-        else if (command == qcfCommandType::AddTrapezoidalSection)
-        {
-            menu.addAction(m_addTrapezoidalSectionAction);
-        }
-        else if (command == qcfCommandType::AddHexagonSection)
-        {
-            menu.addAction(m_addHexagonSectionAction);
+            // One entry per registered section type.
+            QMenu* addMenu = menu.addMenu("Add Section");
+            for (const qcfSectionFactory::Type& type : qcfSectionFactory::Types())
+            {
+                QAction* action = addMenu->addAction(
+                    qcfIcons::Section(type.key),
+                    QString::fromStdString(type.name));
+                const std::string key = type.key;
+                connect(action, &QAction::triggered, this, [this, key]() { AddSectionToSelection(key); });
+            }
         }
     }
 }
@@ -182,19 +177,15 @@ void UserActionController::onDeleteItem()
     UpdateGeometry();
 }
 
-void UserActionController::onAddCircularSection()
+void UserActionController::AddSectionToSelection(const std::string& typeKey)
 {
-    ExecuteOnSelection(qcfCommandType::AddCircularSection);
-}
-
-void UserActionController::onAddHexagonSection()
-{
-    ExecuteOnSelection(qcfCommandType::AddHexagonSection);
-}
-
-void UserActionController::onAddTrapezoidalSection()
-{
-    ExecuteOnSelection(qcfCommandType::AddTrapezoidalSection);
+    const std::vector<qcfViewItem*> items = m_selectedItems;
+    for (qcfViewItem* item : items)
+    {
+        if (item)
+            item->AddSection(typeKey);
+    }
+    UpdateGeometry();
 }
 
 void UserActionController::onAddStation()

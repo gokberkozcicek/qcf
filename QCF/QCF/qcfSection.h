@@ -12,6 +12,9 @@ struct qcfSectionParameter
 	std::string name;  // label, e.g. "Diameter D"
 	double value = 0.0;
 	double minimum = 0.01;
+	double maximum = 1e6;
+	// A length (mm). False for an angle (degrees): not scaled like sizes.
+	bool isLength = true;
 };
 
 class qcfSection

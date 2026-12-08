@@ -20,7 +20,7 @@ qcfSectionViewModel::~qcfSectionViewModel()
 void qcfSectionViewModel::DefaultIcon()
 {
 	if (m_section)
-		setIcon(qcfIcons::Section(m_section->TypeKey(), m_role));
+		setIcon(qcfIcons::Section(m_section->TypeKey()));
 }
 
 TopoDS_Shape qcfSectionViewModel::HighlightShape() const
@@ -52,12 +52,17 @@ qcfPropertyList qcfSectionViewModel::Properties()
 
 	for (const qcfSectionParameter& parameter : m_section->Parameters())
 	{
-		qcfProperty row = qcfProperty::Number(parameter.key, "Dimensions (mm)",
-			QString::fromStdString(parameter.name), parameter.value, true, parameter.minimum);
+		qcfProperty row = qcfProperty::Number(parameter.key, "Dimensions",
+			QString::fromStdString(parameter.name), parameter.value, true, parameter.minimum, parameter.maximum);
 		row.step = 0.5;
 		properties.push_back(row);
 	}
 
+	bool hasHeight = false;
+	for (const qcfSectionParameter& parameter : m_section->Parameters())
+		hasHeight = hasHeight || parameter.key == "height";
+	if (!hasHeight) // derived, e.g. a pointed cone's height
+		properties.push_back(qcfProperty::Number("derivedHeight", "Result", "Height (mm)", m_section->Height(), false));
 	properties.push_back(qcfProperty::Number("z", "Result", "Start Z (mm)", m_section->Position().Z(), false, -1e6));
 	properties.push_back(qcfProperty::Number("volume", "Result", "Volume (mm³)", m_section->Volume(), false));
 	return properties;

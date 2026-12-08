@@ -114,9 +114,9 @@ void qcfHexagonSection::CreateShape()
 std::vector<qcfSectionParameter> qcfHexagonSection::Parameters() const
 {
     return {
-        { "sw", "Width across flats SW", m_sw },
-        { "height", "Height L", m_height },
-        { "edgeRadius", "Edge radius R", m_edgeRadius, 0.0 },
+        { "sw", "Width across flats SW (mm)", m_sw },
+        { "height", "Height L (mm)", m_height },
+        { "edgeRadius", "Edge radius R (mm)", m_edgeRadius, 0.0 },
     };
 }
 

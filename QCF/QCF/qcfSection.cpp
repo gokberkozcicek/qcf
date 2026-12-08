@@ -18,7 +18,7 @@ bool qcfSection::SetParameter(const std::string& key, double value)
 	{
 		if (parameter.key != key)
 			continue;
-		if (!(value >= parameter.minimum))
+		if (!(value >= parameter.minimum) || !(value <= parameter.maximum))
 			return false;
 		if (!ApplyParameter(key, value))
 			return false;
