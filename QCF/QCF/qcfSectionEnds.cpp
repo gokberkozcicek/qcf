@@ -32,9 +32,9 @@ namespace
             qcfSectionParameter angle{ prefix + "TaperAngle", "Taper angle from face (°)", end.taperAngle, 1.0, 89.0, false };
             angle.group = group;
             parameters.push_back(angle);
-            qcfSectionParameter radius{ prefix + "BaseRadius", "Base radius (mm)", end.baseRadius };
-            radius.group = group;
-            parameters.push_back(radius);
+            qcfSectionParameter diameter{ prefix + "BaseDiameter", "Base diameter (mm)", end.baseRadius * 2.0 };
+            diameter.group = group;
+            parameters.push_back(diameter);
         }
 
         qcfSectionParameter fillet{ prefix + "Fillet", "Fillet", end.fillet ? 1.0 : 0.0, 0.0, 1.0, false };
@@ -63,7 +63,7 @@ namespace
             return true;
         }
         if (name == "TaperAngle") { end.taperAngle = value; return true; }
-        if (name == "BaseRadius") { end.baseRadius = value; return true; }
+        if (name == "BaseDiameter") { end.baseRadius = value / 2.0; return true; }
         if (name == "Fillet") { end.fillet = value > 0.5; return true; }
         if (name == "FilletRadius") { end.filletRadius = value; return true; }
         return false;

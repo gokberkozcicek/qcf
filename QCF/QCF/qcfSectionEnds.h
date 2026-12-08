@@ -32,7 +32,7 @@ namespace qcfSectionEnds
                           const qcfSectionEnd& bottom, const qcfSectionEnd& top);
 
     // Applies one of those keys; false if the key is not an end key.
-    // defaultBaseRadius is used when a taper is turned on without a radius.
+    // defaultBaseRadius (a radius) is used when a taper is turned on without a radius.
     bool Apply(const std::string& key, double value, qcfSectionEnd& bottom, qcfSectionEnd& top,
                double defaultBaseRadius);
 

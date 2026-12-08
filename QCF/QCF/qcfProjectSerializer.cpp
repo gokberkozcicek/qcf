@@ -54,7 +54,15 @@ namespace
             if (s.contains("name") && !oldDefault)
                 section->SetName(name.toStdString());
 
-            const QJsonObject parameters = s.value("parameters").toObject();
+            QJsonObject parameters = s.value("parameters").toObject();
+            // Taper base given as a radius before it became a diameter.
+            for (const char* end : { "bottom", "top" })
+            {
+                const QString radiusKey = QString(end) + "BaseRadius";
+                const QString diameterKey = QString(end) + "BaseDiameter";
+                if (parameters.contains(radiusKey) && !parameters.contains(diameterKey))
+                    parameters.insert(diameterKey, parameters.value(radiusKey).toDouble() * 2.0);
+            }
             // In the section's own order (JSON keys come sorted): a value may
             // be limited by one before it, e.g. the edge radius by SW.
             // Out-of-range values keep the default; unknown keys are ignored.
