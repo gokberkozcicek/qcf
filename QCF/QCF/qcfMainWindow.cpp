@@ -60,7 +60,9 @@ void qcfMainWindow::createCentralWidget()
 {
     projectTabs = new QTabWidget(this);
 
-    projectTabs->setTabsClosable(true);
+    // No close button on the tabs: a project closes only with Ctrl+W,
+    // which asks about unsaved changes.
+    projectTabs->setTabsClosable(false);
     projectTabs->setMovable(true);
     projectTabs->setDocumentMode(true);
 
@@ -222,7 +224,7 @@ void qcfMainWindow::createRibbon()
     QAction* closeAction = createAction(st->standardIcon(QStyle::SP_DialogCloseButton),
         "Close", "Close the current project (Ctrl+W)", QKeySequence(Qt::CTRL | Qt::Key_W));
     connect(closeAction, &QAction::triggered, this, &qcfMainWindow::closeCurrentProject);
-    // Not on the ribbon (tabs have a close button); Ctrl+W still works.
+    // Not on the ribbon; Ctrl+W closes the current project.
 
     // Examples: every .qcf file in the examples folder next to the exe,
     // listed when the menu opens (files added later show up too).

@@ -804,6 +804,11 @@ void qcfProjectWindow::createDockWidgets()
         outputDock
     );
 
+    // Panels cannot be closed (nothing would bring them back); they can
+    // still be moved and floated.
+    for (QDockWidget* dock : { projectDock, propertiesDock, outputDock })
+        dock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable);
+
     // =========================================================
     // Volume charts (shown and hidden from the ribbon)
     // =========================================================
