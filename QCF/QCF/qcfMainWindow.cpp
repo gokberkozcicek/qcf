@@ -1,3 +1,4 @@
+#include <QCloseEvent>
 #include "qcfAboutDialog.h"
 #include <QApplication>
 #include <QActionGroup>
@@ -69,16 +70,7 @@ void qcfMainWindow::createCentralWidget()
         this,
         [this](int index)
         {
-            QWidget* widget = projectTabs->widget(index);
-
-            if (!widget)
-                return;
-
-            projectTabs->removeTab(index);
-            widget->deleteLater();
-
-            if (projectTabs->count() == 0)
-                statusBar()->showMessage("No project open");
+            closeProjectTab(index);
         }
     );
 
@@ -224,7 +216,7 @@ void qcfMainWindow::createRibbon()
 
     QAction* saveAsAction = createAction(st->standardIcon(QStyle::SP_DriveFDIcon),
         "Save As", "Save the current project under a new name (Ctrl+Shift+S)", QKeySequence::SaveAs);
-    connect(saveAsAction, &QAction::triggered, this, &qcfMainWindow::saveProjectAs);
+    connect(saveAsAction, &QAction::triggered, this, [this]() { saveProjectAs(); });
     fileGroup->AddAction(QToolButton::DelayedPopup, saveAsAction);
 
     QAction* closeAction = createAction(st->standardIcon(QStyle::SP_DialogCloseButton),
@@ -457,6 +449,18 @@ void qcfMainWindow::openProject()
     if (fileName.isEmpty())
         return;
 
+    // Already open: show that tab.
+    for (int i = 0; i < projectTabs->count(); ++i)
+    {
+        auto* open = qobject_cast<qcfProjectWindow*>(projectTabs->widget(i));
+        if (open && !open->projectFile().isEmpty() &&
+            QFileInfo(open->projectFile()) == QFileInfo(fileName))
+        {
+            projectTabs->setCurrentIndex(i);
+            return;
+        }
+    }
+
     QString error;
     std::shared_ptr<qcfProject> project = qcfProjectSerializer::Load(fileName, &error);
     if (!project)
@@ -543,6 +547,11 @@ void qcfMainWindow::addProjectTab(std::shared_ptr<qcfProject> project, const QSt
 
     const int index = projectTabs->addTab(window, title);
     projectTabs->setCurrentIndex(index);
+
+    // As created or opened: nothing to save yet.
+    window->MarkSaved();
+    connect(window, &qcfProjectWindow::modifiedChanged, this, [this, window]() { updateTabTitle(window); });
+    updateTabTitle(window);
 }
 
 bool qcfMainWindow::saveProjectTo(qcfProjectWindow* window, const QString& fileName)
@@ -556,11 +565,9 @@ bool qcfMainWindow::saveProjectTo(qcfProjectWindow* window, const QString& fileN
     }
 
     window->setProjectFile(fileName);
-    const QString title = QFileInfo(fileName).fileName();
-    window->setProjectName(title);
-    const int index = projectTabs->indexOf(window);
-    if (index >= 0)
-        projectTabs->setTabText(index, title);
+    window->setProjectName(QFileInfo(fileName).fileName());
+    window->MarkSaved();
+    updateTabTitle(window);
 
     statusBar()->showMessage(QString("Saved: %1").arg(fileName), 3000);
     return true;
@@ -580,7 +587,11 @@ bool qcfMainWindow::saveProject()
 
 bool qcfMainWindow::saveProjectAs()
 {
-    qcfProjectWindow* window = currentProjectWindow();
+    return saveProjectAs(currentProjectWindow());
+}
+
+bool qcfMainWindow::saveProjectAs(qcfProjectWindow* window)
+{
     if (!window)
         return false;
 
@@ -597,22 +608,78 @@ bool qcfMainWindow::saveProjectAs()
     if (fileName.isEmpty())
         return false;
 
-    return saveProjectTo(window, fileName);
+    // Always the .qcf extension.
+    QString target = fileName;
+    if (QFileInfo(target).suffix().compare("qcf", Qt::CaseInsensitive) != 0)
+        target += ".qcf";
+    return saveProjectTo(window, target);
 }
 
 void qcfMainWindow::closeCurrentProject()
 {
-    int index =
-        projectTabs->currentIndex();
+    closeProjectTab(projectTabs->currentIndex());
+}
 
+bool qcfMainWindow::closeProjectTab(int index)
+{
     if (index < 0)
-        return;
-
-    QWidget* widget =
-        projectTabs->widget(index);
-
-    projectTabs->removeTab(index);
-
+        return true;
+    QWidget* widget = projectTabs->widget(index);
+    auto* window = qobject_cast<qcfProjectWindow*>(widget);
+    if (window)
+    {
+        projectTabs->setCurrentIndex(index);
+        if (!maybeSave(window))
+            return false;
+    }
+    projectTabs->removeTab(projectTabs->indexOf(widget));
     if (widget)
         widget->deleteLater();
+    if (projectTabs->count() == 0)
+        statusBar()->showMessage("No project open");
+    return true;
+}
+
+bool qcfMainWindow::maybeSave(qcfProjectWindow* window)
+{
+    if (!window || !window->IsModified())
+        return true;
+    const QMessageBox::StandardButton answer = QMessageBox::question(this, "Unsaved changes",
+        QString("%1 has unsaved changes. Save them?").arg(window->projectName()),
+        QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Save);
+    if (answer == QMessageBox::Cancel)
+        return false;
+    if (answer == QMessageBox::Discard)
+        return true;
+    return window->projectFile().isEmpty() ? saveProjectAs(window)
+                                           : saveProjectTo(window, window->projectFile());
+}
+
+void qcfMainWindow::updateTabTitle(qcfProjectWindow* window)
+{
+    const int index = projectTabs->indexOf(window);
+    if (index < 0)
+        return;
+    const QString title = window->projectName() + (window->IsModified() ? "*" : "");
+    projectTabs->setTabText(index, title);
+    projectTabs->setTabToolTip(index, window->projectFile().isEmpty()
+        ? QString("Not saved yet") : QDir::toNativeSeparators(window->projectFile()));
+}
+
+void qcfMainWindow::closeEvent(QCloseEvent* event)
+{
+    for (int i = 0; i < projectTabs->count(); ++i)
+    {
+        auto* window = qobject_cast<qcfProjectWindow*>(projectTabs->widget(i));
+        if (window && window->IsModified())
+        {
+            projectTabs->setCurrentIndex(i);
+            if (!maybeSave(window))
+            {
+                event->ignore();
+                return;
+            }
+        }
+    }
+    event->accept();
 }

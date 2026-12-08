@@ -60,9 +60,14 @@ public:
 	bool SelectedTransfer(qcfTransferType& transfer, bool& mixed) const;
 	// Sets the transfer type of every selected station.
 	void SetSelectedTransfer(qcfTransferType transfer);
+	// Unsaved changes: the project differs from what was last saved (or
+	// opened / created). MarkSaved takes the current state as saved.
+	bool IsModified() const { return m_modified; }
+	void MarkSaved();
 signals:
 	// The selection or a value of the selected item changed.
 	void selectionStateChanged();
+	void modifiedChanged(bool modified);
 private slots:
     void onTreeSelectionChanged(const QItemSelection& selected, const QItemSelection& deselected);
     void onTreeContextMenuRequested(const QPoint& pos);
@@ -93,6 +98,9 @@ private:
     double m_pendingValue = 0.0;
     bool m_applyQueued = false;
     bool m_dragging = false;
+    QByteArray m_savedState;   // the project as JSON when last saved
+    bool m_modified = false;
+    void UpdateModified();
     void OnHandlePressed(int index);
     void OnHandleDragged(int index, double offset);
     void OnHandleReleased(int index);

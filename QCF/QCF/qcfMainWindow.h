@@ -42,6 +42,16 @@ private:
     // Opens an example as a new, unsaved project.
     void openExample(const QString& path);
     bool saveProjectTo(qcfProjectWindow* window, const QString& fileName);
+    bool saveProjectAs(qcfProjectWindow* window);
+    // Asks to save unsaved changes; false if the user cancels.
+    bool maybeSave(qcfProjectWindow* window);
+    // Closes the tab after maybeSave; false if cancelled.
+    bool closeProjectTab(int index);
+    // Tab text: project name, with "*" when modified.
+    void updateTabTitle(qcfProjectWindow* window);
+
+protected:
+    void closeEvent(QCloseEvent* event) override;
 
 private:
     QTabWidget* projectTabs = nullptr;

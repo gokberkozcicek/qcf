@@ -16,6 +16,7 @@
 #include <utility>
 #include <algorithm>
 #include <functional>
+#include "qcfProjectSerializer.h"
 #include <QDockWidget>
 #include "qcfVolumeCharts.h"
 #include <cmath>
@@ -70,11 +71,35 @@ qcfProjectWindow::qcfProjectWindow(QWidget* parent)
         this,
         &qcfProjectWindow::RefreshPropertyValues
     );
-    // Volumes change with every edit: redraw the charts after the edit.
+    // Volumes change with every edit: redraw the charts after the edit,
+    // and see whether the project now differs from the saved one.
     connect(m_userActionController.get(), &UserActionController::ProjectChanged, this, [this]()
     {
         QTimer::singleShot(0, this, &qcfProjectWindow::UpdateCharts);
+        QTimer::singleShot(0, this, &qcfProjectWindow::UpdateModified);
     });
+}
+
+void qcfProjectWindow::MarkSaved()
+{
+    m_savedState = m_project ? qcfProjectSerializer::ToJson(*m_project) : QByteArray();
+    if (m_modified)
+    {
+        m_modified = false;
+        emit modifiedChanged(false);
+    }
+}
+
+void qcfProjectWindow::UpdateModified()
+{
+    // Compare with the saved state: undoing a change by hand clears it,
+    // and view settings (section view, colours) never count.
+    const bool modified = m_project && qcfProjectSerializer::ToJson(*m_project) != m_savedState;
+    if (modified != m_modified)
+    {
+        m_modified = modified;
+        emit modifiedChanged(modified);
+    }
 }
 
 void qcfProjectWindow::UpdateCharts()
@@ -510,6 +535,7 @@ void qcfProjectWindow::onPropertyValueChanged(QtProperty* property, const QVaria
     // back. Deferred: the editor that sent this signal is still running.
     QTimer::singleShot(0, this, &qcfProjectWindow::RefreshPropertyValues);
     QTimer::singleShot(0, this, &qcfProjectWindow::selectionStateChanged);
+    QTimer::singleShot(0, this, &qcfProjectWindow::UpdateModified);
 }
 void qcfProjectWindow::setProjectName(
     const QString& name)
