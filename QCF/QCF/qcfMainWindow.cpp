@@ -391,6 +391,10 @@ void qcfMainWindow::createRibbon()
                 window->SetChartsVisible(on);
         }
     });
+    // Calculations ---------------------------------------------------------
+    tt::Group* calculationsGroup = home->AddGroup("Calculations");
+    calculationsGroup->AddAction(QToolButton::DelayedPopup, m_chartsAction);
+
     // Help -----------------------------------------------------------------
     tt::Group* helpGroup = home->AddGroup("Help");
     QAction* aboutAction = createAction(QApplication::windowIcon(), "About",
@@ -401,10 +405,6 @@ void qcfMainWindow::createRibbon()
         dialog.exec();
     });
     helpGroup->AddAction(QToolButton::DelayedPopup, aboutAction);
-
-    // Calculations ---------------------------------------------------------
-    tt::Group* calculationsGroup = home->AddGroup("Calculations");
-    calculationsGroup->AddAction(QToolButton::DelayedPopup, m_chartsAction);
 
     // Keyboard only: switch project tabs.
     QAction* nextProjectAction = createAction(QIcon(), "Next Project", QString(),
