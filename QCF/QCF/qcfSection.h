@@ -55,6 +55,10 @@ class qcfSection
 		// Sets one dimension and rebuilds the shape. Returns false for an
 		// unknown key or a value below the parameter's minimum.
 		bool SetParameter(const std::string& key, double value);
+		// Values that follow from the dimensions, shown read-only:
+		// (label, value, decimals).
+		struct DerivedValue { std::string name; double value; int decimals; };
+		virtual std::vector<DerivedValue> DerivedValues() const { return {}; }
 		// Volume of the current shape (mm3).
 		double Volume() const;
 	protected:

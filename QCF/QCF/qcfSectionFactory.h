@@ -18,6 +18,7 @@ public:
     static constexpr const char* HexagonKey = "hexagon";
     static constexpr const char* ConeKey = "cone";
     static constexpr const char* PointedConeKey = "pointedCone";
+    static constexpr const char* TippedConeKey = "tippedCone";
 
     struct Type
     {

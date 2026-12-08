@@ -28,6 +28,12 @@ qcfViewManager::qcfViewManager(
     m_baseRenderer = vtkSmartPointer<vtkRenderer>::New();
     m_baseRenderer->SetLayer(0);
 
+    // Gradient background as in GridGen: dark blue-grey at the bottom,
+    // light grey at the top.
+    m_baseRenderer->GradientBackgroundOn();
+    m_baseRenderer->SetBackground(0.32, 0.34, 0.43);
+    m_baseRenderer->SetBackground2(0.82, 0.85, 0.90);
+
     // ---------------------------------------------------------
     // Overlay renderer
     // ---------------------------------------------------------

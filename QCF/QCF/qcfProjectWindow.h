@@ -42,6 +42,8 @@ public:
 	void SetShowVolumes(bool on);
 	// Appends a station (copy of the last one).
 	void AddStation();
+	// Camera straight at the X-Z plane, everything in view.
+	void FrontView();
 private slots:
     void onTreeSelectionChanged(const QItemSelection& selected, const QItemSelection& deselected);
     void onTreeContextMenuRequested(const QPoint& pos);

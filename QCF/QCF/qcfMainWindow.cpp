@@ -4,11 +4,11 @@
 #include <QAction>
 #include <QFileDialog>
 #include <QFileInfo>
-#include <QMenu>
-#include <QMenuBar>
+#include <QApplication>
+#include <QKeySequence>
+#include <QScrollArea>
 #include <QStatusBar>
 #include <QTabWidget>
-#include <QToolBar>
 #include <QMessageBox>
 #include <QStyle>
 #include <QOpenGLWidget>
@@ -16,6 +16,12 @@
 #include "qcfProject.h"
 #include "qcfProjectSerializer.h"
 #include "qcfIcons.h"
+
+#include <TabToolbar/Group.h>
+#include <TabToolbar/Page.h>
+#include <TabToolbar/StyleTools.h>
+#include <TabToolbar/Styles.h>
+#include <TabToolbar/TabToolbar.h>
 qcfMainWindow::qcfMainWindow(QWidget* parent)
     : QMainWindow(parent)
 {
@@ -23,8 +29,7 @@ qcfMainWindow::qcfMainWindow(QWidget* parent)
 
     setWindowTitle("Quick Cold Forging");
 
-    createMenus();
-    createToolBar();
+    createRibbon();
     createCentralWidget();
     createStatusBar();
 
@@ -90,408 +95,201 @@ void qcfMainWindow::createCentralWidget()
     setCentralWidget(projectTabs);
 }
 
-void qcfMainWindow::createMenus()
+namespace
 {
-    // =========================================================
-    // File
-    // =========================================================
+    // TabToolbar's built-in styles take QPalette::Light, which is mid grey
+    // in dark mode: build the style from the window palette instead.
+    const char* const RibbonStyle = "QcfPalette";
 
-    QMenu* fileMenu = menuBar()->addMenu("&File");
+    void RegisterRibbonStyle()
+    {
+        if (tt::IsStyleRegistered(RibbonStyle))
+            return;
+        tt::RegisterStyle(RibbonStyle, []() {
+            const QPalette palette = QApplication::palette();
+            const QColor window = palette.color(QPalette::Window);
+            const bool dark = window.lightnessF() < 0.5;
+            const QColor text = palette.color(QPalette::WindowText);
+            const QColor bar = dark ? window.darker(125) : window.darker(103);
+            const QColor border = dark ? window.lighter(160) : window.darker(125);
+            const QColor tabUnselected = dark ? window.darker(115) : window.darker(103);
 
-    QAction* newAction =
-        fileMenu->addAction("&New Project");
+            tt::StyleParams* style = tt::CreateStyle("Threshold").release();
+            style->ToolbarBackgroundColor = bar;
+            style->PaneColor = window;
+            style->TabSelectedColor = window;
+            style->TabUnselectedColor = tabUnselected;
+            style->BorderColor = border;
+            style->TabHoverBorderColorTop = border;
+            style->TabHoverBorderColorSide = border;
+            style->TabUnselectedHoverBorderColorTop = border;
+            style->TabUnselectedHoverBorderColorSide = border;
+            style->TabFontColor = text;
+            QColor groupName = text;
+            groupName.setAlphaF(0.65);
+            style->GroupNameColor = groupName;
+            style->HideArrowColor = groupName;
+            style->SeparatorColor = tt::Colors{ { 0.0f, Qt::transparent }, { 0.05f, Qt::transparent },
+                                                { 0.051f, border }, { 0.95f, border },
+                                                { 0.951f, Qt::transparent }, { 1.0f, Qt::transparent } };
+            const QColor hover = dark ? window.lighter(145) : window.darker(108);
+            const QColor pressed = dark ? window.lighter(185) : window.darker(120);
+            style->AdditionalStyleSheet = QString(
+                "QScrollArea, QScrollArea > QWidget { background-color: %6; border: 0px; }"
+                "QToolButton { color: %1; }"
+                "QToolButton:hover { background-color: %2; border: 1px solid %3; }"
+                "QToolButton:pressed, QToolButton:checked { background-color: %4; border: 1px solid %3; }"
+                "QToolButton:disabled { color: %5; }")
+                .arg(text.name(), hover.name(), border.name(), pressed.name(),
+                     palette.color(QPalette::Disabled, QPalette::WindowText).name(),
+                     window.name());
+            return style;
+        });
+    }
 
-    newAction->setShortcut(QKeySequence::New);
-
-    connect(
-        newAction,
-        &QAction::triggered,
-        this,
-        &qcfMainWindow::newProject
-    );
-
-    QAction* openAction =
-        fileMenu->addAction("&Open Project...");
-
-    openAction->setShortcut(QKeySequence::Open);
-
-    connect(
-        openAction,
-        &QAction::triggered,
-        this,
-        &qcfMainWindow::openProject
-    );
-
-    fileMenu->addSeparator();
-
-    QAction* closeAction =
-        fileMenu->addAction("&Close Project");
-
-    closeAction->setShortcut(
-        QKeySequence(Qt::CTRL | Qt::Key_W)
-    );
-
-    connect(
-        closeAction,
-        &QAction::triggered,
-        this,
-        &qcfMainWindow::closeCurrentProject
-    );
-
-    fileMenu->addSeparator();
-
-    QAction* saveAction =
-        fileMenu->addAction("&Save");
-
-    saveAction->setShortcut(QKeySequence::Save);
-
-    connect(saveAction, &QAction::triggered, this, &qcfMainWindow::saveProject);
-
-    QAction* saveAsAction =
-        fileMenu->addAction("Save &As...");
-
-    saveAsAction->setShortcut(QKeySequence::SaveAs);
-
-    connect(saveAsAction, &QAction::triggered, this, &qcfMainWindow::saveProjectAs);
-
-    fileMenu->addSeparator();
-
-    QAction* exitAction =
-        fileMenu->addAction("E&xit");
-
-    exitAction->setShortcut(QKeySequence::Quit);
-
-    connect(
-        exitAction,
-        &QAction::triggered,
-        this,
-        &QMainWindow::close
-    );
-
-    // =========================================================
-    // Edit
-    // =========================================================
-
-    QMenu* editMenu = menuBar()->addMenu("&Edit");
-
-    QAction* undoAction =
-        editMenu->addAction("&Undo");
-
-    undoAction->setShortcut(QKeySequence::Undo);
-
-    QAction* redoAction =
-        editMenu->addAction("&Redo");
-
-    redoAction->setShortcut(QKeySequence::Redo);
-
-    editMenu->addSeparator();
-
-    QAction* cutAction =
-        editMenu->addAction("Cu&t");
-
-    cutAction->setShortcut(QKeySequence::Cut);
-
-    QAction* copyAction =
-        editMenu->addAction("&Copy");
-
-    copyAction->setShortcut(QKeySequence::Copy);
-
-    QAction* pasteAction =
-        editMenu->addAction("&Paste");
-
-    pasteAction->setShortcut(QKeySequence::Paste);
-
-    // =========================================================
-    // View
-    // =========================================================
-
-    QMenu* viewMenu = menuBar()->addMenu("&View");
-
-    QAction* nextProjectAction =
-        viewMenu->addAction("Next Project");
-
-    nextProjectAction->setShortcut(
-        QKeySequence(Qt::CTRL | Qt::Key_Tab)
-    );
-
-    connect(
-        nextProjectAction,
-        &QAction::triggered,
-        this,
-        [this]()
+    // Already polished pages keep their old background: paint them directly.
+    void PaintRibbonPages(tt::TabToolbar* ribbon)
+    {
+        const QColor pane = QApplication::palette().color(QPalette::Window);
+        for (QScrollArea* area : ribbon->findChildren<QScrollArea*>())
         {
-            if (projectTabs->count() == 0)
-                return;
-
-            int next =
-                (projectTabs->currentIndex() + 1)
-                % projectTabs->count();
-
-            projectTabs->setCurrentIndex(next);
+            for (QWidget* widget : { static_cast<QWidget*>(area), area->viewport(), area->widget() })
+            {
+                if (!widget)
+                    continue;
+                QPalette palette = widget->palette();
+                palette.setColor(QPalette::Window, pane);
+                palette.setColor(QPalette::Base, pane);
+                widget->setPalette(palette);
+                widget->setAutoFillBackground(true);
+            }
+            if (area->widget())
+                area->widget()->setStyleSheet(QString("QWidget[TTPage=\"true\"] { background-color: %1; }").arg(pane.name()));
         }
-    );
-
-    QAction* previousProjectAction =
-        viewMenu->addAction("Previous Project");
-
-    previousProjectAction->setShortcut(
-        QKeySequence(
-            Qt::CTRL |
-            Qt::SHIFT |
-            Qt::Key_Tab
-        )
-    );
-
-    connect(
-        previousProjectAction,
-        &QAction::triggered,
-        this,
-        [this]()
-        {
-            if (projectTabs->count() == 0)
-                return;
-
-            int previous =
-                projectTabs->currentIndex() - 1;
-
-            if (previous < 0)
-                previous = projectTabs->count() - 1;
-
-            projectTabs->setCurrentIndex(previous);
-        }
-    );
-
-    // =========================================================
-    // Help
-    // =========================================================
-
-    QMenu* helpMenu = menuBar()->addMenu("&Help");
-
-    QAction* aboutAction =
-        helpMenu->addAction("&About QCF");
-
-    connect(
-        aboutAction,
-        &QAction::triggered,
-        this,
-        [this]()
-        {
-            statusBar()->showMessage(
-                "QCF - Project Application",
-                3000
-            );
-        }
-    );
+    }
 }
 
-void qcfMainWindow::createToolBar()
+QAction* qcfMainWindow::createAction(const QIcon& icon, const QString& text,
+    const QString& toolTip, const QKeySequence& shortcut)
 {
-    QToolBar* toolBar =
-        addToolBar("Main Toolbar");
+    auto* action = new QAction(icon, text, this);
+    action->setToolTip(toolTip);
+    if (!shortcut.isEmpty())
+    {
+        action->setShortcut(shortcut);
+        action->setShortcutContext(Qt::WindowShortcut);
+        // Shortcuts must work while another ribbon page is shown.
+        addAction(action);
+    }
+    return action;
+}
 
-    toolBar->setObjectName("MainToolBar");
-    toolBar->setMovable(true);
+void qcfMainWindow::createRibbon()
+{
+    RegisterRibbonStyle();
+    m_ribbon = new tt::TabToolbar(this, 75, 3);
+    m_ribbon->SetStyle(RibbonStyle);
+    addToolBar(Qt::TopToolBarArea, m_ribbon);
 
-    // =========================================================
-    // New Project
-    // =========================================================
+    QStyle* st = style();
+    tt::Page* home = m_ribbon->AddPage("Home");
 
-    QAction* newAction =
-        new QAction(
-            style()->standardIcon(
-                QStyle::SP_FileIcon
-            ),
-            "New",
-            this
-        );
+    // File ----------------------------------------------------------------
+    tt::Group* fileGroup = home->AddGroup("File");
 
-    newAction->setToolTip(
-        "Create a new project"
-    );
+    QAction* newAction = createAction(st->standardIcon(QStyle::SP_FileIcon),
+        "New", "Create a new project (Ctrl+N)", QKeySequence::New);
+    connect(newAction, &QAction::triggered, this, &qcfMainWindow::newProject);
+    fileGroup->AddAction(QToolButton::DelayedPopup, newAction);
 
-    connect(
-        newAction,
-        &QAction::triggered,
-        this,
-        &qcfMainWindow::newProject
-    );
+    QAction* openAction = createAction(st->standardIcon(QStyle::SP_DirOpenIcon),
+        "Open", "Open a project (Ctrl+O)", QKeySequence::Open);
+    connect(openAction, &QAction::triggered, this, &qcfMainWindow::openProject);
+    fileGroup->AddAction(QToolButton::DelayedPopup, openAction);
 
-    toolBar->addAction(newAction);
-
-
-    // =========================================================
-    // Open Project
-    // =========================================================
-
-    QAction* openAction =
-        new QAction(
-            style()->standardIcon(
-                QStyle::SP_DirOpenIcon
-            ),
-            "Open",
-            this
-        );
-
-    openAction->setToolTip(
-        "Open a project"
-    );
-
-    connect(
-        openAction,
-        &QAction::triggered,
-        this,
-        &qcfMainWindow::openProject
-    );
-
-    toolBar->addAction(openAction);
-
-
-    // =========================================================
-    // Save
-    // =========================================================
-
-    QAction* saveAction =
-        new QAction(
-            style()->standardIcon(
-                QStyle::SP_DialogSaveButton
-            ),
-            "Save",
-            this
-        );
-
-    saveAction->setToolTip(
-        "Save current project"
-    );
-
+    QAction* saveAction = createAction(st->standardIcon(QStyle::SP_DialogSaveButton),
+        "Save", "Save the current project (Ctrl+S)", QKeySequence::Save);
     connect(saveAction, &QAction::triggered, this, &qcfMainWindow::saveProject);
+    fileGroup->AddAction(QToolButton::DelayedPopup, saveAction);
 
-    toolBar->addAction(saveAction);
+    QAction* saveAsAction = createAction(st->standardIcon(QStyle::SP_DriveFDIcon),
+        "Save As", "Save the current project under a new name (Ctrl+Shift+S)", QKeySequence::SaveAs);
+    connect(saveAsAction, &QAction::triggered, this, &qcfMainWindow::saveProjectAs);
+    fileGroup->AddAction(QToolButton::DelayedPopup, saveAsAction);
 
+    QAction* closeAction = createAction(st->standardIcon(QStyle::SP_DialogCloseButton),
+        "Close", "Close the current project (Ctrl+W)", QKeySequence(Qt::CTRL | Qt::Key_W));
+    connect(closeAction, &QAction::triggered, this, &qcfMainWindow::closeCurrentProject);
+    fileGroup->AddAction(QToolButton::DelayedPopup, closeAction);
 
-    toolBar->addSeparator();
+    // Stations -------------------------------------------------------------
+    tt::Group* stationGroup = home->AddGroup("Stations");
 
+    QAction* addStationAction = createAction(QIcon(":/QCF/icons/flag.png"),
+        "Add Station", "Add a station (a copy of the last one)");
+    connect(addStationAction, &QAction::triggered, this, [this]()
+    {
+        if (qcfProjectWindow* window = currentProjectWindow())
+            window->AddStation();
+    });
+    stationGroup->AddAction(QToolButton::DelayedPopup, addStationAction);
 
-    // =========================================================
-    // Close Project
-    // =========================================================
+    // View -----------------------------------------------------------------
+    tt::Group* viewGroup = home->AddGroup("View");
 
-    QAction* closeAction =
-        new QAction(
-            style()->standardIcon(
-                QStyle::SP_DialogCloseButton
-            ),
-            "Close",
-            this
-        );
+    QAction* frontViewAction = createAction(st->standardIcon(QStyle::SP_TitleBarMaxButton),
+        "Front View", "Look straight at the X-Z plane and fit all");
+    connect(frontViewAction, &QAction::triggered, this, [this]()
+    {
+        if (qcfProjectWindow* window = currentProjectWindow())
+            window->FrontView();
+    });
+    viewGroup->AddAction(QToolButton::DelayedPopup, frontViewAction);
 
-    closeAction->setToolTip(
-        "Close current project"
-    );
-
-    connect(
-        closeAction,
-        &QAction::triggered,
-        this,
-        &qcfMainWindow::closeCurrentProject
-    );
-
-    toolBar->addAction(closeAction);
-
-    toolBar->addSeparator();
-
-    // =========================================================
-    // Add Station
-    // =========================================================
-
-    QAction* addStationAction =
-        new QAction(
-            QIcon(":/QCF/icons/flag.png"),
-            "Add Station",
-            this
-        );
-
-    addStationAction->setToolTip(
-        "Add a station (a copy of the last one)"
-    );
-
-    connect(
-        addStationAction,
-        &QAction::triggered,
-        this,
-        [this]()
-        {
-            if (qcfProjectWindow* window = currentProjectWindow())
-                window->AddStation();
-        }
-    );
-
-    toolBar->addAction(addStationAction);
-
-    toolBar->addSeparator();
-
-    // =========================================================
-    // Section view
-    // =========================================================
-
-    m_sectionViewAction =
-        new QAction(
-            qcfIcons::SectionView(),
-            "Section View",
-            this
-        );
-
+    m_sectionViewAction = createAction(qcfIcons::SectionView(),
+        "Section View", "Show the parts cut in half (front view)");
     m_sectionViewAction->setCheckable(true);
-    m_sectionViewAction->setToolTip(
-        "Show the parts cut in half (front view)"
-    );
-
-    connect(
-        m_sectionViewAction,
-        &QAction::toggled,
-        this,
-        [this](bool on)
+    connect(m_sectionViewAction, &QAction::toggled, this, [this](bool on)
+    {
+        for (int i = 0; i < projectTabs->count(); ++i)
         {
-            for (int i = 0; i < projectTabs->count(); ++i)
-            {
-                if (auto* window = qobject_cast<qcfProjectWindow*>(projectTabs->widget(i)))
-                    window->SetSectionView(on);
-            }
+            if (auto* window = qobject_cast<qcfProjectWindow*>(projectTabs->widget(i)))
+                window->SetSectionView(on);
         }
-    );
+    });
+    viewGroup->AddAction(QToolButton::DelayedPopup, m_sectionViewAction);
 
-    toolBar->addAction(m_sectionViewAction);
-
-    // =========================================================
-    // Volume text
-    // =========================================================
-
-    m_volumeTextAction =
-        new QAction(
-            qcfIcons::VolumeText(),
-            "Volume Text",
-            this
-        );
-
+    m_volumeTextAction = createAction(qcfIcons::VolumeText(),
+        "Volume Text", "Show each station's volume under its number");
     m_volumeTextAction->setCheckable(true);
-    m_volumeTextAction->setToolTip(
-        "Show each station's volume under its number"
-    );
-
-    connect(
-        m_volumeTextAction,
-        &QAction::toggled,
-        this,
-        [this](bool on)
+    connect(m_volumeTextAction, &QAction::toggled, this, [this](bool on)
+    {
+        for (int i = 0; i < projectTabs->count(); ++i)
         {
-            for (int i = 0; i < projectTabs->count(); ++i)
-            {
-                if (auto* window = qobject_cast<qcfProjectWindow*>(projectTabs->widget(i)))
-                    window->SetShowVolumes(on);
-            }
+            if (auto* window = qobject_cast<qcfProjectWindow*>(projectTabs->widget(i)))
+                window->SetShowVolumes(on);
         }
-    );
+    });
+    viewGroup->AddAction(QToolButton::DelayedPopup, m_volumeTextAction);
 
-    toolBar->addAction(m_volumeTextAction);
+    // Keyboard only: switch project tabs.
+    QAction* nextProjectAction = createAction(QIcon(), "Next Project", QString(),
+        QKeySequence(Qt::CTRL | Qt::Key_Tab));
+    connect(nextProjectAction, &QAction::triggered, this, [this]()
+    {
+        if (projectTabs->count() > 0)
+            projectTabs->setCurrentIndex((projectTabs->currentIndex() + 1) % projectTabs->count());
+    });
+    QAction* previousProjectAction = createAction(QIcon(), "Previous Project", QString(),
+        QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Tab));
+    connect(previousProjectAction, &QAction::triggered, this, [this]()
+    {
+        if (projectTabs->count() > 0)
+            projectTabs->setCurrentIndex((projectTabs->currentIndex() + projectTabs->count() - 1) % projectTabs->count());
+    });
+
+    PaintRibbonPages(m_ribbon);
+    connect(m_ribbon, &tt::TabToolbar::StyleChanged, this, [this]() { PaintRibbonPages(m_ribbon); });
 }
 
 

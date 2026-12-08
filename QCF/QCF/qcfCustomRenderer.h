@@ -39,6 +39,10 @@ public:
     vtkSmartPointer<vtkActor> ConvertTopoDSShapeToVTKActor(TopoDS_Shape shape);
     void AddTopoDS_Shape(TopoDS_Shape shape);
 
+    // Part and edge colours (GridGen palette).
+    static constexpr double FaceColor[3] = { 0.70, 0.75, 0.80 };
+    static constexpr double EdgeColor[3] = { 0.08, 0.10, 0.14 };
+
 protected:
     vtkSmartPointer<vtkRenderer> m_renderer;
 	std::map<int, std::shared_ptr<qcfCustomActor>> m_customActors;

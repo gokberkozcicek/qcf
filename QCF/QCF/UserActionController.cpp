@@ -92,10 +92,9 @@ void UserActionController::ShowContextMenu(QMenu& menu)
         else if (command == qcfCommandType::AddSection)
         {
             // One entry per registered section type.
-            QMenu* addMenu = menu.addMenu("Add Section");
             for (const qcfSectionFactory::Type& type : qcfSectionFactory::Types())
             {
-                QAction* action = addMenu->addAction(
+                QAction* action = menu.addAction(
                     qcfIcons::Section(type.key),
                     QString::fromStdString(type.name));
                 const std::string key = type.key;

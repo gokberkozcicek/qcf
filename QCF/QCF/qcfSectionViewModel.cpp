@@ -58,6 +58,10 @@ qcfPropertyList qcfSectionViewModel::Properties()
 		properties.push_back(row);
 	}
 
+	int derivedIndex = 0;
+	for (const qcfSection::DerivedValue& derived : m_section->DerivedValues())
+		properties.push_back(qcfProperty::Number("derived" + std::to_string(derivedIndex++), "Dimensions",
+			QString::fromStdString(derived.name), derived.value, false, -1e6, 1e6, derived.decimals));
 	bool hasHeight = false;
 	for (const qcfSectionParameter& parameter : m_section->Parameters())
 		hasHeight = hasHeight || parameter.key == "height";

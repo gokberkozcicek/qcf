@@ -65,11 +65,15 @@
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\libs\OCCT-7_9_1\install\inc;C:\libs\VTK-9.4.1\install\include\vtk-9.4;C:\libs\QtPropertyBrowser\install\include\QtPropertyBrowser;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\libs\OCCT-7_9_1\install\inc;C:\libs\VTK-9.4.1\install\include\vtk-9.4;C:\libs\QtPropertyBrowser\install\include\QtPropertyBrowser;C:\libs\Best-Ribbon-Tab-Toolbar-master\install\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>C:\libs\VTK-9.4.1\install\lib\*d.lib;C:\libs\OCCT-7_9_1\install\win64\vc14\libd\*.lib;C:\libs\QtPropertyBrowser\install\libd\QtPropertyBrowser.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>C:\libs\VTK-9.4.1\install\lib\*d.lib;C:\libs\OCCT-7_9_1\install\win64\vc14\libd\*.lib;C:\libs\QtPropertyBrowser\install\libd\QtPropertyBrowser.lib;C:\libs\Best-Ribbon-Tab-Toolbar-master\install\lib\TabToolbard.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
+    <PostBuildEvent>
+      <Command>xcopy /y /d "C:\libs\Best-Ribbon-Tab-Toolbar-master\install\bin\TabToolbard.dll" "$(OutDir)"</Command>
+      <Message>Copy the ribbon DLL next to the exe</Message>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'" Label="Configuration">
     <ClCompile>
@@ -119,6 +123,7 @@
     <ClCompile Include="qcfProjectViewModel.cpp" />
     <ClCompile Include="qcfProjectWindow.cpp" />
     <ClCompile Include="qcfSection.cpp" />
+    <ClCompile Include="qcfTippedConeSection.cpp" />
     <ClCompile Include="qcfPointedConeSection.cpp" />
     <ClCompile Include="qcfSectionGroupViewModel.cpp" />
     <ClCompile Include="qcfIcons.cpp" />
@@ -145,6 +150,7 @@
   <ItemGroup>
     <ClInclude Include="qcfAnnotationRenderer.h" />
     <ClInclude Include="qcfProperty.h" />
+    <ClInclude Include="qcfTippedConeSection.h" />
     <ClInclude Include="qcfPointedConeSection.h" />
     <ClInclude Include="qcfSectionRole.h" />
     <ClInclude Include="qcfSectionGroupViewModel.h" />

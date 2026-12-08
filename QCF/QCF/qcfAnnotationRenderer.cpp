@@ -167,9 +167,9 @@ void qcfAnnotationRenderer::DrawStationNumbers(
         property->SetBold(true);
 
         property->SetColor(
-            1.0,
-            1.0,
-            1.0);
+            0.08,
+            0.10,
+            0.14);
 
         property->SetJustificationToCentered();
         property->SetVerticalJustificationToCentered();
@@ -194,7 +194,7 @@ void qcfAnnotationRenderer::DrawStationNumbers(
             volumeActor->SetDisplayOffset(0, -(StationFontSize / 2 + VolumeFontSize));
             vtkTextProperty* volumeProperty = volumeActor->GetTextProperty();
             volumeProperty->SetFontSize(VolumeFontSize);
-            volumeProperty->SetColor(1.0, 1.0, 1.0);
+            volumeProperty->SetColor(0.08, 0.10, 0.14);
             volumeProperty->SetJustificationToCentered();
             volumeProperty->SetVerticalJustificationToCentered();
             volumeActor->PickableOff();
@@ -335,7 +335,7 @@ void qcfAnnotationRenderer::DrawTransferArrows(const qcfProject* project)
 
         for (vtkSmartPointer<vtkActor> actor : { MakeArrow(path, size), MakeHead(path, size) })
         {
-            actor->GetProperty()->SetColor(1.0, 0.85, 0.3);
+            actor->GetProperty()->SetColor(0.15, 0.25, 0.55);
             actor->PickableOff();
             m_renderer->AddActor(actor);
         }

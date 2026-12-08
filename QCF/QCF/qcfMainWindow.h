@@ -4,6 +4,12 @@
 #include <QTabWidget>
 #include <memory>
 
+#include <QAction>
+#include <QIcon>
+#include <QKeySequence>
+
+namespace tt { class TabToolbar; }
+
 class qcfProject;
 class qcfProjectWindow;
 
@@ -16,8 +22,11 @@ public:
     ~qcfMainWindow();
 
 private:
-    void createMenus();
-    void createToolBar();
+    // Ribbon (TabToolbar) in place of a menu bar and tool bar.
+    void createRibbon();
+    // An action with an optional window-wide shortcut.
+    QAction* createAction(const QIcon& icon, const QString& text,
+        const QString& toolTip, const QKeySequence& shortcut = QKeySequence());
     void createStatusBar();
     void createCentralWidget();
 
@@ -34,6 +43,7 @@ private:
 
 private:
     QTabWidget* projectTabs = nullptr;
+    tt::TabToolbar* m_ribbon = nullptr;
     QAction* m_sectionViewAction = nullptr;
     QAction* m_volumeTextAction = nullptr;
 };

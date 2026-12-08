@@ -28,6 +28,9 @@ qcfProjectWindow::qcfProjectWindow(QWidget* parent)
 
     setCentralWidget(m_viewer);
 
+    // The left docks (tree, properties) run down to the bottom; the output
+    // dock stays under the viewer only.
+    setCorner(Qt::BottomLeftCorner, Qt::LeftDockWidgetArea);
     createDockWidgets();
 
     // Clicking next to the parts drops the selection and its highlight.
@@ -301,8 +304,9 @@ void qcfProjectWindow::SetProject(
         &qcfProjectWindow::onTreeSelectionChanged
     );
 
-    // Draw the initial station.
+    // Draw the initial station, looking straight at the X-Z plane.
     m_userActionController->UpdateGeometry();
+    m_viewer->ViewManager()->FrontView();
 }
 
 void qcfProjectWindow::SetSectionView(bool on)
@@ -332,6 +336,11 @@ void qcfProjectWindow::AddStation()
 {
     m_userActionController->AddStation();
     projectTree->expandAll();
+}
+
+void qcfProjectWindow::FrontView()
+{
+    m_viewer->ViewManager()->FrontView();
 }
 
 void qcfProjectWindow::onTreeContextMenuRequested(const QPoint& pos)

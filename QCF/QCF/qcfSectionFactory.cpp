@@ -3,6 +3,7 @@
 #include "qcfCircularSection.h"
 #include "qcfHexagonSection.h"
 #include "qcfPointedConeSection.h"
+#include "qcfTippedConeSection.h"
 #include "qcfTrapezodialSection.h"
 
 namespace
@@ -20,6 +21,7 @@ const std::vector<qcfSectionFactory::Type>& qcfSectionFactory::Types()
         { CylinderKey, "Cylinder", &Make<qcfCircularSection> },
         { ConeKey, "Cone", &Make<qcfTrapezodialSection> },
         { PointedConeKey, "Pointed cone", &Make<qcfPointedConeSection> },
+        { TippedConeKey, "Cone with tip", &Make<qcfTippedConeSection> },
         { HexagonKey, "Hexagon", &Make<qcfHexagonSection> },
     };
     return types;

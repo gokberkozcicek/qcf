@@ -18,7 +18,17 @@ namespace
         const double w = r - l;
         QPainterPath path;
 
-        if (typeKey == "pointedCone")
+        if (typeKey == "tippedCone")
+        {
+            // D1 at the bottom, D2 above it, then the tip.
+            const double mid = (t + b) * 0.5;
+            QPolygonF polygon;
+            polygon << QPointF(l, b) << QPointF(r, b) << QPointF(r - w * 0.15, mid)
+                    << QPointF((l + r) * 0.5, t - size * 0.04) << QPointF(l + w * 0.15, mid);
+            path.addPolygon(polygon);
+            path.closeSubpath();
+        }
+        else if (typeKey == "pointedCone")
         {
             // Base at the bottom, tip at the top.
             QPolygonF polygon;
