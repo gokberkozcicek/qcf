@@ -1,3 +1,8 @@
+#include <QDir>
+#include <QFileInfo>
+#include <QCoreApplication>
+#include <QCursor>
+#include <QMenu>
 #include "qcfMainWindow.h"
 #include "qcfProjectWindow.h"
 
@@ -223,11 +228,38 @@ void qcfMainWindow::createRibbon()
     connect(closeAction, &QAction::triggered, this, &qcfMainWindow::closeCurrentProject);
     // Not on the ribbon (tabs have a close button); Ctrl+W still works.
 
+    // Examples: every .qcf file in the examples folder next to the exe,
+    // listed when the menu opens (files added later show up too).
+    QMenu* examplesMenu = new QMenu(this);
+    QAction* examplesAction = createAction(qcfIcons::Examples(),
+        "Examples", "Open an example project");
+    connect(examplesMenu, &QMenu::aboutToShow, this, [this, examplesMenu]()
+    {
+        examplesMenu->clear();
+        const QDir folder(QCoreApplication::applicationDirPath() + "/examples");
+        const QFileInfoList files = folder.entryInfoList({ "*.qcf" }, QDir::Files, QDir::Name);
+        for (const QFileInfo& file : files)
+        {
+            const QString path = file.absoluteFilePath();
+            examplesMenu->addAction(qcfIcons::Examples(), file.completeBaseName(), this, [this, path]()
+            {
+                openExample(path);
+            });
+        }
+        if (files.isEmpty())
+            examplesMenu->addAction(QString("No examples in %1").arg(QDir::toNativeSeparators(folder.path())))->setEnabled(false);
+    });
+    connect(examplesAction, &QAction::triggered, this, [examplesMenu]()
+    {
+        examplesMenu->popup(QCursor::pos());
+    });
+    fileGroup->AddAction(QToolButton::InstantPopup, examplesAction, examplesMenu);
+
     // Stations -------------------------------------------------------------
     tt::Group* stationGroup = home->AddGroup("Stations");
 
     QAction* addStationAction = createAction(QIcon(":/QCF/icons/flag.png"),
-        "Add Station", "Add a station (a copy of the last one)");
+        "Add Station", "Add a station: one cylinder with the previous station's diameter and volume");
     connect(addStationAction, &QAction::triggered, this, [this]()
     {
         if (qcfProjectWindow* window = currentProjectWindow())
@@ -400,6 +432,21 @@ void qcfMainWindow::openProject()
 qcfProjectWindow* qcfMainWindow::currentProjectWindow() const
 {
     return qobject_cast<qcfProjectWindow*>(projectTabs->currentWidget());
+}
+
+void qcfMainWindow::openExample(const QString& path)
+{
+    QString error;
+    std::shared_ptr<qcfProject> project = qcfProjectSerializer::Load(path, &error);
+    if (!project)
+    {
+        QMessageBox::warning(this, "Open Example",
+            QString("Could not open %1:\n%2").arg(path, error));
+        return;
+    }
+    // No file name: Save asks where to save, the example stays as it is.
+    addProjectTab(project, QString());
+    statusBar()->showMessage(QString("Opened example: %1").arg(QFileInfo(path).completeBaseName()), 3000);
 }
 
 void qcfMainWindow::addProjectTab(std::shared_ptr<qcfProject> project, const QString& fileName)

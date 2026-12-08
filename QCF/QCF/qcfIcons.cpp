@@ -343,3 +343,32 @@ QIcon qcfIcons::Charts()
     }
     return icon;
 }
+
+QIcon qcfIcons::Examples()
+{
+    QIcon icon;
+    for (int size : { 16, 24, 32, 48 })
+    {
+        QPixmap pixmap(size, size);
+        pixmap.fill(Qt::transparent);
+        QPainter painter(&pixmap);
+        painter.setRenderHint(QPainter::Antialiasing);
+        const double s = size;
+
+        // Folder.
+        painter.setPen(QPen(QColor(150, 110, 30), s / 20.0));
+        painter.setBrush(QColor(240, 200, 90));
+        QPolygonF folder({ QPointF(s * 0.06, s * 0.30), QPointF(s * 0.36, s * 0.30), QPointF(s * 0.44, s * 0.40),
+                           QPointF(s * 0.94, s * 0.40), QPointF(s * 0.94, s * 0.90), QPointF(s * 0.06, s * 0.90) });
+        painter.drawPolygon(folder);
+
+        // A bolt on it: hex head and shank.
+        painter.setPen(QPen(QColor(50, 60, 75), s / 24.0));
+        painter.setBrush(QColor(185, 195, 208));
+        painter.drawRect(QRectF(s * 0.54, s * 0.06, s * 0.30, s * 0.16));
+        painter.drawRect(QRectF(s * 0.62, s * 0.22, s * 0.14, s * 0.56));
+        painter.end();
+        icon.addPixmap(pixmap);
+    }
+    return icon;
+}

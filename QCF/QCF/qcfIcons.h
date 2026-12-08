@@ -21,6 +21,8 @@ namespace qcfIcons
     QIcon Dimensions();
     // Ribbon: a small bar chart.
     QIcon Charts();
+    // Ribbon: a folder with a part on it, for the examples.
+    QIcon Examples();
     // Ribbon: a cube with the side the camera looks at filled; side is
     // one of "front", "back", "left", "right", "top", "bottom", "iso".
     QIcon StandardView(const QString& side);

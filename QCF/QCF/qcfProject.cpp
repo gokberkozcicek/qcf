@@ -115,7 +115,18 @@ std::shared_ptr<qcfStation> qcfProject::DuplicateStation(const qcfStation* stati
         return nullptr;
 
     std::shared_ptr<qcfStation> copy = station->Clone();
-    copy->SetName(station->Name() + " (copy)");
+    // Next number after the highest "Station <n>".
+    int highest = static_cast<int>(m_stations.size());
+    for (const auto& other : m_stations)
+    {
+        const std::string& name = other->Name();
+        if (name.rfind("Station ", 0) == 0)
+        {
+            try { highest = std::max(highest, std::stoi(name.substr(8))); }
+            catch (...) {}
+        }
+    }
+    copy->SetName("Station " + std::to_string(highest + 1));
     m_stations.insert(m_stations.begin() + index + 1, copy);
     Layout();
     return copy;

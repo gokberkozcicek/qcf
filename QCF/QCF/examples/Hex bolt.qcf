@@ -1,0 +1,31 @@
+{
+  "format": "qcf",
+  "version": 1,
+  "name": "Hex bolt",
+  "distanceBetweenStations": 40,
+  "stations": [
+    { "name": "Station 1", "transfer": "direct",
+      "sections": [
+        { "type": "cylinder", "name": "Cut-off", "parameters": { "diameter": 10, "height": 64 } } ] },
+    { "name": "Station 2", "transfer": "direct",
+      "sections": [
+        { "type": "cylinder", "name": "Shank", "parameters": { "diameter": 10, "height": 51 } },
+        { "type": "cone", "name": "Preform head", "parameters": { "d1": 13, "d2": 11, "height": 9 } } ] },
+    { "name": "Station 3", "transfer": "direct",
+      "sections": [
+        { "type": "cylinder", "name": "Shank", "parameters": { "diameter": 10, "height": 43.5 } },
+        { "type": "cylinder", "name": "Head", "parameters": { "diameter": 16, "height": 8,
+            "topTaper": 1, "topTaperAngle": 30, "topBaseDiameter": 15 } } ] },
+    { "name": "Station 4", "transfer": "direct",
+      "sections": [
+        { "type": "cylinder", "name": "Shank", "parameters": { "diameter": 10, "height": 44.2 } },
+        { "type": "hexagon", "name": "Hex head", "parameters": { "sw": 16, "height": 7,
+            "topTaper": 1, "topTaperAngle": 30, "topBaseDiameter": 15 } } ] },
+    { "name": "Station 5", "transfer": "direct",
+      "sections": [
+        { "type": "cylinder", "name": "Reduced shank", "parameters": { "diameter": 8, "height": 30 } },
+        { "type": "cylinder", "name": "Shank", "parameters": { "diameter": 10, "height": 25 } },
+        { "type": "hexagon", "name": "Hex head", "parameters": { "sw": 16, "height": 7,
+            "topTaper": 1, "topTaperAngle": 30, "topBaseDiameter": 15 } } ] }
+  ]
+}

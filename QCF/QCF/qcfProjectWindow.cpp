@@ -606,15 +606,19 @@ void qcfProjectWindow::FrontView()
 
 void qcfProjectWindow::onTreeContextMenuRequested(const QPoint& pos)
 {
-    if (!projectTree->indexAt(pos).isValid())
-        return;
-
     QMenu menu;
 
-    m_userActionController->ShowContextMenu(menu);
+    if (projectTree->indexAt(pos).isValid())
+        m_userActionController->ShowContextMenu(menu);
 
-    if (menu.isEmpty())
-        return;
+    if (!menu.isEmpty())
+        menu.addSeparator();
+    menu.addAction(style()->standardIcon(QStyle::SP_ArrowDown), "Expand All", projectTree, &QTreeView::expandAll);
+    menu.addAction(style()->standardIcon(QStyle::SP_ArrowRight), "Collapse All", this, [this]()
+    {
+        projectTree->collapseAll();
+        projectTree->expand(projectTree->model()->index(0, 0)); // keep the stations listed
+    });
 
     menu.exec(projectTree->viewport()->mapToGlobal(pos));
 }

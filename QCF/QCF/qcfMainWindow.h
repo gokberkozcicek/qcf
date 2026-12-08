@@ -39,6 +39,8 @@ private:
     qcfProjectWindow* currentProjectWindow() const;
     // Opens a tab for the project; fileName may be empty (not saved yet).
     void addProjectTab(std::shared_ptr<qcfProject> project, const QString& fileName);
+    // Opens an example as a new, unsaved project.
+    void openExample(const QString& path);
     bool saveProjectTo(qcfProjectWindow* window, const QString& fileName);
 
 private:
