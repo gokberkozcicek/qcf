@@ -42,7 +42,10 @@ void qcfHexagonSection::CreateShape()
     // Local frame of the section: the hexagon lies in the plane normal
     // to the section direction and is extruded along that direction.
     const gp_Dir direction = m_geometry->Direction();
-    const gp_Ax2 axis(origin, direction);
+    // Corners on +-X, flats facing +-Y, for +Z and -Z alike.
+    const gp_Ax2 axis = direction.IsParallel(gp_Dir(1.0, 0.0, 0.0), 1e-9)
+        ? gp_Ax2(origin, direction)
+        : gp_Ax2(origin, direction, gp_Dir(1.0, 0.0, 0.0));
     const gp_Vec xDir(axis.XDirection());
     const gp_Vec yDir(axis.YDirection());
 

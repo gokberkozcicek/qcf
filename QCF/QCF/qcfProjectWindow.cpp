@@ -406,6 +406,21 @@ void qcfProjectWindow::MatchVolume()
     m_userActionController->onMatchVolume();
 }
 
+void qcfProjectWindow::SetStandardView(StandardView view)
+{
+    auto viewManager = m_viewer->ViewManager();
+    switch (view)
+    {
+    case StandardView::Front:     viewManager->SetView(0, -1, 0, 0, 0, 1); break;
+    case StandardView::Back:      viewManager->SetView(0, 1, 0, 0, 0, 1); break;
+    case StandardView::Left:      viewManager->SetView(-1, 0, 0, 0, 0, 1); break;
+    case StandardView::Right:     viewManager->SetView(1, 0, 0, 0, 0, 1); break;
+    case StandardView::Top:       viewManager->SetView(0, 0, 1, 0, 1, 0); break;
+    case StandardView::Bottom:    viewManager->SetView(0, 0, -1, 0, 1, 0); break;
+    case StandardView::Isometric: viewManager->SetView(1, -1, 1, 0, 0, 1); break;
+    }
+}
+
 void qcfProjectWindow::FrontView()
 {
     m_viewer->ViewManager()->FrontView();

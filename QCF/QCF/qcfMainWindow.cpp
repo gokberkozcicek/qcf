@@ -20,6 +20,7 @@
 #include <TabToolbar/Group.h>
 #include <TabToolbar/Page.h>
 #include <TabToolbar/StyleTools.h>
+#include <TabToolbar/SubGroup.h>
 #include <TabToolbar/Styles.h>
 #include <TabToolbar/TabToolbar.h>
 qcfMainWindow::qcfMainWindow(QWidget* parent)
@@ -220,7 +221,7 @@ void qcfMainWindow::createRibbon()
     QAction* closeAction = createAction(st->standardIcon(QStyle::SP_DialogCloseButton),
         "Close", "Close the current project (Ctrl+W)", QKeySequence(Qt::CTRL | Qt::Key_W));
     connect(closeAction, &QAction::triggered, this, &qcfMainWindow::closeCurrentProject);
-    fileGroup->AddAction(QToolButton::DelayedPopup, closeAction);
+    // Not on the ribbon (tabs have a close button); Ctrl+W still works.
 
     // Stations -------------------------------------------------------------
     tt::Group* stationGroup = home->AddGroup("Stations");
@@ -247,14 +248,31 @@ void qcfMainWindow::createRibbon()
     // View -----------------------------------------------------------------
     tt::Group* viewGroup = home->AddGroup("View");
 
-    QAction* frontViewAction = createAction(st->standardIcon(QStyle::SP_TitleBarMaxButton),
-        "Front View", "Look straight at the X-Z plane and fit all");
-    connect(frontViewAction, &QAction::triggered, this, [this]()
+    // Standard viewports, three rows of small buttons.
+    using View = qcfProjectWindow::StandardView;
+    auto viewAction = [this](const QString& side, const QString& text, View view)
     {
-        if (qcfProjectWindow* window = currentProjectWindow())
-            window->FrontView();
-    });
-    viewGroup->AddAction(QToolButton::DelayedPopup, frontViewAction);
+        QAction* action = createAction(qcfIcons::StandardView(side), text,
+            QString("%1 view, fit all").arg(text));
+        connect(action, &QAction::triggered, this, [this, view]()
+        {
+            if (qcfProjectWindow* window = currentProjectWindow())
+                window->SetStandardView(view);
+        });
+        return action;
+    };
+    tt::SubGroup* viewports = viewGroup->AddSubGroup(tt::SubGroup::Align::Yes);
+    viewports->AddHorizontalButtons({
+        { QToolButton::InstantPopup, viewAction("front", "Front", View::Front), nullptr },
+        { QToolButton::InstantPopup, viewAction("back", "Back", View::Back), nullptr },
+        { QToolButton::InstantPopup, viewAction("iso", "Isometric", View::Isometric), nullptr } });
+    viewports->AddHorizontalButtons({
+        { QToolButton::InstantPopup, viewAction("left", "Left", View::Left), nullptr },
+        { QToolButton::InstantPopup, viewAction("right", "Right", View::Right), nullptr } });
+    viewports->AddHorizontalButtons({
+        { QToolButton::InstantPopup, viewAction("top", "Top", View::Top), nullptr },
+        { QToolButton::InstantPopup, viewAction("bottom", "Bottom", View::Bottom), nullptr } });
+    viewGroup->AddSeparator();
 
     m_sectionViewAction = createAction(qcfIcons::SectionView(),
         "Section View", "Show the parts cut in half (front view)");

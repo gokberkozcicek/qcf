@@ -201,6 +201,8 @@ void qcfViewManager::SetProjectView(
     }
     m_annotationRenderer->DrawStationNumbers(project);
     m_annotationRenderer->DrawTransferArrows(project);
+    if (m_sectionView)
+        m_annotationRenderer->DrawTopViews(project);
     // Fit CAD geometry to the camera
     if (resetCamera)
     {
@@ -259,14 +261,19 @@ double qcfViewManager::SceneSize() const
     return std::sqrt(dx * dx + dy * dy + dz * dz);
 }
 
-void qcfViewManager::FrontView()
+void qcfViewManager::SetView(double dx, double dy, double dz, double upX, double upY, double upZ)
 {
     vtkCamera* camera = m_baseRenderer->GetActiveCamera();
     camera->SetFocalPoint(0.0, 0.0, 0.0);
-    camera->SetPosition(0.0, -1.0, 0.0);
-    camera->SetViewUp(0.0, 0.0, 1.0);
+    camera->SetPosition(dx, dy, dz);
+    camera->SetViewUp(upX, upY, upZ);
     m_baseRenderer->ResetCamera();
     m_renderWindow->Render();
+}
+
+void qcfViewManager::FrontView()
+{
+    SetView(0.0, -1.0, 0.0, 0.0, 0.0, 1.0);
 }
 
 TopoDS_Shape qcfViewManager::Displayed(

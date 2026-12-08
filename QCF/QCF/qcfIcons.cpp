@@ -206,3 +206,51 @@ QIcon qcfIcons::MatchVolume()
     }
     return icon;
 }
+
+QIcon qcfIcons::StandardView(const QString& side)
+{
+    QIcon icon;
+    for (int size : { 16, 24, 32 })
+    {
+        QPixmap pixmap(size, size);
+        pixmap.fill(Qt::transparent);
+        QPainter painter(&pixmap);
+        painter.setRenderHint(QPainter::Antialiasing);
+
+        // Oblique cube: front square, top and right faces.
+        const double s = size;
+        const double d = s * 0.25;
+        const QPointF f0(s * 0.08, s * 0.92), f1(s * 0.67, s * 0.92), f2(s * 0.67, s * 0.33), f3(s * 0.08, s * 0.33);
+        const QPointF off(d, -d);
+        const QPolygonF front({ f0, f1, f2, f3 });
+        const QPolygonF top({ f3, f2, f2 + off, f3 + off });
+        const QPolygonF right({ f1, f1 + off, f2 + off, f2 });
+
+        const QColor face(225, 230, 236);
+        const QColor lit(40, 110, 190);
+        painter.setPen(QPen(QColor(60, 70, 80), s / 20.0));
+        painter.setBrush(side == "front" || side == "back" ? lit : face);
+        painter.drawPolygon(front);
+        painter.setBrush(side == "top" || side == "bottom" ? lit : face);
+        painter.drawPolygon(top);
+        painter.setBrush(side == "right" || side == "left" ? lit : face);
+        painter.drawPolygon(right);
+        if (side == "iso")
+        {
+            painter.setBrush(lit);
+            painter.drawPolygon(front);
+            painter.drawPolygon(top);
+            painter.drawPolygon(right);
+        }
+        // Hidden sides (back, left, bottom): dashed outline marks "far side".
+        if (side == "back" || side == "left" || side == "bottom")
+        {
+            painter.setPen(QPen(QColor(255, 255, 255), s / 14.0, Qt::DotLine));
+            painter.setBrush(Qt::NoBrush);
+            painter.drawPolygon(side == "back" ? front : side == "left" ? right : top);
+        }
+        painter.end();
+        icon.addPixmap(pixmap);
+    }
+    return icon;
+}

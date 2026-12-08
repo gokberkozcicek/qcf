@@ -44,6 +44,9 @@ public:
 	void AddStation();
 	// Camera straight at the X-Z plane, everything in view.
 	void FrontView();
+	// Standard views; the camera sits on the named side.
+	enum class StandardView { Front, Back, Left, Right, Top, Bottom, Isometric };
+	void SetStandardView(StandardView view);
 	// Selected stations take the volume of the station before them.
 	void MatchVolume();
 private slots:

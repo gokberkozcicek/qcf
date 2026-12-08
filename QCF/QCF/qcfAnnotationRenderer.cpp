@@ -15,6 +15,16 @@
 #include <vtkProperty.h>
 #include <vtkTubeFilter.h>
 
+#include <BRepAdaptor_Curve.hxx>
+#include <GCPnts_QuasiUniformDeflection.hxx>
+#include <HLRAlgo_Projector.hxx>
+#include <HLRBRep_Algo.hxx>
+#include <HLRBRep_HLRToShape.hxx>
+#include <Standard_Failure.hxx>
+#include <TopExp_Explorer.hxx>
+#include <TopoDS.hxx>
+#include <gp_Ax2.hxx>
+
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -339,5 +349,249 @@ void qcfAnnotationRenderer::DrawTransferArrows(const qcfProject* project)
             actor->PickableOff();
             m_renderer->AddActor(actor);
         }
+    }
+}
+
+
+namespace
+{
+    // One polyline in the drawing plane (u to the right, v up).
+    using Polyline = std::vector<std::pair<double, double>>;
+
+    // Visible edges of the shape seen from +Z, in the X-Y frame of the
+    // station axis (u = X - axisX, v = Y - axisY).
+    std::vector<Polyline> TopViewLines(const TopoDS_Shape& shape, double axisX, double axisY, double deflection)
+    {
+        std::vector<Polyline> lines;
+        try
+        {
+            Handle(HLRBRep_Algo) algo = new HLRBRep_Algo();
+            algo->Add(shape);
+            const gp_Ax2 frame(gp_Pnt(axisX, axisY, 0.0), gp_Dir(0.0, 0.0, 1.0), gp_Dir(1.0, 0.0, 0.0));
+            algo->Projector(HLRAlgo_Projector(frame));
+            algo->Update();
+            algo->Hide();
+
+            HLRBRep_HLRToShape toShape(algo);
+            for (const TopoDS_Shape& part : { toShape.VCompound(), toShape.OutLineVCompound() })
+            {
+                if (part.IsNull())
+                    continue;
+                for (TopExp_Explorer it(part, TopAbs_EDGE); it.More(); it.Next())
+                {
+                    BRepAdaptor_Curve curve(TopoDS::Edge(it.Current()));
+                    GCPnts_QuasiUniformDeflection points(curve, deflection);
+                    if (!points.IsDone() || points.NbPoints() < 2)
+                        continue;
+                    Polyline line;
+                    for (int i = 1; i <= points.NbPoints(); ++i)
+                    {
+                        const gp_Pnt p = points.Value(i);
+                        line.emplace_back(p.X(), p.Y());
+                    }
+                    lines.push_back(line);
+                }
+            }
+        }
+        catch (const Standard_Failure&)
+        {
+        }
+        return lines;
+    }
+
+    // Collects lines and filled triangles of one drawing, then makes the
+    // actors. Drawing plane: world X = x0 + u, Z = z0 + v, at Y = y.
+    struct Drawing
+    {
+        double x0 = 0.0, y = 0.0, z0 = 0.0;
+        vtkSmartPointer<vtkPoints> linePoints = vtkSmartPointer<vtkPoints>::New();
+        vtkSmartPointer<vtkCellArray> lines = vtkSmartPointer<vtkCellArray>::New();
+        vtkSmartPointer<vtkPoints> fillPoints = vtkSmartPointer<vtkPoints>::New();
+        vtkSmartPointer<vtkCellArray> fills = vtkSmartPointer<vtkCellArray>::New();
+
+        void Line(const Polyline& polyline)
+        {
+            lines->InsertNextCell(static_cast<vtkIdType>(polyline.size()));
+            for (const auto& p : polyline)
+                lines->InsertCellPoint(linePoints->InsertNextPoint(x0 + p.first, y, z0 + p.second));
+        }
+        void Segment(double u0, double v0, double u1, double v1)
+        {
+            Line({ { u0, v0 }, { u1, v1 } });
+        }
+        // Arrowhead with its tip at (u, v), pointing along (du, dv).
+        void Arrow(double u, double v, double du, double dv, double size)
+        {
+            const double length = std::sqrt(du * du + dv * dv);
+            du /= length; dv /= length;
+            const double bu = u - du * size, bv = v - dv * size;
+            const double w = size * 0.3;
+            fills->InsertNextCell(3);
+            fills->InsertCellPoint(fillPoints->InsertNextPoint(x0 + u, y, z0 + v));
+            fills->InsertCellPoint(fillPoints->InsertNextPoint(x0 + bu - dv * w, y, z0 + bv + du * w));
+            fills->InsertCellPoint(fillPoints->InsertNextPoint(x0 + bu + dv * w, y, z0 + bv - du * w));
+        }
+        void AddTo(vtkRenderer* renderer, const double color[3]) const
+        {
+            auto linesData = vtkSmartPointer<vtkPolyData>::New();
+            linesData->SetPoints(linePoints);
+            linesData->SetLines(lines);
+            auto lineMapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+            lineMapper->SetInputData(linesData);
+            auto lineActor = vtkSmartPointer<vtkActor>::New();
+            lineActor->SetMapper(lineMapper);
+            lineActor->GetProperty()->SetColor(color[0], color[1], color[2]);
+            lineActor->GetProperty()->SetLineWidth(1.5f);
+            lineActor->GetProperty()->LightingOff();
+            lineActor->PickableOff();
+            renderer->AddActor(lineActor);
+
+            auto fillData = vtkSmartPointer<vtkPolyData>::New();
+            fillData->SetPoints(fillPoints);
+            fillData->SetPolys(fills);
+            auto fillMapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+            fillMapper->SetInputData(fillData);
+            auto fillActor = vtkSmartPointer<vtkActor>::New();
+            fillActor->SetMapper(fillMapper);
+            fillActor->GetProperty()->SetColor(color[0], color[1], color[2]);
+            fillActor->GetProperty()->LightingOff();
+            fillActor->PickableOff();
+            renderer->AddActor(fillActor);
+        }
+    };
+
+    void AddText(vtkRenderer* renderer, const std::string& text, double x, double y, double z,
+                 int fontSize, const double color[3], bool alignLeft)
+    {
+        auto actor = vtkSmartPointer<vtkBillboardTextActor3D>::New();
+        actor->SetInput(text.c_str());
+        actor->SetPosition(x, y, z);
+        vtkTextProperty* property = actor->GetTextProperty();
+        property->SetFontSize(fontSize);
+        property->SetColor(color[0], color[1], color[2]);
+        if (alignLeft)
+            property->SetJustificationToLeft();
+        else
+            property->SetJustificationToCentered();
+        property->SetVerticalJustificationToCentered();
+        actor->PickableOff();
+        renderer->AddActor(actor);
+    }
+
+    std::string Format(double value)
+    {
+        char text[32];
+        std::snprintf(text, sizeof(text), "%.2f", value);
+        return text;
+    }
+}
+
+void qcfAnnotationRenderer::DrawTopViews(const qcfProject* project)
+{
+    if (!project || !m_renderer)
+        return;
+
+    double zmax = 0.0;
+    if (!TopOfStations(project, zmax))
+        return;
+
+    // Largest radius of any station: every drawing sits on the same line.
+    double rmax = 0.0;
+    for (const auto& station : project->Stations())
+        for (const auto& section : station->Sections(qcfSectionRole::WorkPiece))
+            rmax = std::max(rmax, std::max(section->StartDiameter(), section->EndDiameter()) / 2.0);
+    if (rmax <= 0.0)
+        return;
+
+    // Above the station numbers and the transfer arcs.
+    const double distance = project->DistanceBetweenStations();
+    const double centerZ = zmax + 10.0 + 0.3 * distance + 1.6 * rmax;
+    const double arrow = std::max(0.4, rmax * 0.12);
+    const double gap = std::max(1.0, rmax * 0.35);
+    const double lineColor[3] = { 0.08, 0.10, 0.14 };
+    const double dimensionColor[3] = { 0.15, 0.25, 0.55 };
+
+    for (const auto& station : project->Stations())
+    {
+        const TopoDS_Shape& shape = station->Shape();
+        if (shape.IsNull())
+            continue;
+        const double axisX = station->Origin().X();
+        const double axisY = station->Origin().Y();
+
+        // Outline.
+        Drawing outline;
+        outline.x0 = axisX;
+        outline.y = axisY;
+        outline.z0 = centerZ;
+        for (const Polyline& line : TopViewLines(shape, axisX, axisY, rmax * 0.005))
+            outline.Line(line);
+        // Centre mark.
+        const double c = arrow * 0.6;
+        outline.Segment(-c, 0.0, c, 0.0);
+        outline.Segment(0.0, -c, 0.0, c);
+        outline.AddTo(m_renderer, lineColor);
+
+        Drawing dims = outline;
+        dims.linePoints = vtkSmartPointer<vtkPoints>::New();
+        dims.lines = vtkSmartPointer<vtkCellArray>::New();
+        dims.fillPoints = vtkSmartPointer<vtkPoints>::New();
+        dims.fills = vtkSmartPointer<vtkCellArray>::New();
+
+        // Outer diameter: the largest round work piece section.
+        double outer = 0.0;
+        double stationRadius = 0.0;
+        for (const auto& section : station->Sections(qcfSectionRole::WorkPiece))
+        {
+            const double d = std::max(section->StartDiameter(), section->EndDiameter());
+            stationRadius = std::max(stationRadius, section->TypeKey() == "hexagon" ? d / std::sqrt(3.0) : d / 2.0);
+            if (section->TypeKey() != "hexagon")
+                outer = std::max(outer, d);
+        }
+        if (outer > 0.0)
+        {
+            // Above the outline: extension lines up from the circle, the
+            // dimension line between them, arrows pointing outwards.
+            const double r = outer / 2.0;
+            const double v = stationRadius + gap;
+            dims.Segment(-r, 0.0, -r, v + arrow * 0.5);
+            dims.Segment(r, 0.0, r, v + arrow * 0.5);
+            dims.Segment(-r, v, r, v);
+            dims.Arrow(-r, v, -1.0, 0.0, arrow);
+            dims.Arrow(r, v, 1.0, 0.0, arrow);
+            AddText(m_renderer, "\xC3\x98" + Format(outer), axisX, axisY, centerZ + v + arrow * 1.6, 14, dimensionColor, false);
+        }
+
+        // Wrench sizes: every hexagon (head or socket), on the right.
+        double u = stationRadius + gap;
+        std::vector<double> done;
+        for (qcfSectionRole role : { qcfSectionRole::WorkPiece, qcfSectionRole::Punch, qcfSectionRole::Die })
+        {
+            for (const auto& section : station->Sections(role))
+            {
+                if (section->TypeKey() != "hexagon")
+                    continue;
+                const double sw = section->StartDiameter();
+                bool seen = false;
+                for (double d : done)
+                    seen = seen || std::abs(d - sw) < 1e-6;
+                if (seen)
+                    continue;
+                done.push_back(sw);
+
+                // Flats at v = +-SW/2; extension lines from the flat's end
+                // (u = SW / (2 sqrt 3)) to the dimension line.
+                const double h = sw / 2.0;
+                const double flatEnd = sw / (2.0 * std::sqrt(3.0));
+                dims.Segment(flatEnd, h, u + arrow * 0.5, h);
+                dims.Segment(flatEnd, -h, u + arrow * 0.5, -h);
+                dims.Segment(u, -h, u, h);
+                dims.Arrow(u, h, 0.0, 1.0, arrow);
+                dims.Arrow(u, -h, 0.0, -1.0, arrow);
+                AddText(m_renderer, "SW " + Format(sw), axisX + u + arrow, axisY, centerZ, 14, dimensionColor, true);
+                u += gap * 1.5;
+            }
+        }
+        dims.AddTo(m_renderer, dimensionColor);
     }
 }

@@ -44,6 +44,10 @@ public:
     // Fits everything into the view without turning the camera.
     void ZoomFit();
 
+    // Looks along -(dx, dy, dz) (the camera sits on that side) with the
+    // given up direction, and fits everything.
+    void SetView(double dx, double dy, double dz, double upX, double upY, double upZ);
+
     // Looks at the XZ plane from -Y with Z up (stations left to right).
     void FrontView();
 
