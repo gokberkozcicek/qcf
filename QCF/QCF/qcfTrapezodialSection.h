@@ -10,7 +10,7 @@ public:
 
     void CreateShape() override;
     double Height() const override { return m_height; }
-    std::string TypeName() const override { return "Cone"; }
+    std::string TypeName() const override { return "Truncated cone"; }
     std::string TypeKey() const override { return "cone"; }
     std::vector<qcfSectionParameter> Parameters() const override;
     double StartDiameter() const override;

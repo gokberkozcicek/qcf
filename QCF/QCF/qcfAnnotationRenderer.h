@@ -18,6 +18,8 @@ public:
 	int StationFontSize = 40;
 	// Writes each station's volume under its number.
 	bool ShowVolumes = false;
+	// Section view top views: draw the Ø / SW dimensions.
+	bool ShowDimensions = true;
 	int VolumeFontSize = 18;
 };
 

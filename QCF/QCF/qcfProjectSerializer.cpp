@@ -46,8 +46,12 @@ namespace
                 SetError(error, QStringLiteral("Unknown section type \"%1\".").arg(QString::fromStdString(type)));
                 return false;
             }
-            if (s.contains("name"))
-                section->SetName(s.value("name").toString().toStdString());
+            // Default names of older files ("Hexagon", "Cone") follow the
+            // new type names; names the user gave stay.
+            const QString name = s.value("name").toString();
+            const bool oldDefault = (type == "hexagon" && name == "Hexagon") || (type == "cone" && name == "Cone");
+            if (s.contains("name") && !oldDefault)
+                section->SetName(name.toStdString());
 
             const QJsonObject parameters = s.value("parameters").toObject();
             // In the section's own order (JSON keys come sorted): a value may

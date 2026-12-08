@@ -40,6 +40,8 @@ public:
 	void SetSectionView(bool on);
 	// Station volumes under the station numbers in the viewer.
 	void SetShowVolumes(bool on);
+	// Ø / SW dimensions of the section view top views.
+	void SetShowDimensions(bool on);
 	// Appends a station (copy of the last one).
 	void AddStation();
 	// Camera straight at the X-Z plane, everything in view.

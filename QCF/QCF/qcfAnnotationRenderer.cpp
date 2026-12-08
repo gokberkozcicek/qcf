@@ -607,7 +607,8 @@ void qcfAnnotationRenderer::DrawTopViews(const qcfProject* project)
             dims.Segment(-r, v, r, v);
             dims.Arrow(-r, v, -1.0, 0.0, arrow);
             dims.Arrow(r, v, 1.0, 0.0, arrow);
-            AddText(m_renderer, "\xC3\x98" + Format(outer), axisX, axisY, centerZ + v + arrow * 1.6, 14, dimensionColor, false);
+            if (ShowDimensions)
+                AddText(m_renderer, "\xC3\x98" + Format(outer), axisX, axisY, centerZ + v + arrow * 1.6, 14, dimensionColor, false);
         }
 
         // Wrench sizes: every hexagon (head or socket), on the right.
@@ -636,10 +637,12 @@ void qcfAnnotationRenderer::DrawTopViews(const qcfProject* project)
                 dims.Segment(u, -h, u, h);
                 dims.Arrow(u, h, 0.0, 1.0, arrow);
                 dims.Arrow(u, -h, 0.0, -1.0, arrow);
-                AddText(m_renderer, "SW " + Format(sw), axisX + u + arrow, axisY, centerZ, 14, dimensionColor, true);
+                if (ShowDimensions)
+                    AddText(m_renderer, "SW " + Format(sw), axisX + u + arrow, axisY, centerZ, 14, dimensionColor, true);
                 u += gap * 1.5;
             }
         }
-        dims.AddTo(m_renderer, dimensionColor);
+        if (ShowDimensions)
+            dims.AddTo(m_renderer, dimensionColor);
     }
 }

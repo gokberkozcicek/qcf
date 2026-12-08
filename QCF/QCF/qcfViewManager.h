@@ -53,6 +53,8 @@ public:
 
     // Writes station volumes under the station numbers (next SetProjectView).
     void SetShowVolumes(bool on);
+    void SetShowDimensions(bool on);
+    bool ShowDimensions() const;
     bool ShowVolumes() const;
 
     // Draws the shapes highlighted on top of the model (selection layer),

@@ -223,6 +223,16 @@ void qcfViewManager::SetShowVolumes(bool on)
     m_annotationRenderer->ShowVolumes = on;
 }
 
+void qcfViewManager::SetShowDimensions(bool on)
+{
+    m_annotationRenderer->ShowDimensions = on;
+}
+
+bool qcfViewManager::ShowDimensions() const
+{
+    return m_annotationRenderer->ShowDimensions;
+}
+
 bool qcfViewManager::ShowVolumes() const
 {
     return m_annotationRenderer->ShowVolumes;

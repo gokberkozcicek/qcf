@@ -395,6 +395,16 @@ void qcfProjectWindow::SetShowVolumes(bool on)
     m_userActionController->UpdateGeometry(false);
 }
 
+void qcfProjectWindow::SetShowDimensions(bool on)
+{
+    auto viewManager = m_viewer->ViewManager();
+    if (viewManager->ShowDimensions() == on)
+        return;
+
+    viewManager->SetShowDimensions(on);
+    m_userActionController->UpdateGeometry(false);
+}
+
 void qcfProjectWindow::AddStation()
 {
     m_userActionController->AddStation();

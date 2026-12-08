@@ -38,21 +38,45 @@ namespace
         }
         else if (typeKey == "cone")
         {
-            // Narrow end at the bottom (D1), wide end at the top (D2).
-            QPolygonF polygon;
-            polygon << QPointF(l + w * 0.22, b) << QPointF(r - w * 0.22, b)
-                    << QPointF(r, t) << QPointF(l, t);
-            path.addPolygon(polygon);
+            // Truncated cone: narrow end at the bottom (D1), wide end at the
+            // top (D2), both ends elliptic like the cylinder.
+            const double e = size * 0.10;
+            const double nl = l + w * 0.22, nr = r - w * 0.22;
+            path.moveTo(l, t + e);
+            path.lineTo(nl, b);
+            path.arcTo(QRectF(nl, b - e * 0.7, nr - nl, 1.4 * e), 180.0, 180.0);
+            path.lineTo(r, t + e);
             path.closeSubpath();
+            QPainterPath top;
+            top.addEllipse(QRectF(l, t, w, 2.0 * e));
+            return { path, top };
         }
         else if (typeKey == "hexagon")
         {
-            // Hexagonal prism seen across the corners: three faces.
-            path.addRect(QRectF(l, t, w, b - t));
-            path.moveTo(l + w / 3.0, t);
-            path.lineTo(l + w / 3.0, b);
-            path.moveTo(l + 2.0 * w / 3.0, t);
-            path.lineTo(l + 2.0 * w / 3.0, b);
+            // Hexagonal prism in an oblique view: the hexagonal top face and
+            // the three side faces in front, split by the vertical edges.
+            const double e = size * 0.11;            // half depth of the top face
+            const double cx = (l + r) * 0.5, cy = t + e;
+            const double a = w * 0.5, q = w * 0.25;
+            QPolygonF topFace;
+            topFace << QPointF(l, cy) << QPointF(cx - q, cy - e) << QPointF(cx + q, cy - e)
+                    << QPointF(r, cy) << QPointF(cx + q, cy + e) << QPointF(cx - q, cy + e);
+            const double h = b - cy - e;             // height of the side faces
+            QPolygonF sides;
+            sides << QPointF(l, cy) << QPointF(cx - q, cy + e) << QPointF(cx + q, cy + e)
+                  << QPointF(r, cy) << QPointF(r, cy + h) << QPointF(cx + q, cy + e + h)
+                  << QPointF(cx - q, cy + e + h) << QPointF(l, cy + h);
+            path.addPolygon(sides);
+            path.closeSubpath();
+            path.moveTo(cx - q, cy + e);
+            path.lineTo(cx - q, cy + e + h);
+            path.moveTo(cx + q, cy + e);
+            path.lineTo(cx + q, cy + e + h);
+            (void)a;
+            QPainterPath top;
+            top.addPolygon(topFace);
+            top.closeSubpath();
+            return { path, top };
         }
         else
         {
@@ -249,6 +273,42 @@ QIcon qcfIcons::StandardView(const QString& side)
             painter.setBrush(Qt::NoBrush);
             painter.drawPolygon(side == "back" ? front : side == "left" ? right : top);
         }
+        painter.end();
+        icon.addPixmap(pixmap);
+    }
+    return icon;
+}
+
+QIcon qcfIcons::Dimensions()
+{
+    QIcon icon;
+    for (int size : { 16, 24, 32, 48 })
+    {
+        QPixmap pixmap(size, size);
+        pixmap.fill(Qt::transparent);
+        QPainter painter(&pixmap);
+        painter.setRenderHint(QPainter::Antialiasing);
+        const double s = size;
+        const QColor blue(40, 90, 170);
+
+        // Extension lines, dimension line, arrowheads.
+        painter.setPen(QPen(blue, s / 16.0));
+        painter.drawLine(QPointF(s * 0.12, s * 0.30), QPointF(s * 0.12, s * 0.90));
+        painter.drawLine(QPointF(s * 0.88, s * 0.30), QPointF(s * 0.88, s * 0.90));
+        painter.drawLine(QPointF(s * 0.12, s * 0.70), QPointF(s * 0.88, s * 0.70));
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(blue);
+        const double a = s * 0.16, w = s * 0.08;
+        painter.drawPolygon(QPolygonF({ QPointF(s * 0.12, s * 0.70), QPointF(s * 0.12 + a, s * 0.70 - w), QPointF(s * 0.12 + a, s * 0.70 + w) }));
+        painter.drawPolygon(QPolygonF({ QPointF(s * 0.88, s * 0.70), QPointF(s * 0.88 - a, s * 0.70 - w), QPointF(s * 0.88 - a, s * 0.70 + w) }));
+
+        // Value above the line.
+        QFont font = painter.font();
+        font.setPixelSize(static_cast<int>(s * 0.38));
+        font.setBold(true);
+        painter.setFont(font);
+        painter.setPen(QColor(40, 45, 55));
+        painter.drawText(QRectF(0.0, 0.0, s, s * 0.62), Qt::AlignCenter, "25");
         painter.end();
         icon.addPixmap(pixmap);
     }

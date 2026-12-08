@@ -17,6 +17,8 @@ namespace qcfIcons
     QIcon VolumeText();
     // Toolbar: a wide and a tall part with "=" between them.
     QIcon MatchVolume();
+    // Ribbon: a dimension line with arrows and a value above it.
+    QIcon Dimensions();
     // Ribbon: a cube with the side the camera looks at filled; side is
     // one of "front", "back", "left", "right", "top", "bottom", "iso".
     QIcon StandardView(const QString& side);

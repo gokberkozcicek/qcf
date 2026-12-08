@@ -300,6 +300,20 @@ void qcfMainWindow::createRibbon()
     });
     viewGroup->AddAction(QToolButton::DelayedPopup, m_volumeTextAction);
 
+    m_dimensionsAction = createAction(qcfIcons::Dimensions(),
+        "Dimensions", "Show the Ø and SW dimensions on the section view top views");
+    m_dimensionsAction->setCheckable(true);
+    m_dimensionsAction->setChecked(true);
+    connect(m_dimensionsAction, &QAction::toggled, this, [this](bool on)
+    {
+        for (int i = 0; i < projectTabs->count(); ++i)
+        {
+            if (auto* window = qobject_cast<qcfProjectWindow*>(projectTabs->widget(i)))
+                window->SetShowDimensions(on);
+        }
+    });
+    viewGroup->AddAction(QToolButton::DelayedPopup, m_dimensionsAction);
+
     // Keyboard only: switch project tabs.
     QAction* nextProjectAction = createAction(QIcon(), "Next Project", QString(),
         QKeySequence(Qt::CTRL | Qt::Key_Tab));
@@ -382,6 +396,8 @@ void qcfMainWindow::addProjectTab(std::shared_ptr<qcfProject> project, const QSt
         window->SetSectionView(true);
     if (m_volumeTextAction && m_volumeTextAction->isChecked())
         window->SetShowVolumes(true);
+    if (m_dimensionsAction && !m_dimensionsAction->isChecked())
+        window->SetShowDimensions(false);
     window->setProjectFile(fileName);
 
     const QString title = fileName.isEmpty()

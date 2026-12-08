@@ -46,4 +46,5 @@ private:
     tt::TabToolbar* m_ribbon = nullptr;
     QAction* m_sectionViewAction = nullptr;
     QAction* m_volumeTextAction = nullptr;
+    QAction* m_dimensionsAction = nullptr;
 };
