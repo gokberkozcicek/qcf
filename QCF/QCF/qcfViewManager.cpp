@@ -5,6 +5,7 @@
 #include <vtkProperty.h>
 #include <vtkCamera.h>
 #include <vtkPropPicker.h>
+#include <vtkPropCollection.h>
 #include <vtkCubeSource.h>
 #include <vtkSphereSource.h>
 #include <vtkOutlineSource.h>
@@ -197,14 +198,52 @@ void qcfViewManager::SetProjectView(
     if (!project)
         return;
 
-    m_cadRenderer->ClearAll();
-    m_stationActors.clear();
+    // Stations whose shape did not change keep their actors (making them
+    // again is the slow part); everything else is drawn anew.
+    std::map<const qcfStation*, std::vector<vtkSmartPointer<vtkActor>>> kept;
+    std::map<const qcfStation*, TopoDS_Shape> keptShapes;
+    if (m_actorsSectionView == m_sectionView)
+    {
+        for (const auto& station : project->Stations())
+        {
+            const auto shape = m_stationShapes.find(station.get());
+            if (shape != m_stationShapes.end() && shape->second.IsSame(station->Shape()) &&
+                !station->Shape().IsNull())
+            {
+                kept[station.get()] = m_stationActors[station.get()];
+                keptShapes[station.get()] = shape->second;
+            }
+        }
+    }
+    vtkRenderer* renderer = m_cadRenderer->GetVTKNativeRenderer();
+    std::vector<vtkProp*> remove;
+    vtkPropCollection* props = renderer->GetViewProps();
+    props->InitTraversal();
+    while (vtkProp* prop = props->GetNextProp())
+    {
+        bool keep = false;
+        for (const auto& entry : kept)
+            for (const auto& actor : entry.second)
+                keep = keep || actor.GetPointer() == prop;
+        if (!keep)
+            remove.push_back(prop);
+    }
+    for (vtkProp* prop : remove)
+        renderer->RemoveViewProp(prop);
 
+    m_stationActors = kept;
+    m_stationShapes = keptShapes;
+    m_actorsSectionView = m_sectionView;
     for (const auto& station : project->Stations())
     {
+        if (kept.count(station.get()))
+            continue;
         const TopoDS_Shape shape = Displayed(station->Shape());
         if (!shape.IsNull())
+        {
             m_stationActors[station.get()] = m_cadRenderer->AddTopoDS_Shape(shape);
+            m_stationShapes[station.get()] = station->Shape();
+        }
     }
     m_annotationRenderer->DrawStationNumbers(project);
     m_annotationRenderer->DrawTransferArrows(project);
@@ -299,6 +338,7 @@ void qcfViewManager::UpdateStation(const qcfStation* station)
     m_stationActors[station] = shape.IsNull()
         ? std::vector<vtkSmartPointer<vtkActor>>()
         : m_cadRenderer->AddTopoDS_Shape(shape);
+    m_stationShapes[station] = station->Shape();
     m_renderWindow->Render();
 }
 

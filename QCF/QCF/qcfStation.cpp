@@ -1,3 +1,4 @@
+#include <cstdio>
 #include "qcfStation.h"
 #include "qcfSectionFactory.h"
 
@@ -83,8 +84,36 @@ bool qcfStation::RoleOf(const qcfSection* section, qcfSectionRole& role) const
     return false;
 }
 
+std::string qcfStation::LayoutKey(const qcfPoint3D& origin) const
+{
+    std::string key = std::to_string(origin.X()) + "," + std::to_string(origin.Y()) + "," + std::to_string(origin.Z());
+    for (const auto* list : { &m_sections, &m_punch, &m_die })
+    {
+        key += "|";
+        for (const auto& section : *list)
+        {
+            char pointer[32];
+            std::snprintf(pointer, sizeof(pointer), "%p", static_cast<const void*>(section.get()));
+            key += std::string(";") + pointer + section->TypeKey();
+            for (const qcfSectionParameter& parameter : section->Parameters())
+            {
+                char value[48];
+                std::snprintf(value, sizeof(value), ":%.17g", parameter.value);
+                key += parameter.key + value;
+            }
+        }
+    }
+    return key;
+}
+
 void qcfStation::Layout(const qcfPoint3D& origin)
 {
+    // Unchanged since the last layout: keep the shape (the cut is slow).
+    const std::string key = LayoutKey(origin);
+    if (key == m_layoutKey && !m_shape.IsNull())
+        return;
+    m_layoutKey = key;
+
     m_origin = origin;
 
     // Work piece: upwards from the origin.

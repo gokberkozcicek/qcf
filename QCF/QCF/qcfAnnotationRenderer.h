@@ -1,4 +1,8 @@
 #pragma once
+#include <map>
+#include <vector>
+#include <utility>
+#include <TopoDS_Shape.hxx>
 #include "qcfCustomRenderer.h"
 #include "qcfProject.h"
 class qcfAnnotationRenderer:public qcfCustomRenderer
@@ -20,6 +24,17 @@ public:
 	bool ShowVolumes = false;
 	// Section view top views: draw the Ø / SW dimensions.
 	bool ShowDimensions = true;
+
+	// Top view lines of a station (u, v relative to its axis), kept while
+	// its shape is the same.
+	struct TopViewCache
+	{
+		TopoDS_Shape shape;
+		double deflection = 0.0;
+		std::vector<std::vector<std::pair<double, double>>> visible;
+		std::vector<std::vector<std::pair<double, double>>> hidden;
+	};
+	std::map<const class qcfStation*, TopViewCache> m_topViewCache;
 	int VolumeFontSize = 18;
 };
 

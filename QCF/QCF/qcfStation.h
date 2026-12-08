@@ -76,4 +76,8 @@ private:
     TopoDS_Shape m_shape;
     double m_volume = 0.0;
     bool m_cutFailed = false;
+    // What the last layout was made from (origin, sections and their
+    // dimensions); the same again skips the boolean cut.
+    std::string m_layoutKey;
+    std::string LayoutKey(const qcfPoint3D& origin) const;
 };

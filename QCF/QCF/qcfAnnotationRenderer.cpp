@@ -568,11 +568,20 @@ void qcfAnnotationRenderer::DrawTopViews(const qcfProject* project)
         outline.x0 = axisX;
         outline.y = axisY;
         outline.z0 = centerZ;
-        for (const Polyline& line : TopViewLines(shape, axisX, axisY, rmax * 0.005, false))
+        // Hidden line removal is slow: reuse the lines of an unchanged shape.
+        TopViewCache& cached = m_topViewCache[station.get()];
+        if (!cached.shape.IsSame(shape) || cached.deflection != rmax * 0.005)
+        {
+            cached.shape = shape;
+            cached.deflection = rmax * 0.005;
+            cached.visible = TopViewLines(shape, axisX, axisY, cached.deflection, false);
+            cached.hidden = TopViewLines(shape, axisX, axisY, cached.deflection, true);
+        }
+        for (const Polyline& line : cached.visible)
             outline.Line(line);
         // Edges under material: dashed.
         const double dash = std::max(0.3, rmax * 0.08);
-        for (const Polyline& line : TopViewLines(shape, axisX, axisY, rmax * 0.005, true))
+        for (const Polyline& line : cached.hidden)
             outline.DashedLine(line, dash, dash * 0.6);
         // Centre mark.
         const double c = arrow * 0.6;

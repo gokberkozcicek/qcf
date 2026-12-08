@@ -92,6 +92,10 @@ private:
     bool m_sectionView = false;
     std::vector<qcfViewHandle> m_handles;
     std::map<const qcfStation*, std::vector<vtkSmartPointer<vtkActor>>> m_stationActors;
+    // Shape each station's actors were made from, and the section view
+    // state they were made with: the same again reuses the actors.
+    std::map<const qcfStation*, TopoDS_Shape> m_stationShapes;
+    bool m_actorsSectionView = false;
     std::vector<vtkSmartPointer<vtkActor>> m_handleActors;
     void WorldToDisplay(const double world[3], double display[2]) const;
 
