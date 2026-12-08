@@ -2,26 +2,92 @@
 #include "qcfSectionFactory.h"
 
 #include <algorithm>
+#include <cmath>
 
 std::shared_ptr<qcfStation> qcfProject::AddStation(std::shared_ptr<qcfStation> station)
 {
     if (!station)
     {
+        station = std::make_shared<qcfStation>();
+        auto cylinder = qcfSectionFactory::Create(qcfSectionFactory::CylinderKey);
+
         if (!m_stations.empty())
         {
-            station = m_stations.back()->Clone();
+            const auto& previous = m_stations.back();
+            const auto& sections = previous->Sections(qcfSectionRole::WorkPiece);
+            const double diameter = sections.empty() ? 0.0 : sections.front()->StartDiameter();
+            const double volume = previous->Volume();
+            if (diameter > 0.0 && volume > 0.0)
+            {
+                const double area = 3.14159265358979323846 * diameter * diameter / 4.0;
+                cylinder->SetParameter("diameter", diameter);
+                cylinder->SetParameter("height", volume / area);
+            }
         }
-        else
-        {
-            station = std::make_shared<qcfStation>();
-            station->AddSection(qcfSectionFactory::Create(qcfSectionFactory::CylinderKey));
-        }
+
+        station->AddSection(cylinder);
         station->SetName("Station " + std::to_string(m_stations.size() + 1));
     }
 
     m_stations.push_back(station);
     Layout();
     return station;
+}
+
+bool qcfProject::MatchVolumeToPrevious(qcfStation* station)
+{
+    const int index = IndexOf(station);
+    if (index < 1)
+        return false;
+    const double target = m_stations[index - 1]->Volume();
+    if (target <= 0.0)
+        return false;
+
+    // Top-most work piece section with a height.
+    std::shared_ptr<qcfSection> section;
+    const auto& sections = station->Sections(qcfSectionRole::WorkPiece);
+    for (auto it = sections.rbegin(); it != sections.rend() && !section; ++it)
+    {
+        for (const qcfSectionParameter& parameter : (*it)->Parameters())
+        {
+            if (parameter.key == "height")
+                section = *it;
+        }
+    }
+    if (!section)
+        return false;
+
+    auto heightOf = [&section]()
+    {
+        for (const qcfSectionParameter& parameter : section->Parameters())
+            if (parameter.key == "height")
+                return parameter.value;
+        return 0.0;
+    };
+    auto volumeAt = [&](double height)
+    {
+        section->SetParameter("height", height);
+        Layout();
+        return station->Volume() - target;
+    };
+
+    // Volume grows (almost) linearly with the height; punch/die cuts bend
+    // it, so refine with secant steps.
+    double h0 = heightOf();
+    double f0 = volumeAt(h0);
+    double h1 = h0 * 1.1 + 0.1;
+    double f1 = volumeAt(h1);
+    for (int i = 0; i < 30 && std::abs(f1) > 1e-6 * target; ++i)
+    {
+        if (f1 == f0)
+            break;
+        double h2 = h1 - f1 * (h1 - h0) / (f1 - f0);
+        if (h2 < 0.01)
+            h2 = 0.01;
+        h0 = h1; f0 = f1;
+        h1 = h2; f1 = volumeAt(h1);
+    }
+    return true;
 }
 
 bool qcfProject::RemoveStation(const qcfStation* station)

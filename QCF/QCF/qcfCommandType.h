@@ -5,5 +5,6 @@ enum class qcfCommandType
 	AddSection, // a submenu with every section type (qcfSectionFactory)
 	RemoveSection,
 	DuplicateStation,
+	MatchVolume,
 	DeleteItem
 };

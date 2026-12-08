@@ -179,3 +179,30 @@ QIcon qcfIcons::VolumeText()
     }
     return icon;
 }
+
+QIcon qcfIcons::MatchVolume()
+{
+    QIcon icon;
+    for (int size : { 16, 24, 32, 48 })
+    {
+        QPixmap pixmap(size, size);
+        pixmap.fill(Qt::transparent);
+        QPainter painter(&pixmap);
+        painter.setRenderHint(QPainter::Antialiasing);
+
+        // A short wide part and a tall narrow one of the same volume, with
+        // an equals sign between them.
+        const double s = size;
+        painter.setPen(QPen(QColor(60, 70, 80), s / 16.0));
+        painter.setBrush(QColor(180, 192, 205));
+        painter.drawRect(QRectF(s * 0.06, s * 0.55, s * 0.36, s * 0.35));
+        painter.drawRect(QRectF(s * 0.70, s * 0.18, s * 0.22, s * 0.72));
+        painter.setPen(QPen(QColor(40, 110, 190), s / 10.0));
+        painter.drawLine(QPointF(s * 0.47, s * 0.50), QPointF(s * 0.64, s * 0.50));
+        painter.drawLine(QPointF(s * 0.47, s * 0.64), QPointF(s * 0.64, s * 0.64));
+        painter.end();
+
+        icon.addPixmap(pixmap);
+    }
+    return icon;
+}

@@ -36,6 +36,9 @@ public:
     // pixels, origin bottom left). Labels and arrows do not count.
     bool HasGeometryAt(int x, int y) const;
 
+    // Fits everything into the view without turning the camera.
+    void ZoomFit();
+
     // Looks at the XZ plane from -Y with Z up (stations left to right).
     void FrontView();
 

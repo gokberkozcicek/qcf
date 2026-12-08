@@ -16,6 +16,9 @@ public:
     std::string TypeName() const override { return "Cone with tip"; }
     std::string TypeKey() const override { return "tippedCone"; }
     std::vector<qcfSectionParameter> Parameters() const override;
+    double StartDiameter() const override;
+    double EndDiameter() const override;
+    bool SetDiameter(double d) override;
     std::vector<DerivedValue> DerivedValues() const override;
 
     // Included angle of the D1 -> D2 cone (degrees); 0 when D1 = D2,

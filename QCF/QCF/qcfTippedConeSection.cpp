@@ -86,3 +86,10 @@ bool qcfTippedConeSection::ApplyParameter(const std::string& key, double value)
     if (key == "tipAngle") { m_tipAngle = value; return true; }
     return false;
 }
+
+double qcfTippedConeSection::StartDiameter() const { return m_d1; }
+double qcfTippedConeSection::EndDiameter() const { return m_d2; }
+bool qcfTippedConeSection::SetDiameter(double d)
+{
+    return SetParameter("d1", d) && SetParameter("d2", d);
+}

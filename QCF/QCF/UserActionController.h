@@ -36,9 +36,13 @@ private:
 	QAction* m_addStationAction;
 	QAction* m_deleteItemAction;
 	QAction* m_duplicateStationAction;
+	QAction* m_matchVolumeAction;
 private slots:
 	void onAddStation();
 	void onDeleteItem();
 	void onDuplicateStation();
+public slots:
+	// Selected stations get the volume of the station before them.
+	void onMatchVolume();
 };
 

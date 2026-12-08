@@ -338,6 +338,11 @@ void qcfProjectWindow::AddStation()
     projectTree->expandAll();
 }
 
+void qcfProjectWindow::MatchVolume()
+{
+    m_userActionController->onMatchVolume();
+}
+
 void qcfProjectWindow::FrontView()
 {
     m_viewer->ViewManager()->FrontView();

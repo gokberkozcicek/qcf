@@ -140,3 +140,8 @@ bool qcfHexagonSection::ApplyParameter(const std::string& key, double value)
     if (key == "height") { m_height = value; return true; }
     return false;
 }
+
+// Across flats: the hexagon sits inside the round section before it.
+double qcfHexagonSection::StartDiameter() const { return m_sw; }
+double qcfHexagonSection::EndDiameter() const { return m_sw; }
+bool qcfHexagonSection::SetDiameter(double d) { return SetParameter("sw", d); }

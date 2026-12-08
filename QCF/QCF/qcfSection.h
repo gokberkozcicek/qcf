@@ -55,6 +55,13 @@ class qcfSection
 		// Sets one dimension and rebuilds the shape. Returns false for an
 		// unknown key or a value below the parameter's minimum.
 		bool SetParameter(const std::string& key, double value);
+		// Diameter at the start (position) and at the end of the section,
+		// used to start a new section where the previous one ends.
+		virtual double StartDiameter() const { return 0.0; }
+		virtual double EndDiameter() const { return StartDiameter(); }
+		// Sets every diameter-like dimension to d (a new section then
+		// continues the previous one). Returns false if refused.
+		virtual bool SetDiameter(double d) { (void)d; return false; }
 		// Values that follow from the dimensions, shown read-only:
 		// (label, value, decimals).
 		struct DerivedValue { std::string name; double value; int decimals; };

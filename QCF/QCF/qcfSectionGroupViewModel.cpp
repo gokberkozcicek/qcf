@@ -44,18 +44,28 @@ void qcfSectionGroupViewModel::AddSection(const std::string& typeKey)
     if (!section)
         return;
 
+    // Start where the stack ends: the diameter of the previous section.
+    // The first punch / die section starts at half the work piece face it
+    // cuts into (a full-width tool would remove the whole face).
+    const auto& stack = station->Sections(m_role);
+    const auto& workPiece = station->Sections(qcfSectionRole::WorkPiece);
+    double diameter = 0.0;
+    if (!stack.empty())
+        diameter = stack.back()->EndDiameter();
+    else if (m_role == qcfSectionRole::Punch && !workPiece.empty())
+        diameter = workPiece.back()->EndDiameter() * 0.5;
+    else if (m_role == qcfSectionRole::Die && !workPiece.empty())
+        diameter = workPiece.front()->StartDiameter() * 0.5;
+    if (diameter > 0.0)
+        section->SetDiameter(diameter);
+
     if (m_role != qcfSectionRole::WorkPiece)
     {
-        // A tool section as large as the default work piece would cut it
-        // all away: start with half the width and a shallow depth.
+        // Shallow to start with.
         for (const qcfSectionParameter& parameter : section->Parameters())
         {
-            if (!parameter.isLength)
-                continue;
             if (parameter.key == "height")
                 section->SetParameter(parameter.key, std::min(parameter.value, 5.0));
-            else
-                section->SetParameter(parameter.key, parameter.value * 0.5);
         }
     }
 

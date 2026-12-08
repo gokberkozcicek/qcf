@@ -50,3 +50,7 @@ bool qcfCircularSection::ApplyParameter(const std::string& key, double value)
 	if (key == "height") { m_height = value; return true; }
 	return false;
 }
+
+double qcfCircularSection::StartDiameter() const { return 2.0 * m_radius; }
+double qcfCircularSection::EndDiameter() const { return 2.0 * m_radius; }
+bool qcfCircularSection::SetDiameter(double d) { return SetParameter("diameter", d); }

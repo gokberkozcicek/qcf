@@ -23,6 +23,7 @@ std::vector<qcfCommandType> qcfStationViewModel::SupportedCommands()
 {
     return std::vector<qcfCommandType>{
         qcfCommandType::DuplicateStation,
+        qcfCommandType::MatchVolume,
         qcfCommandType::DeleteItem
     };
 }
@@ -35,6 +36,10 @@ void qcfStationViewModel::ExecuteCommand(qcfCommandType command, qcfViewItem* it
     case qcfCommandType::DuplicateStation:
         if (auto* projectItem = dynamic_cast<qcfProjectViewModel*>(parent()))
             projectItem->DuplicateStation(m_station);
+        break;
+    case qcfCommandType::MatchVolume:
+        if (auto project = m_project.lock())
+            project->MatchVolumeToPrevious(m_station.get());
         break;
     case qcfCommandType::DeleteItem:
         if (auto project = m_project.lock())

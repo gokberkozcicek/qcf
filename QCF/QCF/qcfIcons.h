@@ -15,4 +15,6 @@ namespace qcfIcons
     QIcon SectionView();
     // Toolbar: a label with "V", for the station volume text.
     QIcon VolumeText();
+    // Toolbar: a wide and a tall part with "=" between them.
+    QIcon MatchVolume();
 }

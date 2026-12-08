@@ -13,6 +13,9 @@ public:
     std::string TypeName() const override { return "Hexagon"; }
     std::string TypeKey() const override { return "hexagon"; }
     std::vector<qcfSectionParameter> Parameters() const override;
+    double StartDiameter() const override;
+    double EndDiameter() const override;
+    bool SetDiameter(double d) override;
 
 protected:
     bool ApplyParameter(const std::string& key, double value) override;

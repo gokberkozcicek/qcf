@@ -230,6 +230,12 @@ bool qcfViewManager::HasGeometryAt(int x, int y) const
     return picker->Pick(x, y, 0.0, m_baseRenderer) != 0;
 }
 
+void qcfViewManager::ZoomFit()
+{
+    m_baseRenderer->ResetCamera();
+    m_renderWindow->Render();
+}
+
 void qcfViewManager::FrontView()
 {
     vtkCamera* camera = m_baseRenderer->GetActiveCamera();

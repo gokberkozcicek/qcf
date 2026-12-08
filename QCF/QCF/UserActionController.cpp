@@ -15,6 +15,10 @@ UserActionController::UserActionController(QObject* parent)
     m_duplicateStationAction = new QAction("Duplicate", this);
     connect(m_duplicateStationAction, &QAction::triggered, this, &UserActionController::onDuplicateStation);
 
+    m_matchVolumeAction = new QAction("Match Volume to Previous", this);
+    m_matchVolumeAction->setToolTip("Change the height of the top work piece section so the volume equals the previous station's");
+    connect(m_matchVolumeAction, &QAction::triggered, this, &UserActionController::onMatchVolume);
+
     m_deleteItemAction = new QAction("Delete", this);
     connect(m_deleteItemAction, &QAction::triggered, this, &UserActionController::onDeleteItem);
 
@@ -84,6 +88,10 @@ void UserActionController::ShowContextMenu(QMenu& menu)
         else if (command == qcfCommandType::DuplicateStation)
         {
             menu.addAction(m_duplicateStationAction);
+        }
+        else if (command == qcfCommandType::MatchVolume)
+        {
+            menu.addAction(m_matchVolumeAction);
         }
         else if (command == qcfCommandType::DeleteItem)
         {
@@ -209,5 +217,16 @@ void UserActionController::AddStation()
     if (!m_project)
         return;
     m_project->CreateStation();
+    UpdateGeometry(false);
+}
+
+void UserActionController::onMatchVolume()
+{
+    const std::vector<qcfViewItem*> items = m_selectedItems;
+    for (qcfViewItem* item : items)
+    {
+        if (item)
+            item->ExecuteCommand(qcfCommandType::MatchVolume, nullptr);
+    }
     UpdateGeometry(false);
 }

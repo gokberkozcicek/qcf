@@ -5,6 +5,8 @@
 
 #include <QVBoxLayout>
 #include <QMouseEvent>
+#include <QMenu>
+#include <QTimer>
 
 #include <vtkGenericOpenGLRenderWindow.h>
 #include <vtkSmartPointer.h>
@@ -39,11 +41,28 @@ bool qcfViewer::eventFilter(QObject* watched, QEvent* event)
             auto* mouse = static_cast<QMouseEvent*>(event);
             if (mouse->button() == Qt::LeftButton)
                 m_pressPosition = mouse->position().toPoint();
+            if (mouse->button() == Qt::RightButton)
+                m_rightPressPosition = mouse->position().toPoint();
         }
         else if (event->type() == QEvent::MouseButtonRelease)
         {
             auto* mouse = static_cast<QMouseEvent*>(event);
             const QPoint position = mouse->position().toPoint();
+
+            // Right click (VTK zooms on a right drag): context menu.
+            if (mouse->button() == Qt::RightButton &&
+                (position - m_rightPressPosition).manhattanLength() <= 3)
+            {
+                // After VTK has seen the release too (else it keeps zooming).
+                const QPoint global = m_vtkWidget->mapToGlobal(position);
+                QTimer::singleShot(0, this, [this, global]()
+                {
+                    QMenu menu(this);
+                    QAction* zoomFit = menu.addAction("Zoom Fit");
+                    connect(zoomFit, &QAction::triggered, this, &qcfViewer::ZoomFit);
+                    menu.exec(global);
+                });
+            }
             // A drag rotates the view: only a click clears the selection.
             if (mouse->button() == Qt::LeftButton &&
                 (position - m_pressPosition).manhattanLength() <= 3)
@@ -61,3 +80,8 @@ bool qcfViewer::eventFilter(QObject* watched, QEvent* event)
 }
 
 qcfViewer::~qcfViewer() = default;
+
+void qcfViewer::ZoomFit()
+{
+    m_viewManager->ZoomFit();
+}

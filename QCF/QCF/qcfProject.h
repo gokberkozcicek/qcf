@@ -21,11 +21,16 @@ public:
     void SetDistanceBetweenStations(double distance) { m_distanceBetweenStations = distance; }
 
     const std::vector<std::shared_ptr<qcfStation>>& Stations() const { return m_stations; }
-    // Appends a station. Without an argument the new station starts as a
-    // copy of the last one (the next forming stage starts from the part the
-    // previous stage made), or with one default cylinder if there is none.
+    // Appends a station. Without an argument the new station starts with one
+    // cylinder: after another station it has that station's base diameter
+    // and the same volume (cold forging keeps the volume); otherwise the
+    // default cylinder. Duplicate copies a station as it is.
     std::shared_ptr<qcfStation> AddStation(std::shared_ptr<qcfStation> station = nullptr);
     bool RemoveStation(const qcfStation* station);
+    // Changes the height of the station's top work piece section that has
+    // one, so the station's volume (after the cut) equals the previous
+    // station's. False if there is nothing to match or no such section.
+    bool MatchVolumeToPrevious(qcfStation* station);
     // Inserts a copy of the station right after it; nullptr if the station
     // is not in this project.
     std::shared_ptr<qcfStation> DuplicateStation(const qcfStation* station);

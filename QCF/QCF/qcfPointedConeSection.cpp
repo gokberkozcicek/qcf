@@ -48,3 +48,8 @@ bool qcfPointedConeSection::ApplyParameter(const std::string& key, double value)
     if (key == "angle") { m_angle = value; return true; }
     return false;
 }
+
+double qcfPointedConeSection::StartDiameter() const { return 2.0 * m_baseRadius; }
+// The tip is a point: a section on top of it continues from the base.
+double qcfPointedConeSection::EndDiameter() const { return 2.0 * m_baseRadius; }
+bool qcfPointedConeSection::SetDiameter(double d) { return SetParameter("baseRadius", d / 2.0); }

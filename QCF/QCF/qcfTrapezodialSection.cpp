@@ -73,3 +73,11 @@ bool qcfTrapezodialSection::ApplyParameter(const std::string& key, double value)
     if (key == "height") { m_height = value; return true; }
     return false;
 }
+
+double qcfTrapezodialSection::StartDiameter() const { return m_d1; }
+double qcfTrapezodialSection::EndDiameter() const { return m_d2; }
+bool qcfTrapezodialSection::SetDiameter(double d)
+{
+    // Starts as a cylinder of that diameter; D2 is then edited.
+    return SetParameter("d1", d) && SetParameter("d2", d);
+}
