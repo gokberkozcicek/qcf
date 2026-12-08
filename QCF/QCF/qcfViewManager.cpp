@@ -4,6 +4,7 @@
 #include <vtkRenderWindowInteractor.h>
 #include <vtkProperty.h>
 #include <vtkCamera.h>
+#include <vtkPropPicker.h>
 
 #include <BRepAlgoAPI_Cut.hxx>
 #include <BRepBndLib.hxx>
@@ -206,6 +207,12 @@ void qcfViewManager::SetProjectView(
     m_renderWindow->Render();
 }
 
+
+bool qcfViewManager::HasGeometryAt(int x, int y) const
+{
+    auto picker = vtkSmartPointer<vtkPropPicker>::New();
+    return picker->Pick(x, y, 0.0, m_baseRenderer) != 0;
+}
 
 void qcfViewManager::FrontView()
 {

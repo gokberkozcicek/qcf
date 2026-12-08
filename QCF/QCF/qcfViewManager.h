@@ -32,6 +32,10 @@ public:
     void SetSectionView(bool on) { m_sectionView = on; }
     bool SectionView() const { return m_sectionView; }
 
+    // True when a station shape is drawn at the display position (device
+    // pixels, origin bottom left). Labels and arrows do not count.
+    bool HasGeometryAt(int x, int y) const;
+
     // Looks at the XZ plane from -Y with Z up (stations left to right).
     void FrontView();
 

@@ -176,6 +176,7 @@ void qcfAnnotationRenderer::DrawStationNumbers(
         // ---------------------------------------------
         // Add to renderer
         // ---------------------------------------------
+        textActor->PickableOff();
         m_renderer->AddActor(
             textActor);
     }

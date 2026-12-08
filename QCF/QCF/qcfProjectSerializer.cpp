@@ -50,10 +50,14 @@ namespace
                 section->SetName(s.value("name").toString().toStdString());
 
             const QJsonObject parameters = s.value("parameters").toObject();
-            for (auto it = parameters.begin(); it != parameters.end(); ++it)
+            // In the section's own order (JSON keys come sorted): a value may
+            // be limited by one before it, e.g. the edge radius by SW.
+            // Out-of-range values keep the default; unknown keys are ignored.
+            for (const qcfSectionParameter& parameter : section->Parameters())
             {
-                // Out-of-range or unknown values keep the default.
-                section->SetParameter(it.key().toStdString(), it.value().toDouble());
+                const QString key = QString::fromStdString(parameter.key);
+                if (parameters.contains(key))
+                    section->SetParameter(parameter.key, parameters.value(key).toDouble());
             }
             station.AddSection(section, role);
         }

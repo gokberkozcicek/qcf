@@ -20,4 +20,6 @@ protected:
 private:
     double m_sw = 12;
     double m_height = 5;
+    // Fillet radius of the six vertical edges; 0 = sharp. Below SW / 2.
+    double m_edgeRadius = 0;
 };

@@ -3,6 +3,12 @@
 #include <BRepBuilderAPI_MakePolygon.hxx>
 #include <BRepBuilderAPI_MakeFace.hxx>
 #include <BRepPrimAPI_MakePrism.hxx>
+#include <BRepAdaptor_Curve.hxx>
+#include <BRepFilletAPI_MakeFillet.hxx>
+#include <Standard_Failure.hxx>
+#include <TopExp.hxx>
+#include <TopTools_IndexedMapOfShape.hxx>
+#include <TopoDS.hxx>
 
 #include <gp_Ax2.hxx>
 #include <gp_Pnt.hxx>
@@ -75,6 +81,33 @@ void qcfHexagonSection::CreateShape()
 
     TopoDS_Shape hexagonShape = prism.Shape();
 
+    if (m_edgeRadius > 0.0)
+    {
+        // Round the six edges that run along the section direction.
+        try
+        {
+            BRepFilletAPI_MakeFillet fillet(hexagonShape);
+            TopTools_IndexedMapOfShape edges;
+            TopExp::MapShapes(hexagonShape, TopAbs_EDGE, edges);
+            for (int i = 1; i <= edges.Extent(); ++i)
+            {
+                const TopoDS_Edge& edge = TopoDS::Edge(edges(i));
+                BRepAdaptor_Curve curve(edge);
+                if (curve.GetType() != GeomAbs_Line)
+                    continue;
+                if (curve.Line().Direction().IsParallel(direction, 1e-6))
+                    fillet.Add(m_edgeRadius, edge);
+            }
+            fillet.Build();
+            if (fillet.IsDone())
+                hexagonShape = fillet.Shape();
+        }
+        catch (const Standard_Failure&)
+        {
+            // Keep the sharp prism.
+        }
+    }
+
     m_geometry->SetShape(hexagonShape);
 }
 
@@ -83,12 +116,27 @@ std::vector<qcfSectionParameter> qcfHexagonSection::Parameters() const
     return {
         { "sw", "Width across flats SW", m_sw },
         { "height", "Height L", m_height },
+        { "edgeRadius", "Edge radius R", m_edgeRadius, 0.0 },
     };
 }
 
 bool qcfHexagonSection::ApplyParameter(const std::string& key, double value)
 {
-    if (key == "sw") { m_sw = value; return true; }
+    // The fillets of two neighbouring corners meet at R = SW / 2.
+    if (key == "sw")
+    {
+        if (m_edgeRadius > 0.0 && value <= 2.0 * m_edgeRadius)
+            return false;
+        m_sw = value;
+        return true;
+    }
+    if (key == "edgeRadius")
+    {
+        if (value >= m_sw / 2.0)
+            return false;
+        m_edgeRadius = value;
+        return true;
+    }
     if (key == "height") { m_height = value; return true; }
     return false;
 }

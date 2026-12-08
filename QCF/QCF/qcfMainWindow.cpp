@@ -11,6 +11,7 @@
 #include <QToolBar>
 #include <QMessageBox>
 #include <QStyle>
+#include <QOpenGLWidget>
 
 #include "qcfProject.h"
 #include "qcfProjectSerializer.h"
@@ -26,6 +27,14 @@ qcfMainWindow::qcfMainWindow(QWidget* parent)
     createToolBar();
     createCentralWidget();
     createStatusBar();
+
+    // The 3D views are OpenGL widgets. The first one added to a window that
+    // was shown without one makes Qt destroy and re-create the whole
+    // window (it flashes away when a project is opened). A hidden OpenGL
+    // widget from the start lets the window be created that way once.
+    auto* openGLPlaceholder = new QOpenGLWidget(this);
+    openGLPlaceholder->setFixedSize(1, 1);
+    openGLPlaceholder->hide();
 }
 
 qcfMainWindow::~qcfMainWindow()
@@ -479,7 +488,7 @@ qcfProjectWindow* qcfMainWindow::currentProjectWindow() const
 
 void qcfMainWindow::addProjectTab(std::shared_ptr<qcfProject> project, const QString& fileName)
 {
-    auto* window = new qcfProjectWindow(this);
+    auto* window = new qcfProjectWindow(projectTabs);
     window->SetProject(project);
     if (m_sectionViewAction && m_sectionViewAction->isChecked())
         window->SetSectionView(true);

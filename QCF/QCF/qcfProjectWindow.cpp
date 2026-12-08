@@ -19,6 +19,9 @@
 qcfProjectWindow::qcfProjectWindow(QWidget* parent)
     : QMainWindow(parent)
 {
+    // Lives inside a tab: never a window of its own (QMainWindow sets
+    // Qt::Window by default).
+    setWindowFlags(Qt::Widget);
     setWindowTitle("Project");
 
     m_viewer = new qcfViewer(this);
@@ -26,6 +29,13 @@ qcfProjectWindow::qcfProjectWindow(QWidget* parent)
     setCentralWidget(m_viewer);
 
     createDockWidgets();
+
+    // Clicking next to the parts drops the selection and its highlight.
+    connect(m_viewer, &qcfViewer::emptySpaceClicked, this, [this]()
+    {
+        if (projectTree->selectionModel())
+            projectTree->selectionModel()->clearSelection();
+    });
 	m_userActionController = std::make_unique<UserActionController>();
 
     // Adding or deleting from the context menu changes heights and volumes.

@@ -5,6 +5,7 @@
 #include <QVTKOpenGLNativeWidget.h>
 
 #include <memory>
+#include <QPoint>
 
 #include "qcfViewManager.h"
 
@@ -17,7 +18,15 @@ public:
     ~qcfViewer() override;
     std::shared_ptr<qcfViewManager> ViewManager() { return m_viewManager; }
 
+signals:
+    // A left click (not a drag) that hit no geometry.
+    void emptySpaceClicked();
+
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override;
+
 private:
     QVTKOpenGLNativeWidget* m_vtkWidget = nullptr;
     std::shared_ptr<qcfViewManager> m_viewManager;
+    QPoint m_pressPosition;
 };
