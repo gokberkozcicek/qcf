@@ -39,6 +39,7 @@ qcfAboutDialog::qcfAboutDialog(QWidget* parent)
         "<p>If you would like to support its development, you can make a donation or "
         "give the project a star on <a href='%1'>GitHub</a>.</p>"
         "<p><b>Developer:</b> Burak G&ouml;kberk &Ouml;z&ccedil;i&ccedil;ek</p>"
+        "<p><b>Requests and suggestions:</b> <a href='mailto:gokberkozcicek@gmail.com'>gokberkozcicek@gmail.com</a></p>"
         "<p><b>GitHub:</b> <a href='%1'>%1</a></p>"
         "<p style='color:#555'>Built with Qt, Open CASCADE and VTK.</p>").arg(GitHubUrl));
     text->setMinimumWidth(420);
