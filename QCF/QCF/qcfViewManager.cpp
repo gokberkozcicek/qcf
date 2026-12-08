@@ -6,6 +6,8 @@
 #include <vtkCamera.h>
 #include <vtkPropPicker.h>
 
+#include <cmath>
+
 #include <BRepAlgoAPI_Cut.hxx>
 #include <BRepBndLib.hxx>
 #include <BRepPrimAPI_MakeBox.hxx>
@@ -234,6 +236,27 @@ void qcfViewManager::ZoomFit()
 {
     m_baseRenderer->ResetCamera();
     m_renderWindow->Render();
+}
+
+bool qcfViewManager::PickPoint(int x, int y, double point[3]) const
+{
+    auto picker = vtkSmartPointer<vtkPropPicker>::New();
+    if (!picker->Pick(x, y, 0.0, m_baseRenderer))
+        return false;
+    picker->GetPickPosition(point);
+    return true;
+}
+
+double qcfViewManager::SceneSize() const
+{
+    double bounds[6];
+    m_baseRenderer->ComputeVisiblePropBounds(bounds);
+    if (bounds[0] > bounds[1])
+        return 0.0;
+    const double dx = bounds[1] - bounds[0];
+    const double dy = bounds[3] - bounds[2];
+    const double dz = bounds[5] - bounds[4];
+    return std::sqrt(dx * dx + dy * dy + dz * dz);
 }
 
 void qcfViewManager::FrontView()

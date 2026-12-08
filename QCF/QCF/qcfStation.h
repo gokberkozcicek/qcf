@@ -37,6 +37,10 @@ public:
         qcfSectionRole role = qcfSectionRole::WorkPiece);
     // Removes the section from whichever stack holds it.
     bool RemoveSection(const qcfSection* section);
+    // Puts replacement in the place of section (same stack, same position).
+    bool ReplaceSection(const qcfSection* section, std::shared_ptr<qcfSection> replacement);
+    // Stack holding the section; false if this station does not hold it.
+    bool RoleOf(const qcfSection* section, qcfSectionRole& role) const;
     bool HasTools() const { return !m_punch.empty() || !m_die.empty(); }
 
     // Moves every section to its place, starting at origin, and computes

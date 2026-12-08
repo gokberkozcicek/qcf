@@ -49,6 +49,40 @@ bool qcfStation::RemoveSection(const qcfSection* section)
     return false;
 }
 
+bool qcfStation::ReplaceSection(const qcfSection* section, std::shared_ptr<qcfSection> replacement)
+{
+    if (!replacement)
+        return false;
+    for (auto* list : { &m_sections, &m_punch, &m_die })
+    {
+        for (auto& s : *list)
+        {
+            if (s.get() == section)
+            {
+                s = replacement;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+bool qcfStation::RoleOf(const qcfSection* section, qcfSectionRole& role) const
+{
+    for (qcfSectionRole r : { qcfSectionRole::WorkPiece, qcfSectionRole::Punch, qcfSectionRole::Die })
+    {
+        for (const auto& s : Sections(r))
+        {
+            if (s.get() == section)
+            {
+                role = r;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 void qcfStation::Layout(const qcfPoint3D& origin)
 {
     m_origin = origin;

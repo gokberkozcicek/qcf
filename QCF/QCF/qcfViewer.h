@@ -21,6 +21,9 @@ public:
 signals:
     // A left click (not a drag) that hit no geometry.
     void emptySpaceClicked();
+    // A left click on a part: the surface point under the cursor, and
+    // whether Ctrl was held (add to the selection).
+    void geometryClicked(double x, double y, double z, bool addToSelection);
 
 public:
     // Fits all parts into the view, keeping the view direction.

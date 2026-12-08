@@ -35,6 +35,11 @@ public:
     // True when a station shape is drawn at the display position (device
     // pixels, origin bottom left). Labels and arrows do not count.
     bool HasGeometryAt(int x, int y) const;
+    // The nearest visible part surface at the display position (z-buffer
+    // pick); false over the background. Labels and arrows are skipped.
+    bool PickPoint(int x, int y, double point[3]) const;
+    // Size of everything drawn (diagonal of the bounds), for tolerances.
+    double SceneSize() const;
 
     // Fits everything into the view without turning the camera.
     void ZoomFit();

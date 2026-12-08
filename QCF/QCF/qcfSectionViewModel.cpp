@@ -1,6 +1,7 @@
 #include "qcfSectionViewModel.h"
 #include "qcfStation.h"
 #include "qcfIcons.h"
+#include "qcfSectionFactory.h"
 #include <Standard_Failure.hxx>
 
 qcfSectionViewModel::qcfSectionViewModel(std::shared_ptr<qcfSection> section, std::shared_ptr<qcfStation> station,
@@ -47,7 +48,18 @@ std::vector<qcfCommandType> qcfSectionViewModel::SupportedCommands()
 qcfPropertyList qcfSectionViewModel::Properties()
 {
 	qcfPropertyList properties = qcfViewItem::Properties();
-	properties.push_back(qcfProperty::Text("type", "General", "Type", QString::fromStdString(m_section->TypeName()), false));
+	// Type: a drop-down of every section type.
+	qcfProperty type = qcfProperty::Text("type", "General", "Type", QString(), true);
+	int typeIndex = 0;
+	const auto& types = qcfSectionFactory::Types();
+	for (size_t i = 0; i < types.size(); ++i)
+	{
+		type.choices << QString::fromStdString(types[i].name);
+		if (types[i].key == m_section->TypeKey())
+			typeIndex = static_cast<int>(i);
+	}
+	type.value = typeIndex;
+	properties.push_back(type);
 	properties.push_back(qcfProperty::Text("role", "General", "Used as", qcfSectionRoleName(m_role), false));
 
 	for (const qcfSectionParameter& parameter : m_section->Parameters())
@@ -74,6 +86,21 @@ qcfPropertyList qcfSectionViewModel::Properties()
 
 bool qcfSectionViewModel::SetProperty(const std::string& key, const QVariant& value)
 {
+	if (key == "type")
+	{
+		const auto& types = qcfSectionFactory::Types();
+		const int index = value.toInt();
+		if (index < 0 || index >= static_cast<int>(types.size()) || types[index].key == m_section->TypeKey())
+			return false;
+		auto station = m_station.lock();
+		std::shared_ptr<qcfSection> changed = qcfSectionFactory::ChangeType(*m_section, types[index].key);
+		if (!station || !changed || !station->ReplaceSection(m_section.get(), changed))
+			return false;
+		m_section = changed;
+		setText(QString::fromStdString(m_section->Name()));
+		DefaultIcon();
+		return true;
+	}
 	if (key == "name")
 	{
 		if (!qcfViewItem::SetProperty(key, value))

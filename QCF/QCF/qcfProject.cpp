@@ -1,6 +1,11 @@
 #include "qcfProject.h"
 #include "qcfSectionFactory.h"
 
+#include <BRepBndLib.hxx>
+#include <BRepClass3d_SolidClassifier.hxx>
+#include <Bnd_Box.hxx>
+#include <Standard_Failure.hxx>
+
 #include <algorithm>
 #include <cmath>
 
@@ -132,4 +137,68 @@ void qcfProject::Layout()
         station->Layout(origin);
         origin.SetX(origin.X() + m_distanceBetweenStations);
     }
+}
+
+namespace
+{
+    bool Touches(const qcfSection& section, const gp_Pnt& point, double tolerance)
+    {
+        const TopoDS_Shape& shape = const_cast<qcfSection&>(section).Geometry()->GetShape();
+        if (shape.IsNull())
+            return false;
+
+        Bnd_Box box;
+        BRepBndLib::Add(shape, box);
+        box.Enlarge(tolerance);
+        if (box.IsOut(point))
+            return false;
+
+        try
+        {
+            BRepClass3d_SolidClassifier classifier(shape, point, tolerance);
+            const TopAbs_State state = classifier.State();
+            return state == TopAbs_IN || state == TopAbs_ON;
+        }
+        catch (const Standard_Failure&)
+        {
+            return false;
+        }
+    }
+}
+
+std::shared_ptr<qcfSection> qcfProject::SectionAt(const gp_Pnt& point, double tolerance,
+    std::shared_ptr<qcfStation>* stationOut) const
+{
+    // The station whose shape is nearest along X (stations sit side by side).
+    std::shared_ptr<qcfStation> station;
+    for (const auto& candidate : m_stations)
+    {
+        if (candidate->Shape().IsNull())
+            continue;
+        Bnd_Box box;
+        BRepBndLib::Add(candidate->Shape(), box);
+        for (qcfSectionRole role : { qcfSectionRole::Punch, qcfSectionRole::Die })
+            for (const auto& section : candidate->Sections(role))
+                BRepBndLib::Add(section->Geometry()->GetShape(), box);
+        box.Enlarge(tolerance);
+        if (!box.IsOut(point))
+        {
+            station = candidate;
+            break;
+        }
+    }
+    if (stationOut)
+        *stationOut = station;
+    if (!station)
+        return nullptr;
+
+    for (qcfSectionRole role : { qcfSectionRole::Punch, qcfSectionRole::Die, qcfSectionRole::WorkPiece })
+    {
+        for (const auto& section : station->Sections(role))
+        {
+            if (Touches(*section, point, tolerance))
+                return section;
+        }
+    }
+    return nullptr;
 }

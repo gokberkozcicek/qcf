@@ -35,4 +35,7 @@ public:
     // Same type, name and dimensions; position is set by the next layout.
     static std::shared_ptr<qcfSection> Clone(const qcfSection& section);
     static std::vector<std::string> TypeKeys();
+    // A section of another type that keeps what it can of section: its
+    // diameter, its height and a name given by the user.
+    static std::shared_ptr<qcfSection> ChangeType(const qcfSection& section, const std::string& typeKey);
 };

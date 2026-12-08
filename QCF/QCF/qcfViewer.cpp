@@ -71,7 +71,11 @@ bool qcfViewer::eventFilter(QObject* watched, QEvent* event)
                 const double ratio = m_vtkWidget->devicePixelRatioF();
                 const int x = static_cast<int>(position.x() * ratio);
                 const int y = static_cast<int>((m_vtkWidget->height() - position.y()) * ratio);
-                if (!m_viewManager->HasGeometryAt(x, y))
+                double point[3];
+                if (m_viewManager->PickPoint(x, y, point))
+                    emit geometryClicked(point[0], point[1], point[2],
+                        mouse->modifiers().testFlag(Qt::ControlModifier));
+                else
                     emit emptySpaceClicked();
             }
         }

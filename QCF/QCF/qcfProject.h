@@ -6,6 +6,8 @@
 
 #include "qcfStation.h"
 
+#include <gp_Pnt.hxx>
+
 // Document model root: the forming sequence, station by station. Owns all
 // data; the tree items and the viewer only show it. Saved by
 // qcfProjectSerializer.
@@ -38,6 +40,14 @@ public:
     int IndexOf(const qcfStation* station) const;
     // Station number shown to the user (1-based), 0 if not found.
     int StationNumber(const qcfStation* station) const { return IndexOf(station) + 1; }
+
+    // The section a picked surface point belongs to. Punch and die sections
+    // come first: on a cavity wall the point lies on the tool, and the
+    // tool is what was clicked. Then the work piece sections. tolerance
+    // covers the faceting of the displayed surfaces. Returns the station
+    // in station (also when no section matched but the point is near it).
+    std::shared_ptr<qcfSection> SectionAt(const gp_Pnt& point, double tolerance,
+        std::shared_ptr<qcfStation>* station = nullptr) const;
 
     // Places stations along +X and stacks their sections.
     void Layout();

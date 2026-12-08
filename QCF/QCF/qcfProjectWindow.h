@@ -57,6 +57,8 @@ private:
     void ShowProperties();
     void RefreshPropertyValues();
     qcfViewItem* PropertyItem() const;
+    // Selects the section (or the station) under a clicked point.
+    void SelectAt(double x, double y, double z, bool addToSelection);
     QString m_projectName;
     QString m_projectFile;
     qcfProjectTreeView* projectTree = nullptr;

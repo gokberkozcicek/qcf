@@ -14,6 +14,13 @@
 #include <qtvariantproperty.h>
 
 #include <utility>
+#include <algorithm>
+#include <functional>
+
+#include <gp_Pnt.hxx>
+
+#include "qcfSectionViewModel.h"
+#include "qcfStationViewModel.h"
 
 
 qcfProjectWindow::qcfProjectWindow(QWidget* parent)
@@ -39,6 +46,8 @@ qcfProjectWindow::qcfProjectWindow(QWidget* parent)
         if (projectTree->selectionModel())
             projectTree->selectionModel()->clearSelection();
     });
+    // Clicking a part selects its section in the tree.
+    connect(m_viewer, &qcfViewer::geometryClicked, this, &qcfProjectWindow::SelectAt);
 	m_userActionController = std::make_unique<UserActionController>();
 
     // Adding or deleting from the context menu changes heights and volumes.
@@ -107,6 +116,51 @@ qcfViewItem* qcfProjectWindow::PropertyItem() const
         return nullptr;
 
     return dynamic_cast<qcfViewItem*>(m_treeModel->itemFromIndex(m_propertyIndex));
+}
+
+void qcfProjectWindow::SelectAt(double x, double y, double z, bool addToSelection)
+{
+    if (!m_project || !m_treeModel || !projectTree->selectionModel())
+        return;
+
+    // The displayed surfaces are facets of the true ones.
+    const double tolerance = std::max(0.05, m_viewer->ViewManager()->SceneSize() * 0.002);
+    std::shared_ptr<qcfStation> station;
+    std::shared_ptr<qcfSection> section = m_project->SectionAt(gp_Pnt(x, y, z), tolerance, &station);
+
+    // Find the tree item of the section, else of the station.
+    QStandardItem* found = nullptr;
+    std::function<void(QStandardItem*)> search = [&](QStandardItem* item)
+    {
+        for (int row = 0; row < item->rowCount() && !found; ++row)
+        {
+            QStandardItem* child = item->child(row);
+            if (auto* sectionItem = dynamic_cast<qcfSectionViewModel*>(child))
+            {
+                if (section && sectionItem->Section() == section)
+                    found = child;
+            }
+            search(child);
+        }
+    };
+    search(m_projectItem);
+    if (!found && station)
+    {
+        for (int row = 0; row < m_projectItem->rowCount() && !found; ++row)
+        {
+            auto* stationItem = dynamic_cast<qcfStationViewModel*>(m_projectItem->child(row));
+            if (stationItem && stationItem->Station() == station)
+                found = stationItem;
+        }
+    }
+    if (!found)
+        return;
+
+    const QModelIndex index = found->index();
+    projectTree->scrollTo(index);
+    projectTree->selectionModel()->select(index,
+        addToSelection ? QItemSelectionModel::Toggle : QItemSelectionModel::ClearAndSelect);
+    projectTree->selectionModel()->setCurrentIndex(index, QItemSelectionModel::NoUpdate);
 }
 
 void qcfProjectWindow::ShowProperties()
@@ -192,8 +246,17 @@ void qcfProjectWindow::RefreshPropertyValues()
 
     const qcfPropertyList rows = item->Properties();
 
-    // A row appeared or disappeared: build the grid again.
-    if (rows.size() != m_propertyKeys.size())
+    // Other rows (a row appeared, or the section changed type): build the
+    // grid again.
+    bool sameRows = rows.size() == m_propertyKeys.size();
+    for (const qcfProperty& row : rows)
+    {
+        bool found = false;
+        for (const auto& entry : m_propertyKeys)
+            found = found || entry.second == row.key;
+        sameRows = sameRows && found;
+    }
+    if (!sameRows)
     {
         ShowProperties();
         return;

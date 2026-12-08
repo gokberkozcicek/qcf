@@ -59,3 +59,24 @@ std::vector<std::string> qcfSectionFactory::TypeKeys()
         keys.push_back(type.key);
     return keys;
 }
+
+std::shared_ptr<qcfSection> qcfSectionFactory::ChangeType(const qcfSection& section, const std::string& typeKey)
+{
+    std::shared_ptr<qcfSection> changed = Create(typeKey);
+    if (!changed)
+        return nullptr;
+
+    // A name the user typed stays; the default name follows the type.
+    if (section.Name() != section.TypeName())
+        changed->SetName(section.Name());
+
+    if (section.StartDiameter() > 0.0)
+        changed->SetDiameter(section.StartDiameter());
+
+    for (const qcfSectionParameter& parameter : section.Parameters())
+    {
+        if (parameter.key == "height")
+            changed->SetParameter("height", parameter.value);
+    }
+    return changed;
+}
