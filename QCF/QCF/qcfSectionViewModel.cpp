@@ -64,9 +64,11 @@ qcfPropertyList qcfSectionViewModel::Properties()
 
 	for (const qcfSectionParameter& parameter : m_section->Parameters())
 	{
-		qcfProperty row = qcfProperty::Number(parameter.key, "Dimensions",
+		qcfProperty row = qcfProperty::Number(parameter.key, QString::fromStdString(parameter.group),
 			QString::fromStdString(parameter.name), parameter.value, true, parameter.minimum, parameter.maximum);
 		row.step = 0.5;
+		if (parameter.isBool)
+			row.value = parameter.value > 0.5;
 		properties.push_back(row);
 	}
 

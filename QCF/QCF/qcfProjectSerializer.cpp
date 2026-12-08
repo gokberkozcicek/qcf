@@ -1,3 +1,4 @@
+#include <set>
 #include "qcfProjectSerializer.h"
 #include "qcfSectionFactory.h"
 
@@ -57,11 +58,22 @@ namespace
             // In the section's own order (JSON keys come sorted): a value may
             // be limited by one before it, e.g. the edge radius by SW.
             // Out-of-range values keep the default; unknown keys are ignored.
-            for (const qcfSectionParameter& parameter : section->Parameters())
+            // A check box (e.g. a taper) adds rows: read the list again
+            // after each value until every row has been read.
+            std::set<std::string> read;
+            for (bool more = true; more;)
             {
-                const QString key = QString::fromStdString(parameter.key);
-                if (parameters.contains(key))
-                    section->SetParameter(parameter.key, parameters.value(key).toDouble());
+                more = false;
+                for (const qcfSectionParameter& parameter : section->Parameters())
+                {
+                    if (!read.insert(parameter.key).second)
+                        continue;
+                    const QString key = QString::fromStdString(parameter.key);
+                    if (parameters.contains(key))
+                        section->SetParameter(parameter.key, parameters.value(key).toDouble());
+                    more = true;
+                    break;
+                }
             }
             station.AddSection(section, role);
         }

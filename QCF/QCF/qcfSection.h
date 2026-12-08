@@ -16,6 +16,10 @@ struct qcfSectionParameter
 	double maximum = 1e6;
 	// A length (mm). False for an angle (degrees): not scaled like sizes.
 	bool isLength = true;
+	// Property grid group.
+	std::string group = "Dimensions";
+	// A check box: value 0 or 1.
+	bool isBool = false;
 };
 
 // A drag handle of a section, in the section's own frame: r along world +X

@@ -1,4 +1,5 @@
 #pragma once
+#include "qcfSectionEnds.h"
 #include "qcfSection.h"
 class qcfCircularSection :public qcfSection
 {
@@ -21,5 +22,7 @@ private:
 	
 	double m_radius=5;
 	double m_height=15;
+	qcfSectionEnd m_bottom;
+	qcfSectionEnd m_top;
 };
 

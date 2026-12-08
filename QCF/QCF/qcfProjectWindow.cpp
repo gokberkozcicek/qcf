@@ -367,6 +367,11 @@ void qcfProjectWindow::ShowProperties()
             property->setAttribute(QLatin1String("enumNames"), row.choices);
             property->setValue(row.value.toInt());
         }
+        else if (row.editable && row.value.typeId() == QMetaType::Bool)
+        {
+            property = m_propertyManager->addProperty(QMetaType::Bool, row.name);
+            property->setValue(row.value);
+        }
         else if (row.editable && row.value.typeId() == QMetaType::Double)
         {
             property = m_propertyManager->addProperty(QMetaType::Double, row.name);

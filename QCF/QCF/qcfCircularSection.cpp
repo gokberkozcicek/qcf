@@ -35,23 +35,28 @@ void qcfCircularSection::CreateShape()
         m_height
     );
     TopoDS_Shape cylinderShape = cylinder.Shape();
+    // Taper and fillet of the end faces.
+    cylinderShape = qcfSectionEnds::Finish(cylinderShape, origin, m_geometry->Direction(),
+        m_height, m_radius, m_bottom, m_top);
     m_geometry->SetShape(cylinderShape);
 
 }
 
 std::vector<qcfSectionParameter> qcfCircularSection::Parameters() const
 {
-	return {
+	std::vector<qcfSectionParameter> parameters = {
 		{ "diameter", "Diameter D (mm)", 2.0 * m_radius },
 		{ "height", "Height L (mm)", m_height },
 	};
+	qcfSectionEnds::AppendParameters(parameters, m_bottom, m_top);
+	return parameters;
 }
 
 bool qcfCircularSection::ApplyParameter(const std::string& key, double value)
 {
 	if (key == "diameter") { m_radius = value / 2.0; return true; }
 	if (key == "height") { m_height = value; return true; }
-	return false;
+	return qcfSectionEnds::Apply(key, value, m_bottom, m_top, m_radius * 0.9);
 }
 
 double qcfCircularSection::StartDiameter() const { return 2.0 * m_radius; }

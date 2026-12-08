@@ -1,4 +1,5 @@
 #pragma once
+#include "qcfSectionEnds.h"
 #include "qcfSection.h"
 
 class qcfHexagonSection : public qcfSection
@@ -26,4 +27,6 @@ private:
     double m_height = 5;
     // Fillet radius of the six vertical edges; 0 = sharp. Below SW / 2.
     double m_edgeRadius = 0;
+    qcfSectionEnd m_bottom;
+    qcfSectionEnd m_top;
 };
