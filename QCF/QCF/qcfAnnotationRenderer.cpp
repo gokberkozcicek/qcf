@@ -358,9 +358,11 @@ namespace
     // One polyline in the drawing plane (u to the right, v up).
     using Polyline = std::vector<std::pair<double, double>>;
 
-    // Visible edges of the shape seen from +Z, in the X-Y frame of the
-    // station axis (u = X - axisX, v = Y - axisY).
-    std::vector<Polyline> TopViewLines(const TopoDS_Shape& shape, double axisX, double axisY, double deflection)
+    // Edges of the shape seen from +Z, in the X-Y frame of the station axis
+    // (u = X - axisX, v = Y - axisY): the visible ones, or with hidden the
+    // ones covered by material above them.
+    std::vector<Polyline> TopViewLines(const TopoDS_Shape& shape, double axisX, double axisY,
+                                       double deflection, bool hidden)
     {
         std::vector<Polyline> lines;
         try
@@ -373,7 +375,9 @@ namespace
             algo->Hide();
 
             HLRBRep_HLRToShape toShape(algo);
-            for (const TopoDS_Shape& part : { toShape.VCompound(), toShape.OutLineVCompound() })
+            const TopoDS_Shape sharp = hidden ? toShape.HCompound() : toShape.VCompound();
+            const TopoDS_Shape outline = hidden ? toShape.OutLineHCompound() : toShape.OutLineVCompound();
+            for (const TopoDS_Shape& part : { sharp, outline })
             {
                 if (part.IsNull())
                     continue;
@@ -414,6 +418,46 @@ namespace
             lines->InsertNextCell(static_cast<vtkIdType>(polyline.size()));
             for (const auto& p : polyline)
                 lines->InsertCellPoint(linePoints->InsertNextPoint(x0 + p.first, y, z0 + p.second));
+        }
+        // The polyline as dashes: dash drawn, gap left out, repeated along
+        // its length (VTK has no line stipple).
+        void DashedLine(const Polyline& polyline, double dash, double gap)
+        {
+            const double period = dash + gap;
+            double phase = 0.0; // position within the current period
+            Polyline current;
+            for (size_t i = 0; i + 1 < polyline.size(); ++i)
+            {
+                double u = polyline[i].first, v = polyline[i].second;
+                const double du = polyline[i + 1].first - u, dv = polyline[i + 1].second - v;
+                double remaining = std::sqrt(du * du + dv * dv);
+                if (remaining <= 0.0)
+                    continue;
+                const double eu = du / remaining, ev = dv / remaining;
+                while (remaining > 0.0)
+                {
+                    const bool inDash = phase < dash;
+                    const double step = std::min(remaining, (inDash ? dash : period) - phase);
+                    if (inDash)
+                    {
+                        if (current.empty())
+                            current.emplace_back(u, v);
+                        current.emplace_back(u + eu * step, v + ev * step);
+                    }
+                    u += eu * step; v += ev * step;
+                    remaining -= step;
+                    phase += step;
+                    if (inDash && phase >= dash)
+                    {
+                        Line(current);
+                        current.clear();
+                    }
+                    if (phase >= period)
+                        phase = 0.0;
+                }
+            }
+            if (current.size() > 1)
+                Line(current);
         }
         void Segment(double u0, double v0, double u1, double v1)
         {
@@ -524,8 +568,12 @@ void qcfAnnotationRenderer::DrawTopViews(const qcfProject* project)
         outline.x0 = axisX;
         outline.y = axisY;
         outline.z0 = centerZ;
-        for (const Polyline& line : TopViewLines(shape, axisX, axisY, rmax * 0.005))
+        for (const Polyline& line : TopViewLines(shape, axisX, axisY, rmax * 0.005, false))
             outline.Line(line);
+        // Edges under material: dashed.
+        const double dash = std::max(0.3, rmax * 0.08);
+        for (const Polyline& line : TopViewLines(shape, axisX, axisY, rmax * 0.005, true))
+            outline.DashedLine(line, dash, dash * 0.6);
         // Centre mark.
         const double c = arrow * 0.6;
         outline.Segment(-c, 0.0, c, 0.0);
