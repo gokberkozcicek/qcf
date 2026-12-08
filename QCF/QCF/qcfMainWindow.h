@@ -47,4 +47,5 @@ private:
     QAction* m_sectionViewAction = nullptr;
     QAction* m_volumeTextAction = nullptr;
     QAction* m_dimensionsAction = nullptr;
+    QAction* m_chartsAction = nullptr;
 };

@@ -314,6 +314,20 @@ void qcfMainWindow::createRibbon()
     });
     viewGroup->AddAction(QToolButton::DelayedPopup, m_dimensionsAction);
 
+    m_chartsAction = createAction(qcfIcons::Charts(),
+        "Volume Charts", "Show or hide the station volume charts");
+    m_chartsAction->setCheckable(true);
+    m_chartsAction->setChecked(true);
+    connect(m_chartsAction, &QAction::toggled, this, [this](bool on)
+    {
+        for (int i = 0; i < projectTabs->count(); ++i)
+        {
+            if (auto* window = qobject_cast<qcfProjectWindow*>(projectTabs->widget(i)))
+                window->SetChartsVisible(on);
+        }
+    });
+    viewGroup->AddAction(QToolButton::DelayedPopup, m_chartsAction);
+
     // Keyboard only: switch project tabs.
     QAction* nextProjectAction = createAction(QIcon(), "Next Project", QString(),
         QKeySequence(Qt::CTRL | Qt::Key_Tab));
@@ -398,6 +412,8 @@ void qcfMainWindow::addProjectTab(std::shared_ptr<qcfProject> project, const QSt
         window->SetShowVolumes(true);
     if (m_dimensionsAction && !m_dimensionsAction->isChecked())
         window->SetShowDimensions(false);
+    if (m_chartsAction)
+        window->SetChartsVisible(m_chartsAction->isChecked());
     window->setProjectFile(fileName);
 
     const QString title = fileName.isEmpty()

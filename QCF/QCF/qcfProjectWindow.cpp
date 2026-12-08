@@ -16,6 +16,8 @@
 #include <utility>
 #include <algorithm>
 #include <functional>
+#include <QDockWidget>
+#include "qcfVolumeCharts.h"
 #include <cmath>
 
 #include <gp_Pnt.hxx>
@@ -39,6 +41,7 @@ qcfProjectWindow::qcfProjectWindow(QWidget* parent)
     // The left docks (tree, properties) run down to the bottom; the output
     // dock stays under the viewer only.
     setCorner(Qt::BottomLeftCorner, Qt::LeftDockWidgetArea);
+    setCorner(Qt::BottomRightCorner, Qt::RightDockWidgetArea);
     createDockWidgets();
 
     // Clicking next to the parts drops the selection and its highlight.
@@ -67,6 +70,26 @@ qcfProjectWindow::qcfProjectWindow(QWidget* parent)
         this,
         &qcfProjectWindow::RefreshPropertyValues
     );
+    // Volumes change with every edit: redraw the charts after the edit.
+    connect(m_userActionController.get(), &UserActionController::ProjectChanged, this, [this]()
+    {
+        QTimer::singleShot(0, this, &qcfProjectWindow::UpdateCharts);
+    });
+}
+
+void qcfProjectWindow::UpdateCharts()
+{
+    if (m_charts && m_chartsDock && m_chartsDock->isVisible())
+        m_charts->Update(m_project.get());
+}
+
+void qcfProjectWindow::SetChartsVisible(bool on)
+{
+    if (!m_chartsDock)
+        return;
+    m_chartsDock->setVisible(on);
+    if (on)
+        UpdateCharts();
 }
 
 qcfProjectWindow::~qcfProjectWindow()
@@ -666,4 +689,17 @@ void qcfProjectWindow::createDockWidgets()
         Qt::BottomDockWidgetArea,
         outputDock
     );
+
+    // =========================================================
+    // Volume charts (shown and hidden from the ribbon)
+    // =========================================================
+
+    m_chartsDock = new QDockWidget("Volumes", this);
+    m_chartsDock->setObjectName("VolumeChartsDock");
+    m_chartsDock->setAllowedAreas(Qt::RightDockWidgetArea | Qt::LeftDockWidgetArea);
+    m_chartsDock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable);
+    m_charts = new qcfVolumeCharts(m_chartsDock);
+    m_chartsDock->setWidget(m_charts);
+    addDockWidget(Qt::RightDockWidgetArea, m_chartsDock);
+    resizeDocks({ m_chartsDock }, { 320 }, Qt::Horizontal);
 }

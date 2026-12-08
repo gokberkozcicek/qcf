@@ -41,6 +41,8 @@ public:
 	void SetSectionView(bool on);
 	// Station volumes under the station numbers in the viewer.
 	void SetShowVolumes(bool on);
+	// The volume charts dock on the right.
+	void SetChartsVisible(bool on);
 	// Ø / SW dimensions of the section view top views.
 	void SetShowDimensions(bool on);
 	// Appends a station (copy of the last one).
@@ -73,6 +75,9 @@ private:
     QtVariantEditorFactory* m_propertyFactory = nullptr;
     std::map<QtProperty*, std::string> m_propertyKeys;
     QPersistentModelIndex m_propertyIndex;
+    class QDockWidget* m_chartsDock = nullptr;
+    class qcfVolumeCharts* m_charts = nullptr;
+    void UpdateCharts();
     // Handle drag / value box of the selected section.
     qcfSectionHandle m_handle;
     bool m_handleActive = false;

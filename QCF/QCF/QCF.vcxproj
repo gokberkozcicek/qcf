@@ -37,12 +37,12 @@
   </ImportGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'" Label="QtSettings">
     <QtInstall>6.8.1_msvc2022_64</QtInstall>
-    <QtModules>core;gui;widgets;opengl;openglwidgets</QtModules>
+    <QtModules>core;gui;widgets;opengl;openglwidgets;charts</QtModules>
     <QtBuildConfig>debug</QtBuildConfig>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'" Label="QtSettings">
     <QtInstall>6.8.1_msvc2022_64</QtInstall>
-    <QtModules>core;gui;widgets</QtModules>
+    <QtModules>core;gui;widgets;opengl;openglwidgets;charts</QtModules>
     <QtBuildConfig>release</QtBuildConfig>
   </PropertyGroup>
   <Target Name="QtMsBuildNotFound" BeforeTargets="CustomBuild;ClCompile" Condition="!Exists('$(QtMsBuild)\qt.targets') or !Exists('$(QtMsBuild)\qt.props')">
@@ -134,6 +134,7 @@
     <ClCompile Include="qcfSectionViewModel.cpp" />
     <ClCompile Include="qcfStationViewModel.cpp" />
     <ClCompile Include="qcfViewer.cpp" />
+    <ClCompile Include="qcfVolumeCharts.cpp" />
     <ClCompile Include="qcfViewItem.cpp" />
     <ClCompile Include="qcfViewManager.cpp" />
     <ClCompile Include="qcfTrapezodialSection.cpp" />
@@ -150,6 +151,7 @@
   <ItemGroup>
     <ClInclude Include="qcfAnnotationRenderer.h" />
     <ClInclude Include="qcfProperty.h" />
+    <ClInclude Include="qcfVolumeCharts.h" />
     <ClInclude Include="qcfTippedConeSection.h" />
     <ClInclude Include="qcfPointedConeSection.h" />
     <ClInclude Include="qcfSectionRole.h" />

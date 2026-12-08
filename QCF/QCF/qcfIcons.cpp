@@ -314,3 +314,32 @@ QIcon qcfIcons::Dimensions()
     }
     return icon;
 }
+
+QIcon qcfIcons::Charts()
+{
+    QIcon icon;
+    for (int size : { 16, 24, 32, 48 })
+    {
+        QPixmap pixmap(size, size);
+        pixmap.fill(Qt::transparent);
+        QPainter painter(&pixmap);
+        painter.setRenderHint(QPainter::Antialiasing);
+        const double s = size;
+
+        painter.setPen(QPen(QColor(60, 70, 80), s / 16.0));
+        painter.drawLine(QPointF(s * 0.08, s * 0.08), QPointF(s * 0.08, s * 0.92));
+        painter.drawLine(QPointF(s * 0.08, s * 0.92), QPointF(s * 0.94, s * 0.92));
+
+        painter.setPen(QPen(QColor(50, 75, 110), s / 24.0));
+        const double heights[] = { 0.45, 0.70, 0.55, 0.80 };
+        for (int i = 0; i < 4; ++i)
+        {
+            const double x = s * (0.16 + i * 0.20);
+            painter.setBrush(i % 2 ? QColor(205, 120, 60) : QColor(95, 130, 175));
+            painter.drawRect(QRectF(x, s * (0.90 - heights[i]), s * 0.14, s * heights[i]));
+        }
+        painter.end();
+        icon.addPixmap(pixmap);
+    }
+    return icon;
+}
