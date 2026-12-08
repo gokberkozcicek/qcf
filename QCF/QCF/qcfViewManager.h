@@ -27,6 +27,14 @@ public:
         const qcfProject* project,
         bool resetCamera = true);
 
+    // Section view: shapes are drawn cut in half along the XZ plane
+    // (the y < 0 half removed). Takes effect at the next SetProjectView.
+    void SetSectionView(bool on) { m_sectionView = on; }
+    bool SectionView() const { return m_sectionView; }
+
+    // Looks at the XZ plane from -Y with Z up (stations left to right).
+    void FrontView();
+
     // Draws the shapes highlighted on top of the model (selection layer),
     // replacing the previous highlight. An empty list clears it.
     void SetHighlight(const std::vector<TopoDS_Shape>& shapes);
@@ -37,6 +45,11 @@ public:
     }
 
 private:
+    // The shape as drawn: cut in half in section view.
+    TopoDS_Shape Displayed(const TopoDS_Shape& shape) const;
+
+    bool m_sectionView = false;
+
     vtkSmartPointer<vtkGenericOpenGLRenderWindow>
         m_renderWindow;
 

@@ -14,6 +14,7 @@
 
 #include "qcfProject.h"
 #include "qcfProjectSerializer.h"
+#include "qcfIcons.h"
 qcfMainWindow::qcfMainWindow(QWidget* parent)
     : QMainWindow(parent)
 {
@@ -386,6 +387,40 @@ void qcfMainWindow::createToolBar()
     );
 
     toolBar->addAction(closeAction);
+
+    toolBar->addSeparator();
+
+    // =========================================================
+    // Section view
+    // =========================================================
+
+    m_sectionViewAction =
+        new QAction(
+            qcfIcons::SectionView(),
+            "Section View",
+            this
+        );
+
+    m_sectionViewAction->setCheckable(true);
+    m_sectionViewAction->setToolTip(
+        "Show the parts cut in half (front view)"
+    );
+
+    connect(
+        m_sectionViewAction,
+        &QAction::toggled,
+        this,
+        [this](bool on)
+        {
+            for (int i = 0; i < projectTabs->count(); ++i)
+            {
+                if (auto* window = qobject_cast<qcfProjectWindow*>(projectTabs->widget(i)))
+                    window->SetSectionView(on);
+            }
+        }
+    );
+
+    toolBar->addAction(m_sectionViewAction);
 }
 
 
@@ -446,6 +481,8 @@ void qcfMainWindow::addProjectTab(std::shared_ptr<qcfProject> project, const QSt
 {
     auto* window = new qcfProjectWindow(this);
     window->SetProject(project);
+    if (m_sectionViewAction && m_sectionViewAction->isChecked())
+        window->SetSectionView(true);
     window->setProjectFile(fileName);
 
     const QString title = fileName.isEmpty()

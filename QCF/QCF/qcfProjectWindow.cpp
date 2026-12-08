@@ -295,6 +295,19 @@ void qcfProjectWindow::SetProject(
     m_userActionController->UpdateGeometry();
 }
 
+void qcfProjectWindow::SetSectionView(bool on)
+{
+    auto viewManager = m_viewer->ViewManager();
+    if (viewManager->SectionView() == on)
+        return;
+
+    viewManager->SetSectionView(on);
+    m_userActionController->UpdateGeometry(false);
+    // The cut faces look at -Y: turn the camera to them.
+    if (on)
+        viewManager->FrontView();
+}
+
 void qcfProjectWindow::onTreeContextMenuRequested(const QPoint& pos)
 {
     if (!projectTree->indexAt(pos).isValid())

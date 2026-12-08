@@ -11,4 +11,6 @@ namespace qcfIcons
 {
     QIcon Section(const std::string& typeKey, qcfSectionRole role);
     QIcon Group(qcfSectionRole role);
+    // Toolbar: a part cut in half, the cut face hatched.
+    QIcon SectionView();
 }

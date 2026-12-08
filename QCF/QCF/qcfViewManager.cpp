@@ -3,6 +3,13 @@
 #include <vtkNamedColors.h>
 #include <vtkRenderWindowInteractor.h>
 #include <vtkProperty.h>
+#include <vtkCamera.h>
+
+#include <BRepAlgoAPI_Cut.hxx>
+#include <BRepBndLib.hxx>
+#include <BRepPrimAPI_MakeBox.hxx>
+#include <Bnd_Box.hxx>
+#include <Standard_Failure.hxx>
 
 
 qcfViewManager::qcfViewManager(
@@ -154,7 +161,7 @@ void qcfViewManager::SetHighlight(
     for (const TopoDS_Shape& shape : shapes)
     {
         vtkSmartPointer<vtkActor> actor =
-            m_highlightRenderer->ConvertTopoDSShapeToVTKActor(shape);
+            m_highlightRenderer->ConvertTopoDSShapeToVTKActor(Displayed(shape));
         if (!actor)
             continue;
 
@@ -179,11 +186,12 @@ void qcfViewManager::SetProjectView(
 
     for (const auto& station : project->Stations())
     {
-        const TopoDS_Shape shape = station->Shape();
+        const TopoDS_Shape shape = Displayed(station->Shape());
         if (!shape.IsNull())
             m_cadRenderer->AddTopoDS_Shape(shape);
     }
     m_annotationRenderer->DrawStationNumbers(project);
+    m_annotationRenderer->DrawTransferArrows(project);
     // Fit CAD geometry to the camera
     if (resetCamera)
     {
@@ -196,4 +204,50 @@ void qcfViewManager::SetProjectView(
     }
     
     m_renderWindow->Render();
+}
+
+
+void qcfViewManager::FrontView()
+{
+    vtkCamera* camera = m_baseRenderer->GetActiveCamera();
+    camera->SetFocalPoint(0.0, 0.0, 0.0);
+    camera->SetPosition(0.0, -1.0, 0.0);
+    camera->SetViewUp(0.0, 0.0, 1.0);
+    m_baseRenderer->ResetCamera();
+    m_renderWindow->Render();
+}
+
+TopoDS_Shape qcfViewManager::Displayed(
+    const TopoDS_Shape& shape) const
+{
+    if (!m_sectionView || shape.IsNull())
+        return shape;
+
+    Bnd_Box box;
+    BRepBndLib::Add(shape, box);
+    if (box.IsVoid())
+        return shape;
+
+    double xmin, ymin, zmin, xmax, ymax, zmax;
+    box.Get(xmin, ymin, zmin, xmax, ymax, zmax);
+    if (ymin >= 0.0)
+        return shape;
+
+    // Remove the half towards the viewer (y < 0); the cut faces show the
+    // profile of the part.
+    try
+    {
+        const double margin = 1.0;
+        const TopoDS_Shape half = BRepPrimAPI_MakeBox(
+            gp_Pnt(xmin - margin, ymin - margin, zmin - margin),
+            gp_Pnt(xmax + margin, 0.0, zmax + margin)).Shape();
+
+        BRepAlgoAPI_Cut cut(shape, half);
+        if (cut.IsDone() && !cut.HasErrors())
+            return cut.Shape();
+    }
+    catch (const Standard_Failure&)
+    {
+    }
+    return shape;
 }

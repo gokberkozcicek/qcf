@@ -8,7 +8,8 @@ qcfStationViewModel::qcfStationViewModel(std::shared_ptr<qcfStation> station, st
     , m_project(project)
 {
     setText(QString::fromStdString(m_station->Name()));
-    for (qcfSectionRole role : { qcfSectionRole::WorkPiece, qcfSectionRole::Punch, qcfSectionRole::Die })
+    // Top to bottom as in the press: punch, work piece, die.
+    for (qcfSectionRole role : { qcfSectionRole::Punch, qcfSectionRole::WorkPiece, qcfSectionRole::Die })
         AddChild(new qcfSectionGroupViewModel(role, m_station));
     DefaultIcon();
 }
@@ -47,6 +48,12 @@ qcfPropertyList qcfStationViewModel::Properties()
     qcfPropertyList properties = qcfViewItem::Properties();
     properties.push_back(qcfProperty::Number("stationNo", "General", "Station no", number, false, 0, 1e6, 0));
 
+    // How the part goes into the next station: shown as an arrow.
+    qcfProperty transfer = qcfProperty::Text("transfer", "General", "Transfer to next station", QString(), true);
+    transfer.choices = QStringList{ "Direct", "Rotate" };
+    transfer.value = m_station->Transfer() == qcfTransferType::Rotate ? 1 : 0;
+    properties.push_back(transfer);
+
     const double volume = m_station->Volume();
     const double workPieceVolume = m_station->WorkPieceVolume();
     properties.push_back(qcfProperty::Number("sections", "Work piece", "Sections", static_cast<double>(m_station->Sections().size()), false, 0, 1e6, 0));
@@ -69,6 +76,14 @@ qcfPropertyList qcfStationViewModel::Properties()
 
 bool qcfStationViewModel::SetProperty(const std::string& key, const QVariant& value)
 {
+    if (key == "transfer")
+    {
+        const qcfTransferType transfer = value.toInt() == 1 ? qcfTransferType::Rotate : qcfTransferType::Direct;
+        if (transfer == m_station->Transfer())
+            return false;
+        m_station->SetTransfer(transfer);
+        return true;
+    }
     if (key == "name" && qcfViewItem::SetProperty(key, value))
     {
         m_station->SetName(text().toStdString());

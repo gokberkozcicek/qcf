@@ -34,4 +34,5 @@ private:
 
 private:
     QTabWidget* projectTabs = nullptr;
+    QAction* m_sectionViewAction = nullptr;
 };

@@ -103,3 +103,43 @@ QIcon qcfIcons::Group(qcfSectionRole role)
     default: return QIcon(":/QCF/icons/workPiece.png");
     }
 }
+
+QIcon qcfIcons::SectionView()
+{
+    QIcon icon;
+    for (int size : { 16, 24, 32, 48 })
+    {
+        QPixmap pixmap(size, size);
+        pixmap.fill(Qt::transparent);
+        QPainter painter(&pixmap);
+        painter.setRenderHint(QPainter::Antialiasing);
+
+        const double m = size * 0.12;
+        const QRectF body(m, m, size - 2.0 * m, size - 2.0 * m);
+        const double mid = size * 0.5;
+        const QPen outline(QColor(60, 70, 80), size / 16.0);
+
+        // Left: the intact half of the part.
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(QColor(110, 160, 210));
+        painter.drawRect(QRectF(body.left(), body.top(), mid - body.left(), body.height()));
+
+        // Right: the cut face, hatched.
+        const QRectF cutFace(mid, body.top(), body.right() - mid, body.height());
+        painter.setBrush(QColor(240, 180, 60));
+        painter.drawRect(cutFace);
+        painter.setBrush(QBrush(QColor(120, 80, 20), Qt::BDiagPattern));
+        painter.drawRect(cutFace);
+
+        // Outline and the cutting plane.
+        painter.setBrush(Qt::NoBrush);
+        painter.setPen(outline);
+        painter.drawRect(body);
+        painter.setPen(QPen(QColor(214, 72, 64), size / 12.0, Qt::DashLine));
+        painter.drawLine(QPointF(mid, 0.0), QPointF(mid, size));
+        painter.end();
+
+        icon.addPixmap(pixmap);
+    }
+    return icon;
+}

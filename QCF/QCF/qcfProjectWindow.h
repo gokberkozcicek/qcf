@@ -36,6 +36,8 @@ public:
 	// Shows the project: builds the tree from it and draws it.
 	void SetProject(std::shared_ptr<qcfProject> project);
 	const std::shared_ptr<qcfProject>& Project() const { return m_project; }
+	// Shows the parts cut in half, seen from the front.
+	void SetSectionView(bool on);
 private slots:
     void onTreeSelectionChanged(const QItemSelection& selected, const QItemSelection& deselected);
     void onTreeContextMenuRequested(const QPoint& pos);

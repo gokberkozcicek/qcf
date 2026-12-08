@@ -7,6 +7,10 @@ public:
 	qcfAnnotationRenderer();
 	~qcfAnnotationRenderer();
 	void DrawStationNumbers(const qcfProject* project);
+	// An arrow from each station to the next one, at the height of the
+	// station numbers: straight for a direct transfer, an arc for a
+	// rotated (turned over) transfer.
+	void DrawTransferArrows(const qcfProject* project);
 	int StationFontSize = 40;
 };
 
