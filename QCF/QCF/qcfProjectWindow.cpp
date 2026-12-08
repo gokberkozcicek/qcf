@@ -160,6 +160,44 @@ void qcfProjectWindow::onTreeSelectionChanged(
 
     m_userActionController->UpdateHighlight();
     ShowProperties();
+    emit selectionStateChanged();
+}
+
+bool qcfProjectWindow::SelectedTransfer(qcfTransferType& transfer, bool& mixed) const
+{
+    bool found = false;
+    mixed = false;
+    for (qcfViewItem* item : m_userActionController->GetSelectedItems())
+    {
+        auto* stationItem = dynamic_cast<qcfStationViewModel*>(item);
+        if (!stationItem || !stationItem->Station())
+            continue;
+        const qcfTransferType type = stationItem->Station()->Transfer();
+        if (found && type != transfer)
+            mixed = true;
+        transfer = type;
+        found = true;
+    }
+    return found;
+}
+
+void qcfProjectWindow::SetSelectedTransfer(qcfTransferType transfer)
+{
+    bool changed = false;
+    for (qcfViewItem* item : m_userActionController->GetSelectedItems())
+    {
+        auto* stationItem = dynamic_cast<qcfStationViewModel*>(item);
+        if (!stationItem || !stationItem->Station() || stationItem->Station()->Transfer() == transfer)
+            continue;
+        stationItem->Station()->SetTransfer(transfer);
+        changed = true;
+    }
+    if (!changed)
+        return;
+    // Redraws the arrows; the property grid and the ribbon follow.
+    m_userActionController->UpdateGeometry(false);
+    RefreshPropertyValues();
+    emit selectionStateChanged();
 }
 
 qcfViewItem* qcfProjectWindow::PropertyItem() const
@@ -471,6 +509,7 @@ void qcfProjectWindow::onPropertyValueChanged(QtProperty* property, const QVaria
     // Derived rows (volume, positions) change, and a refused value is put
     // back. Deferred: the editor that sent this signal is still running.
     QTimer::singleShot(0, this, &qcfProjectWindow::RefreshPropertyValues);
+    QTimer::singleShot(0, this, &qcfProjectWindow::selectionStateChanged);
 }
 void qcfProjectWindow::setProjectName(
     const QString& name)

@@ -23,6 +23,10 @@ namespace qcfIcons
     QIcon Charts();
     // Ribbon: a folder with a part on it, for the examples.
     QIcon Examples();
+    // Ribbon transfer types: two parts joined by a straight arrow (direct)
+    // or by an arc arrow with the second part turned over (rotate).
+    QIcon TransferDirect();
+    QIcon TransferRotate();
     // Ribbon: a cube with the side the camera looks at filled; side is
     // one of "front", "back", "left", "right", "top", "bottom", "iso".
     QIcon StandardView(const QString& side);

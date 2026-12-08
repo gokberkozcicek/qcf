@@ -13,6 +13,7 @@
 #include <QStandardItemModel>
 #include <QPersistentModelIndex>
 #include <map>
+#include "qcfTransferType.h"
 #include "qcfSection.h"
 #include <string>
 
@@ -52,8 +53,16 @@ public:
 	// Standard views; the camera sits on the named side.
 	enum class StandardView { Front, Back, Left, Right, Top, Bottom, Isometric };
 	void SetStandardView(StandardView view);
-	// Selected stations take the volume of the station before them.
+	// Selected stations take the volume of station 1.
 	void MatchVolume();
+	// Transfer type of the selected stations: false if no station is
+	// selected; mixed when they differ.
+	bool SelectedTransfer(qcfTransferType& transfer, bool& mixed) const;
+	// Sets the transfer type of every selected station.
+	void SetSelectedTransfer(qcfTransferType transfer);
+signals:
+	// The selection or a value of the selected item changed.
+	void selectionStateChanged();
 private slots:
     void onTreeSelectionChanged(const QItemSelection& selected, const QItemSelection& deselected);
     void onTreeContextMenuRequested(const QPoint& pos);

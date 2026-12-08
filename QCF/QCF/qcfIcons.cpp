@@ -6,6 +6,7 @@
 #include <QPolygonF>
 
 #include <map>
+#include <cmath>
 #include <vector>
 
 namespace
@@ -372,3 +373,74 @@ QIcon qcfIcons::Examples()
     }
     return icon;
 }
+
+namespace
+{
+    // A small bolt blank: shank with a head on top, or below when flipped.
+    void DrawPart(QPainter& painter, double x, double y, double s, bool flipped)
+    {
+        painter.setPen(QPen(QColor(50, 60, 75), s / 24.0));
+        painter.setBrush(QColor(185, 195, 208));
+        const double w = s * 0.12, h = s * 0.36, hw = s * 0.24, hh = s * 0.10;
+        painter.drawRect(QRectF(x - w / 2, y, w, h));
+        painter.setBrush(QColor(240, 160, 60));
+        painter.drawRect(QRectF(x - hw / 2, flipped ? y + h : y - hh, hw, hh));
+    }
+
+    void ArrowHead(QPainter& painter, QPointF tip, QPointF from, double size)
+    {
+        QPointF d = tip - from;
+        const double length = std::sqrt(d.x() * d.x() + d.y() * d.y());
+        if (length <= 0.0)
+            return;
+        d /= length;
+        const QPointF n(-d.y(), d.x());
+        const QPointF base = tip - d * size;
+        painter.drawPolygon(QPolygonF({ tip, base + n * size * 0.5, base - n * size * 0.5 }));
+    }
+
+    QIcon TransferIcon(bool rotate)
+    {
+        QIcon icon;
+        for (int size : { 16, 24, 32, 48 })
+        {
+            QPixmap pixmap(size, size);
+            pixmap.fill(Qt::transparent);
+            QPainter painter(&pixmap);
+            painter.setRenderHint(QPainter::Antialiasing);
+            const double s = size;
+            DrawPart(painter, s * 0.17, s * 0.50, s, false);
+            DrawPart(painter, s * 0.83, s * 0.50, s, rotate);
+
+            const QColor blue(40, 90, 170);
+            painter.setPen(QPen(blue, s / 12.0, Qt::SolidLine, Qt::RoundCap));
+            painter.setBrush(Qt::NoBrush);
+            QPointF tip, from;
+            if (rotate)
+            {
+                // Arc over the top, from left to right.
+                QPainterPath arc;
+                arc.moveTo(s * 0.30, s * 0.38);
+                arc.cubicTo(s * 0.34, s * 0.02, s * 0.66, s * 0.02, s * 0.68, s * 0.34);
+                painter.drawPath(arc);
+                tip = QPointF(s * 0.69, s * 0.40);
+                from = QPointF(s * 0.67, s * 0.20);
+            }
+            else
+            {
+                painter.drawLine(QPointF(s * 0.30, s * 0.30), QPointF(s * 0.62, s * 0.30));
+                tip = QPointF(s * 0.72, s * 0.30);
+                from = QPointF(s * 0.30, s * 0.30);
+            }
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(blue);
+            ArrowHead(painter, tip, from, s * 0.22);
+            painter.end();
+            icon.addPixmap(pixmap);
+        }
+        return icon;
+    }
+}
+
+QIcon qcfIcons::TransferDirect() { return TransferIcon(false); }
+QIcon qcfIcons::TransferRotate() { return TransferIcon(true); }

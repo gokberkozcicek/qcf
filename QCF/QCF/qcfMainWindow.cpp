@@ -1,3 +1,4 @@
+#include <QActionGroup>
 #include <QDir>
 #include <QFileInfo>
 #include <QCoreApplication>
@@ -85,6 +86,7 @@ void qcfMainWindow::createCentralWidget()
         this,
         [this](int index)
         {
+            updateTransferActions();
             if (index < 0)
             {
                 statusBar()->showMessage("No project open");
@@ -254,6 +256,35 @@ void qcfMainWindow::createRibbon()
         examplesMenu->popup(QCursor::pos());
     });
     fileGroup->AddAction(QToolButton::InstantPopup, examplesAction, examplesMenu);
+
+    // Transfer ---------------------------------------------------------------
+    // Direct / Rotate for the selected stations; one of them is checked.
+    tt::Group* transferGroup = home->AddGroup("Transfer");
+    m_transferDirectAction = createAction(qcfIcons::TransferDirect(), "Direct",
+        "The part goes into the next station as it is");
+    m_transferRotateAction = createAction(qcfIcons::TransferRotate(), "Rotate",
+        "The part is turned over on the way to the next station");
+    auto* transferActions = new QActionGroup(this);
+    transferActions->setExclusive(true);
+    for (QAction* action : { m_transferDirectAction, m_transferRotateAction })
+    {
+        action->setCheckable(true);
+        transferActions->addAction(action);
+    }
+    connect(m_transferDirectAction, &QAction::triggered, this, [this]()
+    {
+        if (qcfProjectWindow* window = currentProjectWindow())
+            window->SetSelectedTransfer(qcfTransferType::Direct);
+    });
+    connect(m_transferRotateAction, &QAction::triggered, this, [this]()
+    {
+        if (qcfProjectWindow* window = currentProjectWindow())
+            window->SetSelectedTransfer(qcfTransferType::Rotate);
+    });
+    m_transferActions = transferActions;
+    transferGroup->AddAction(QToolButton::DelayedPopup, m_transferDirectAction);
+    transferGroup->AddAction(QToolButton::DelayedPopup, m_transferRotateAction);
+    updateTransferActions();
 
     // Stations -------------------------------------------------------------
     tt::Group* stationGroup = home->AddGroup("Stations");
@@ -434,6 +465,24 @@ qcfProjectWindow* qcfMainWindow::currentProjectWindow() const
     return qobject_cast<qcfProjectWindow*>(projectTabs->currentWidget());
 }
 
+void qcfMainWindow::updateTransferActions()
+{
+    if (!m_transferDirectAction || !m_transferRotateAction)
+        return;
+    qcfTransferType transfer = qcfTransferType::Direct;
+    bool mixed = false;
+    qcfProjectWindow* window = currentProjectWindow();
+    const bool station = window && window->SelectedTransfer(transfer, mixed);
+
+    m_transferDirectAction->setEnabled(station);
+    m_transferRotateAction->setEnabled(station);
+    // Nothing checked without a station, or when the stations differ.
+    m_transferActions->setExclusive(false);
+    m_transferDirectAction->setChecked(station && !mixed && transfer == qcfTransferType::Direct);
+    m_transferRotateAction->setChecked(station && !mixed && transfer == qcfTransferType::Rotate);
+    m_transferActions->setExclusive(true);
+}
+
 void qcfMainWindow::openExample(const QString& path)
 {
     QString error;
@@ -453,6 +502,12 @@ void qcfMainWindow::addProjectTab(std::shared_ptr<qcfProject> project, const QSt
 {
     auto* window = new qcfProjectWindow(projectTabs);
     window->SetProject(project);
+    // The ribbon's transfer buttons follow this window's selection.
+    connect(window, &qcfProjectWindow::selectionStateChanged, this, [this, window]()
+    {
+        if (window == currentProjectWindow())
+            updateTransferActions();
+    });
     if (m_sectionViewAction && m_sectionViewAction->isChecked())
         window->SetSectionView(true);
     if (m_volumeTextAction && m_volumeTextAction->isChecked())
