@@ -389,7 +389,9 @@ void qcfMainWindow::createRibbon()
                 window->SetChartsVisible(on);
         }
     });
-    viewGroup->AddAction(QToolButton::DelayedPopup, m_chartsAction);
+    // Calculations ---------------------------------------------------------
+    tt::Group* calculationsGroup = home->AddGroup("Calculations");
+    calculationsGroup->AddAction(QToolButton::DelayedPopup, m_chartsAction);
 
     // Keyboard only: switch project tabs.
     QAction* nextProjectAction = createAction(QIcon(), "Next Project", QString(),
