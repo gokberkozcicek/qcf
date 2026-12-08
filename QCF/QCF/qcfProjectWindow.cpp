@@ -80,6 +80,17 @@ qcfProjectWindow::qcfProjectWindow(QWidget* parent)
     });
 }
 
+QList<QAction*> qcfProjectWindow::PanelActions() const
+{
+    QList<QAction*> actions;
+    for (QDockWidget* dock : findChildren<QDockWidget*>())
+    {
+        if (dock != m_chartsDock)
+            actions << dock->toggleViewAction();
+    }
+    return actions;
+}
+
 void qcfProjectWindow::MarkSaved()
 {
     m_savedState = m_project ? qcfProjectSerializer::ToJson(*m_project) : QByteArray();
@@ -804,10 +815,7 @@ void qcfProjectWindow::createDockWidgets()
         outputDock
     );
 
-    // Panels cannot be closed (nothing would bring them back); they can
-    // still be moved and floated.
-    for (QDockWidget* dock : { projectDock, propertiesDock, outputDock })
-        dock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable);
+    // Closed panels come back from the ribbon (View > Panels).
 
     // =========================================================
     // Volume charts (shown and hidden from the ribbon)

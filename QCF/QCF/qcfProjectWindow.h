@@ -63,6 +63,9 @@ public:
 	// Unsaved changes: the project differs from what was last saved (or
 	// opened / created). MarkSaved takes the current state as saved.
 	bool IsModified() const { return m_modified; }
+	// Check actions that show and hide the panels (not the charts, which
+	// have their own ribbon button).
+	QList<QAction*> PanelActions() const;
 	void MarkSaved();
 signals:
 	// The selection or a value of the selected item changed.

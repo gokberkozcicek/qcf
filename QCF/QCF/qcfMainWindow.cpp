@@ -60,9 +60,8 @@ void qcfMainWindow::createCentralWidget()
 {
     projectTabs = new QTabWidget(this);
 
-    // No close button on the tabs: a project closes only with Ctrl+W,
-    // which asks about unsaved changes.
-    projectTabs->setTabsClosable(false);
+    // The close button asks about unsaved changes (closeProjectTab).
+    projectTabs->setTabsClosable(true);
     projectTabs->setMovable(true);
     projectTabs->setDocumentMode(true);
 
@@ -372,6 +371,25 @@ void qcfMainWindow::createRibbon()
         }
     });
     viewGroup->AddAction(QToolButton::DelayedPopup, m_dimensionsAction);
+
+    // Panels: show a closed panel (Project Explorer, Properties, Output)
+    // of the current project again.
+    QMenu* panelsMenu = new QMenu(this);
+    QAction* panelsAction = createAction(st->standardIcon(QStyle::SP_TitleBarNormalButton),
+        "Panels", "Show or hide the panels of the current project");
+    connect(panelsMenu, &QMenu::aboutToShow, this, [this, panelsMenu]()
+    {
+        panelsMenu->clear();
+        qcfProjectWindow* window = currentProjectWindow();
+        if (!window)
+        {
+            panelsMenu->addAction("No project open")->setEnabled(false);
+            return;
+        }
+        for (QAction* action : window->PanelActions())
+            panelsMenu->addAction(action);
+    });
+    viewGroup->AddAction(QToolButton::InstantPopup, panelsAction, panelsMenu);
 
     m_chartsAction = createAction(qcfIcons::Charts(),
         "Volume Charts", "Show or hide the station volume charts");
