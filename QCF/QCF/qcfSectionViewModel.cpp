@@ -1,10 +1,13 @@
 #include "qcfSectionViewModel.h"
 #include "qcfStation.h"
+#include "qcfIcons.h"
 #include <Standard_Failure.hxx>
 
-qcfSectionViewModel::qcfSectionViewModel(std::shared_ptr<qcfSection> section, std::shared_ptr<qcfStation> station)
+qcfSectionViewModel::qcfSectionViewModel(std::shared_ptr<qcfSection> section, std::shared_ptr<qcfStation> station,
+	qcfSectionRole role)
 	: m_section(std::move(section))
 	, m_station(station)
+	, m_role(role)
 {
 	setText(QString::fromStdString(m_section->Name()));
 	DefaultIcon();
@@ -16,16 +19,13 @@ qcfSectionViewModel::~qcfSectionViewModel()
 
 void qcfSectionViewModel::DefaultIcon()
 {
-	if (!m_section)
-		return;
+	if (m_section)
+		setIcon(qcfIcons::Section(m_section->TypeKey(), m_role));
+}
 
-	const std::string type = m_section->TypeKey();
-	if (type == "cylinder")
-		setIcon(QIcon(":/QCF/icons/circular.png"));
-	else if (type == "cone")
-		setIcon(QIcon(":/QCF/icons/rectangular.png"));
-	else
-		setIcon(QIcon(":/QCF/icons/hexagon.png"));
+TopoDS_Shape qcfSectionViewModel::HighlightShape() const
+{
+	return m_section ? m_section->Geometry()->GetShape() : TopoDS_Shape();
 }
 
 void qcfSectionViewModel::ExecuteCommand(qcfCommandType command, qcfViewItem* item)
@@ -48,6 +48,7 @@ qcfPropertyList qcfSectionViewModel::Properties()
 {
 	qcfPropertyList properties = qcfViewItem::Properties();
 	properties.push_back(qcfProperty::Text("type", "General", "Type", QString::fromStdString(m_section->TypeName()), false));
+	properties.push_back(qcfProperty::Text("role", "General", "Used as", qcfSectionRoleName(m_role), false));
 
 	for (const qcfSectionParameter& parameter : m_section->Parameters())
 	{

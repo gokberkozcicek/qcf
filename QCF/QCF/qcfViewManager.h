@@ -1,6 +1,9 @@
 #pragma once
 
 #include <memory>
+#include <vector>
+
+#include <TopoDS_Shape.hxx>
 
 #include <vtkSmartPointer.h>
 #include <vtkGenericOpenGLRenderWindow.h>
@@ -24,6 +27,10 @@ public:
         const qcfProject* project,
         bool resetCamera = true);
 
+    // Draws the shapes highlighted on top of the model (selection layer),
+    // replacing the previous highlight. An empty list clears it.
+    void SetHighlight(const std::vector<TopoDS_Shape>& shapes);
+
     qcfCADRenderer* CADRenderer() const
     {
         return m_cadRenderer;
@@ -44,6 +51,7 @@ private:
 
     qcfCADRenderer* m_cadRenderer = nullptr;
     qcfAnnotationRenderer* m_annotationRenderer = nullptr;
+    qcfCustomRenderer* m_highlightRenderer = nullptr;
 
     // Fixed bottom-left XYZ orientation gizmo
     vtkSmartPointer<vtkAxesActor>

@@ -15,19 +15,10 @@ namespace
             *error = text;
     }
 
-    QString TransferKey(qcfTransferType transfer)
-    {
-        return transfer == qcfTransferType::Rotate ? QStringLiteral("rotate") : QStringLiteral("direct");
-    }
-}
-
-QByteArray qcfProjectSerializer::ToJson(const qcfProject& project)
-{
-    QJsonArray stations;
-    for (const auto& station : project.Stations())
+    QJsonArray SectionsToJson(const std::vector<std::shared_ptr<qcfSection>>& list)
     {
         QJsonArray sections;
-        for (const auto& section : station->Sections())
+        for (const auto& section : list)
         {
             QJsonObject parameters;
             for (const qcfSectionParameter& parameter : section->Parameters())
@@ -39,11 +30,52 @@ QByteArray qcfProjectSerializer::ToJson(const qcfProject& project)
             s.insert("parameters", parameters);
             sections.append(s);
         }
+        return sections;
+    }
 
+    // Reads one section stack into the station; false on an unknown type.
+    bool SectionsFromJson(const QJsonArray& array, qcfStation& station, qcfSectionRole role, QString* error)
+    {
+        for (const QJsonValue& sectionValue : array)
+        {
+            const QJsonObject s = sectionValue.toObject();
+            const std::string type = s.value("type").toString().toStdString();
+            std::shared_ptr<qcfSection> section = qcfSectionFactory::Create(type);
+            if (!section)
+            {
+                SetError(error, QStringLiteral("Unknown section type \"%1\".").arg(QString::fromStdString(type)));
+                return false;
+            }
+            if (s.contains("name"))
+                section->SetName(s.value("name").toString().toStdString());
+
+            const QJsonObject parameters = s.value("parameters").toObject();
+            for (auto it = parameters.begin(); it != parameters.end(); ++it)
+            {
+                // Out-of-range or unknown values keep the default.
+                section->SetParameter(it.key().toStdString(), it.value().toDouble());
+            }
+            station.AddSection(section, role);
+        }
+        return true;
+    }
+
+    QString TransferKey(qcfTransferType transfer)
+    {
+        return transfer == qcfTransferType::Rotate ? QStringLiteral("rotate") : QStringLiteral("direct");
+    }
+}
+
+QByteArray qcfProjectSerializer::ToJson(const qcfProject& project)
+{
+    QJsonArray stations;
+    for (const auto& station : project.Stations())
+    {
         QJsonObject st;
         st.insert("name", QString::fromStdString(station->Name()));
         st.insert("transfer", TransferKey(station->Transfer()));
-        st.insert("sections", sections);
+        for (qcfSectionRole role : { qcfSectionRole::WorkPiece, qcfSectionRole::Punch, qcfSectionRole::Die })
+            st.insert(qcfSectionRoleKey(role), SectionsToJson(station->Sections(role)));
         stations.append(st);
     }
 
@@ -92,26 +124,10 @@ std::shared_ptr<qcfProject> qcfProjectSerializer::FromJson(const QByteArray& jso
         station->SetName(st.value("name").toString("Station").toStdString());
         station->SetTransfer(st.value("transfer").toString() == "rotate" ? qcfTransferType::Rotate : qcfTransferType::Direct);
 
-        for (const QJsonValue& sectionValue : st.value("sections").toArray())
+        for (qcfSectionRole role : { qcfSectionRole::WorkPiece, qcfSectionRole::Punch, qcfSectionRole::Die })
         {
-            const QJsonObject s = sectionValue.toObject();
-            const std::string type = s.value("type").toString().toStdString();
-            std::shared_ptr<qcfSection> section = qcfSectionFactory::Create(type);
-            if (!section)
-            {
-                SetError(error, QStringLiteral("Unknown section type \"%1\".").arg(QString::fromStdString(type)));
+            if (!SectionsFromJson(st.value(qcfSectionRoleKey(role)).toArray(), *station, role, error))
                 return nullptr;
-            }
-            if (s.contains("name"))
-                section->SetName(s.value("name").toString().toStdString());
-
-            const QJsonObject parameters = s.value("parameters").toObject();
-            for (auto it = parameters.begin(); it != parameters.end(); ++it)
-            {
-                // Out-of-range or unknown values keep the default.
-                section->SetParameter(it.key().toStdString(), it.value().toDouble());
-            }
-            station->AddSection(section);
         }
         project->AddStation(station);
     }

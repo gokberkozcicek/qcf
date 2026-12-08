@@ -6,7 +6,8 @@
 
 class qcfProject;
 
-// Tree item for one station; its children are the work piece sections.
+// Tree item for one station; its children are the work piece, punch and
+// die groups.
 // The data lives in qcfStation (document model).
 class qcfStationViewModel : public qcfViewItem
 {
@@ -19,13 +20,12 @@ public:
     void ExecuteCommand(qcfCommandType command, qcfViewItem* item) override;
     qcfPropertyList Properties() override;
     bool SetProperty(const std::string& key, const QVariant& value) override;
+    TopoDS_Shape HighlightShape() const override { return m_station->Shape(); }
     void DefaultIcon() override {
         setIcon(QIcon(":/QCF/icons/flag.png"));
     }
 
 private:
-    void AddSection(const char* typeKey);
-
     std::shared_ptr<qcfStation> m_station;
     std::weak_ptr<qcfProject> m_project;
 };

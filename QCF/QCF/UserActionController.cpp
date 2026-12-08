@@ -110,7 +110,26 @@ void UserActionController::UpdateGeometry(bool resetCamera)
 
     m_project->Project()->Layout();
     m_viewer->ViewManager()->SetProjectView(m_project->Project().get(), resetCamera);
+    // The selected shapes were rebuilt: draw their highlight again.
+    UpdateHighlight();
     emit ProjectChanged();
+}
+
+void UserActionController::UpdateHighlight()
+{
+    if (!m_viewer)
+        return;
+
+    std::vector<TopoDS_Shape> shapes;
+    for (qcfViewItem* item : m_selectedItems)
+    {
+        if (!item)
+            continue;
+        TopoDS_Shape shape = item->HighlightShape();
+        if (!shape.IsNull())
+            shapes.push_back(shape);
+    }
+    m_viewer->ViewManager()->SetHighlight(shapes);
 }
 
 void UserActionController::ExecuteOnSelection(qcfCommandType command)

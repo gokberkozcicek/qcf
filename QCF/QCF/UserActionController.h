@@ -19,6 +19,8 @@ class UserActionController : public QObject
 		// Recomputes station positions and redraws. resetCamera = false keeps
 		// the view, e.g. while dimensions are edited in the property grid.
 		void UpdateGeometry(bool resetCamera = true);
+		// Highlights the selected items in the viewer.
+		void UpdateHighlight();
 signals:
 	// Emitted after every model change, once the view is redrawn.
 	void ProjectChanged();

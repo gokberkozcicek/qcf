@@ -1,15 +1,15 @@
 #include "qcfStationViewModel.h"
 #include "qcfProject.h"
 #include "qcfSectionFactory.h"
-#include "qcfSectionViewModel.h"
+#include "qcfSectionGroupViewModel.h"
 
 qcfStationViewModel::qcfStationViewModel(std::shared_ptr<qcfStation> station, std::shared_ptr<qcfProject> project)
     : m_station(std::move(station))
     , m_project(project)
 {
     setText(QString::fromStdString(m_station->Name()));
-    for (const auto& section : m_station->Sections())
-        AddChild(new qcfSectionViewModel(section, m_station));
+    for (qcfSectionRole role : { qcfSectionRole::WorkPiece, qcfSectionRole::Punch, qcfSectionRole::Die })
+        AddChild(new qcfSectionGroupViewModel(role, m_station));
     DefaultIcon();
 }
 
@@ -20,18 +20,8 @@ qcfStationViewModel::~qcfStationViewModel()
 std::vector<qcfCommandType> qcfStationViewModel::SupportedCommands()
 {
     return std::vector<qcfCommandType>{
-        qcfCommandType::AddCircularSection,
-        qcfCommandType::AddTrapezoidalSection,
-        qcfCommandType::AddHexagonSection,
         qcfCommandType::DeleteItem
     };
-}
-
-void qcfStationViewModel::AddSection(const char* typeKey)
-{
-    auto section = m_station->AddSection(qcfSectionFactory::Create(typeKey));
-    if (section)
-        AddChild(new qcfSectionViewModel(section, m_station));
 }
 
 void qcfStationViewModel::ExecuteCommand(qcfCommandType command, qcfViewItem* item)
@@ -39,15 +29,6 @@ void qcfStationViewModel::ExecuteCommand(qcfCommandType command, qcfViewItem* it
     Q_UNUSED(item);
     switch (command)
     {
-    case qcfCommandType::AddCircularSection:
-        AddSection(qcfSectionFactory::CylinderKey);
-        break;
-    case qcfCommandType::AddTrapezoidalSection:
-        AddSection(qcfSectionFactory::ConeKey);
-        break;
-    case qcfCommandType::AddHexagonSection:
-        AddSection(qcfSectionFactory::HexagonKey);
-        break;
     case qcfCommandType::DeleteItem:
         if (auto project = m_project.lock())
             project->RemoveStation(m_station.get());
@@ -67,9 +48,14 @@ qcfPropertyList qcfStationViewModel::Properties()
     properties.push_back(qcfProperty::Number("stationNo", "General", "Station no", number, false, 0, 1e6, 0));
 
     const double volume = m_station->Volume();
+    const double workPieceVolume = m_station->WorkPieceVolume();
     properties.push_back(qcfProperty::Number("sections", "Work piece", "Sections", static_cast<double>(m_station->Sections().size()), false, 0, 1e6, 0));
     properties.push_back(qcfProperty::Number("height", "Work piece", "Height (mm)", m_station->Height(), false));
+    properties.push_back(qcfProperty::Number("workPieceVolume", "Work piece", "Volume before cut (mm³)", workPieceVolume, false));
+    properties.push_back(qcfProperty::Number("removed", "Work piece", "Removed by punch and die (mm³)", workPieceVolume - volume, false, -1e12));
     properties.push_back(qcfProperty::Number("volume", "Work piece", "Volume (mm³)", volume, false));
+    if (m_station->CutFailed())
+        properties.push_back(qcfProperty::Text("cutFailed", "Work piece", "Cut", "Failed: showing the uncut work piece", false));
 
     // Cold forging keeps the volume: show the change against the station before.
     if (project && number > 1)

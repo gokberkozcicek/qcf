@@ -8,10 +8,16 @@
 
 #include "qcfPoint3D.h"
 #include "qcfSection.h"
+#include "qcfSectionRole.h"
 #include "qcfTransferType.h"
 
-// Document model: one forming stage. Holds the work piece as sections
-// stacked along +Z from the station origin, bottom section first.
+// Document model: one forming stage.
+//
+// Work piece sections are stacked along +Z from the station origin, bottom
+// section first. Punch sections are stacked downwards from the top of the
+// work piece (first section at the top face), die sections upwards from
+// its bottom (first section at the bottom face). The station's shape is the
+// work piece minus the punch and die sections.
 class qcfStation
 {
 public:
@@ -23,26 +29,47 @@ public:
     qcfTransferType Transfer() const { return m_transfer; }
     void SetTransfer(qcfTransferType transfer) { m_transfer = transfer; }
 
-    const std::vector<std::shared_ptr<qcfSection>>& Sections() const { return m_sections; }
-    // Appends a section on top of the stack and returns it.
-    std::shared_ptr<qcfSection> AddSection(std::shared_ptr<qcfSection> section);
+    const std::vector<std::shared_ptr<qcfSection>>& Sections(
+        qcfSectionRole role = qcfSectionRole::WorkPiece) const;
+    // Appends a section to the end of its stack and returns it.
+    std::shared_ptr<qcfSection> AddSection(
+        std::shared_ptr<qcfSection> section,
+        qcfSectionRole role = qcfSectionRole::WorkPiece);
+    // Removes the section from whichever stack holds it.
     bool RemoveSection(const qcfSection* section);
+    bool HasTools() const { return !m_punch.empty() || !m_die.empty(); }
 
-    // Moves every section to its place on the stack, starting at origin.
+    // Moves every section to its place, starting at origin, and computes
+    // the cut shape. Call after any section changed.
     void Layout(const qcfPoint3D& origin);
     const qcfPoint3D& Origin() const { return m_origin; }
 
+    // Height of the work piece stack.
     double Height() const;
-    double Volume() const;
-    // Compound of the section solids; null when the station is empty.
-    TopoDS_Shape Shape() const;
+    // Work piece volume before the cut (sum of its sections).
+    double WorkPieceVolume() const;
+    // Volume of the shape after the cut.
+    double Volume() const { return m_volume; }
+    // Work piece minus punch and die (as of the last Layout); null when
+    // there is no work piece.
+    const TopoDS_Shape& Shape() const { return m_shape; }
+    // True when the last cut failed; Shape() is then the uncut work piece.
+    bool CutFailed() const { return m_cutFailed; }
 
     // Deep copy (new sections with the same type, name and dimensions).
     std::shared_ptr<qcfStation> Clone() const;
 
 private:
+    std::vector<std::shared_ptr<qcfSection>>& List(qcfSectionRole role);
+    void ComputeShape();
+
     std::string m_name = "Station";
     qcfTransferType m_transfer = qcfTransferType::Direct;
     std::vector<std::shared_ptr<qcfSection>> m_sections;
+    std::vector<std::shared_ptr<qcfSection>> m_punch;
+    std::vector<std::shared_ptr<qcfSection>> m_die;
     qcfPoint3D m_origin;
+    TopoDS_Shape m_shape;
+    double m_volume = 0.0;
+    bool m_cutFailed = false;
 };

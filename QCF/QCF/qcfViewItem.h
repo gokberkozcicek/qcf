@@ -6,6 +6,7 @@
 #include "qcfCommandType.h"
 #include "qcfProperty.h"
 #include <QStandardItem>
+#include <TopoDS_Shape.hxx>
 
 class qcfViewItem : public QStandardItem
 {
@@ -26,6 +27,9 @@ public:
     // changed (the caller then rebuilds the geometry and the view).
     virtual bool SetProperty(const std::string& key, const QVariant& value);
     virtual void DefaultIcon();
+    // Shape drawn highlighted in the viewer while the item is selected;
+    // null for none.
+    virtual TopoDS_Shape HighlightShape() const { return TopoDS_Shape(); }
     void Name(const std::string& name);
     void AddChild(qcfViewItem* child)
     {

@@ -3,6 +3,8 @@
 qcfViewItem::qcfViewItem()
     : QStandardItem()
 {
+    // Names are edited in the property grid only, not in the tree.
+    setEditable(false);
     DefaultIcon();
 }
 

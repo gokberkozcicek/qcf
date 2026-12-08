@@ -84,6 +84,7 @@ void qcfProjectWindow::onTreeSelectionChanged(
         }
     }
 
+    m_userActionController->UpdateHighlight();
     ShowProperties();
 }
 
@@ -334,6 +335,8 @@ void qcfProjectWindow::createDockWidgets()
         Qt::CustomContextMenu
     );
     projectTree->setHeaderHidden(false);
+    // Names are changed in the property grid only.
+    projectTree->setEditTriggers(QAbstractItemView::NoEditTriggers);
     connect(
         projectTree,
         &qcfProjectTreeView::customContextMenuRequested,

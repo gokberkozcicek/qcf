@@ -2,6 +2,7 @@
 
 #include <vtkNamedColors.h>
 #include <vtkRenderWindowInteractor.h>
+#include <vtkProperty.h>
 
 
 qcfViewManager::qcfViewManager(
@@ -118,6 +119,12 @@ qcfViewManager::qcfViewManager(
     m_annotationRenderer = new qcfAnnotationRenderer();
     m_annotationRenderer->SetVTKNativeRenderer(
         m_baseRenderer);
+
+    // Selected items are drawn on the top layer, so a punch or die section
+    // inside the work piece is visible too.
+    m_highlightRenderer = new qcfCustomRenderer();
+    m_highlightRenderer->SetVTKNativeRenderer(
+        m_selectionRenderer);
 }
 
 
@@ -133,6 +140,31 @@ qcfViewManager::~qcfViewManager()
 
     delete m_annotationRenderer;
     m_annotationRenderer = nullptr;
+
+    delete m_highlightRenderer;
+    m_highlightRenderer = nullptr;
+}
+
+
+void qcfViewManager::SetHighlight(
+    const std::vector<TopoDS_Shape>& shapes)
+{
+    m_highlightRenderer->ClearAll();
+
+    for (const TopoDS_Shape& shape : shapes)
+    {
+        vtkSmartPointer<vtkActor> actor =
+            m_highlightRenderer->ConvertTopoDSShapeToVTKActor(shape);
+        if (!actor)
+            continue;
+
+        actor->GetProperty()->SetColor(1.0, 0.55, 0.0);
+        actor->GetProperty()->SetOpacity(0.6);
+        actor->PickableOff();
+        m_selectionRenderer->AddActor(actor);
+    }
+
+    m_renderWindow->Render();
 }
 
 
