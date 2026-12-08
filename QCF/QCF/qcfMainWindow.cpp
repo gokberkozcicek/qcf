@@ -1,3 +1,4 @@
+#include "qcfTransitionWindow.h"
 #include <QCloseEvent>
 #include "qcfAboutDialog.h"
 #include <QApplication>
@@ -403,9 +404,24 @@ void qcfMainWindow::createRibbon()
                 window->SetChartsVisible(on);
         }
     });
-    // Calculations ---------------------------------------------------------
-    tt::Group* calculationsGroup = home->AddGroup("Calculations");
-    calculationsGroup->AddAction(QToolButton::DelayedPopup, m_chartsAction);
+    // Analysis -------------------------------------------------------------
+    tt::Group* analysisGroup = home->AddGroup("Analysis");
+    analysisGroup->AddAction(QToolButton::DelayedPopup, m_chartsAction);
+
+    QAction* transitionAction = createAction(qcfIcons::TransferRotate(), "Transition Simulation",
+        "Animate the part travelling from one station to another (direct or turned over)");
+    connect(transitionAction, &QAction::triggered, this, [this]()
+    {
+        qcfProjectWindow* window = currentProjectWindow();
+        if (!window || !window->Project())
+        {
+            statusBar()->showMessage("Open a project first", 3000);
+            return;
+        }
+        auto* simulation = new qcfTransitionWindow(window->Project(), this);
+        simulation->show();
+    });
+    analysisGroup->AddAction(QToolButton::DelayedPopup, transitionAction);
 
     // Help -----------------------------------------------------------------
     tt::Group* helpGroup = home->AddGroup("Help");
