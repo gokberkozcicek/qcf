@@ -83,6 +83,7 @@ void qcfMainWindow::createCentralWidget()
         [this](int index)
         {
             updateTransferActions();
+            updateUndoActions();
             if (index < 0)
             {
                 statusBar()->showMessage("No project open");
@@ -253,6 +254,25 @@ void qcfMainWindow::createRibbon()
     });
     fileGroup->AddAction(QToolButton::InstantPopup, examplesAction, examplesMenu);
 
+    // Edit -------------------------------------------------------------------
+    tt::Group* editGroup = home->AddGroup("Edit");
+    m_undoAction = createAction(st->standardIcon(QStyle::SP_ArrowBack), "Undo",
+        "Undo the last change (Ctrl+Z)", QKeySequence::Undo);
+    m_redoAction = createAction(st->standardIcon(QStyle::SP_ArrowForward), "Redo",
+        "Redo the change undone (Ctrl+Y)", QKeySequence::Redo);
+    connect(m_undoAction, &QAction::triggered, this, [this]()
+    {
+        if (qcfProjectWindow* window = currentProjectWindow())
+            window->Undo();
+    });
+    connect(m_redoAction, &QAction::triggered, this, [this]()
+    {
+        if (qcfProjectWindow* window = currentProjectWindow())
+            window->Redo();
+    });
+    editGroup->AddAction(QToolButton::DelayedPopup, m_undoAction);
+    editGroup->AddAction(QToolButton::DelayedPopup, m_redoAction);
+
     // Transfer ---------------------------------------------------------------
     // Direct / Rotate for the selected stations; one of them is checked.
     tt::Group* transferGroup = home->AddGroup("Transfer");
@@ -281,6 +301,7 @@ void qcfMainWindow::createRibbon()
     transferGroup->AddAction(QToolButton::DelayedPopup, m_transferDirectAction);
     transferGroup->AddAction(QToolButton::DelayedPopup, m_transferRotateAction);
     updateTransferActions();
+    updateUndoActions();
 
     // Stations -------------------------------------------------------------
     tt::Group* stationGroup = home->AddGroup("Stations");
@@ -523,6 +544,15 @@ qcfProjectWindow* qcfMainWindow::currentProjectWindow() const
     return qobject_cast<qcfProjectWindow*>(projectTabs->currentWidget());
 }
 
+void qcfMainWindow::updateUndoActions()
+{
+    if (!m_undoAction || !m_redoAction)
+        return;
+    qcfProjectWindow* window = currentProjectWindow();
+    m_undoAction->setEnabled(window && window->CanUndo());
+    m_redoAction->setEnabled(window && window->CanRedo());
+}
+
 void qcfMainWindow::updateTransferActions()
 {
     if (!m_transferDirectAction || !m_transferRotateAction)
@@ -587,6 +617,12 @@ void qcfMainWindow::addProjectTab(std::shared_ptr<qcfProject> project, const QSt
     // As created or opened: nothing to save yet.
     window->MarkSaved();
     connect(window, &qcfProjectWindow::modifiedChanged, this, [this, window]() { updateTabTitle(window); });
+    connect(window, &qcfProjectWindow::undoStateChanged, this, [this, window]()
+    {
+        if (window == currentProjectWindow())
+            updateUndoActions();
+    });
+    updateUndoActions();
     updateTabTitle(window);
 }
 

@@ -18,6 +18,14 @@ public:
 
     const std::string& Name() const { return m_name; }
     void SetName(const std::string& name) { m_name = name; }
+    // Takes over the name, distance and stations of other (undo/redo
+    // restores a saved state into the project the windows hold).
+    void AssignFrom(const qcfProject& other)
+    {
+        m_name = other.m_name;
+        m_distanceBetweenStations = other.m_distanceBetweenStations;
+        m_stations = other.m_stations;
+    }
 
     double DistanceBetweenStations() const { return m_distanceBetweenStations; }
     void SetDistanceBetweenStations(double distance) { m_distanceBetweenStations = distance; }

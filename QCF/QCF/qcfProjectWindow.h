@@ -63,6 +63,11 @@ public:
 	// Unsaved changes: the project differs from what was last saved (or
 	// opened / created). MarkSaved takes the current state as saved.
 	bool IsModified() const { return m_modified; }
+	// Undo / redo of project edits (whole-project snapshots).
+	bool CanUndo() const { return !m_undo.empty(); }
+	bool CanRedo() const { return !m_redo.empty(); }
+	void Undo();
+	void Redo();
 	// Check actions that show and hide the panels (not the charts, which
 	// have their own ribbon button).
 	QList<QAction*> PanelActions() const;
@@ -71,6 +76,7 @@ signals:
 	// The selection or a value of the selected item changed.
 	void selectionStateChanged();
 	void modifiedChanged(bool modified);
+	void undoStateChanged();
 private slots:
     void onTreeSelectionChanged(const QItemSelection& selected, const QItemSelection& deselected);
     void onTreeContextMenuRequested(const QPoint& pos);
@@ -102,6 +108,12 @@ private:
     bool m_applyQueued = false;
     bool m_dragging = false;
     QByteArray m_savedState;   // the project as JSON when last saved
+    // Undo history: states before each edit, the current state, and the
+    // states undone (for redo).
+    std::vector<QByteArray> m_undo;
+    std::vector<QByteArray> m_redo;
+    QByteArray m_current;
+    void RestoreState(const QByteArray& state);
     bool m_modified = false;
     void UpdateModified();
     void OnHandlePressed(int index);

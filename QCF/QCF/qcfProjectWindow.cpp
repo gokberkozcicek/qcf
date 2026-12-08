@@ -101,11 +101,96 @@ void qcfProjectWindow::MarkSaved()
     }
 }
 
+void qcfProjectWindow::Undo()
+{
+    if (m_undo.empty() || m_dragging)
+        return;
+    m_redo.push_back(m_current);
+    m_current = m_undo.back();
+    m_undo.pop_back();
+    RestoreState(m_current);
+}
+
+void qcfProjectWindow::Redo()
+{
+    if (m_redo.empty() || m_dragging)
+        return;
+    m_undo.push_back(m_current);
+    m_current = m_redo.back();
+    m_redo.pop_back();
+    RestoreState(m_current);
+}
+
+void qcfProjectWindow::RestoreState(const QByteArray& state)
+{
+    std::shared_ptr<qcfProject> restored = qcfProjectSerializer::FromJson(state);
+    if (!restored || !m_project)
+        return;
+
+    // Remember which rows were selected (as row paths) and the expanded
+    // state is simply "all expanded".
+    std::vector<std::vector<int>> selectedPaths;
+    for (const QModelIndex& index : projectTree->selectionModel()->selectedRows())
+    {
+        std::vector<int> path;
+        for (QModelIndex i = index; i.isValid(); i = i.parent())
+            path.insert(path.begin(), i.row());
+        selectedPaths.push_back(path);
+    }
+
+    projectTree->selectionModel()->clearSelection();
+    m_userActionController->GetSelectedItems().clear();
+    m_handleActive = false;
+    m_viewer->HideValue();
+
+    m_project->AssignFrom(*restored);
+
+    // New tree for the restored project.
+    m_treeModel->removeRow(0);
+    m_projectItem = new qcfProjectViewModel(m_project);
+    m_userActionController->SetProject(m_projectItem);
+    m_treeModel->appendRow(m_projectItem);
+    projectTree->expandAll();
+
+    m_userActionController->UpdateGeometry(false);
+    // The state as the serializer writes it, so the change check that
+    // follows finds nothing new.
+    m_current = qcfProjectSerializer::ToJson(*m_project);
+
+    for (const std::vector<int>& path : selectedPaths)
+    {
+        QModelIndex index;
+        for (int row : path)
+            index = m_treeModel->index(row, 0, index);
+        if (index.isValid())
+            projectTree->selectionModel()->select(index, QItemSelectionModel::Select | QItemSelectionModel::Rows);
+    }
+    ShowProperties();
+    UpdateModified();
+    emit undoStateChanged();
+    emit selectionStateChanged();
+}
+
 void qcfProjectWindow::UpdateModified()
 {
-    // Compare with the saved state: undoing a change by hand clears it,
-    // and view settings (section view, colours) never count.
-    const bool modified = m_project && qcfProjectSerializer::ToJson(*m_project) != m_savedState;
+    // A new state: the one before it goes on the undo stack.
+    const QByteArray state = m_project ? qcfProjectSerializer::ToJson(*m_project) : QByteArray();
+    if (!m_dragging && state != m_current)
+    {
+        if (!m_current.isEmpty())
+        {
+            m_undo.push_back(m_current);
+            if (m_undo.size() > 200)
+                m_undo.erase(m_undo.begin());
+        }
+        m_redo.clear();
+        m_current = state;
+        emit undoStateChanged();
+    }
+
+    // Compare with the saved state: undoing a change clears it, and view
+    // settings (section view, colours) never count.
+    const bool modified = m_project && state != m_savedState;
     if (modified != m_modified)
     {
         m_modified = modified;
@@ -614,6 +699,8 @@ void qcfProjectWindow::SetProject(
     // Draw the initial station, looking straight at the X-Z plane.
     m_userActionController->UpdateGeometry();
     m_viewer->ViewManager()->FrontView();
+    // Start of the undo history.
+    m_current = qcfProjectSerializer::ToJson(*m_project);
 }
 
 void qcfProjectWindow::SetSectionView(bool on)
