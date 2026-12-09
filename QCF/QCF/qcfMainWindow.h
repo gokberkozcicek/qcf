@@ -1,8 +1,8 @@
 #pragma once
-#include <QLabel>
-#include <QProgressBar>
 
+#include <QLabel>
 #include <QMainWindow>
+#include <QProgressBar>
 #include <QTabWidget>
 #include <memory>
 
@@ -23,6 +23,10 @@ public:
     explicit qcfMainWindow(QWidget* parent = nullptr);
     ~qcfMainWindow();
 
+    // The slow part of start-up (the ribbon), run once the window is on
+    // screen so the status bar can show the progress.
+    void Initialize();
+
 private:
     // Ribbon (TabToolbar) in place of a menu bar and tool bar.
     void createRibbon();
@@ -31,12 +35,6 @@ private:
         const QString& toolTip, const QKeySequence& shortcut = QKeySequence());
     void createStatusBar();
 
-public:
-    // The slow part of start-up (ribbon, 3D view), run once the window is
-    // on screen so the status bar can show the progress.
-    void Initialize();
-
-private:
     // Progress in the status bar for slow work (start-up, opening a
     // project): Begin shows it, Step names the next step, End hides it.
     QProgressBar* m_progress = nullptr;
