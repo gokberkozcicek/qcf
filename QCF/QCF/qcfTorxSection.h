@@ -18,7 +18,7 @@ public:
     double Height() const override { return m_height; }
     std::string TypeName() const override { return "Torx"; }
     std::string TypeKey() const override { return "torx"; }
-    std::vector<qcfSectionParameter> Parameters() const override;
+    std::vector<qcfSectionParameter> OwnParameters() const override;
     double StartDiameter() const override { return m_outer; }
     double EndDiameter() const override { return m_outer; }
     bool SetDiameter(double d) override;

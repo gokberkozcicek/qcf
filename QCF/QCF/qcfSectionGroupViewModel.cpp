@@ -90,13 +90,13 @@ qcfPropertyList qcfSectionGroupViewModel::Properties()
         return properties;
 
     const auto& sections = station->Sections(m_role);
-    double height = 0.0;
+    const double height = qcfStation::StackHeight(sections);
     double volume = 0.0;
-    for (const auto& section : sections)
-    {
-        height += section->Height();
-        volume += section->Volume();
-    }
+    if (m_role == qcfSectionRole::WorkPiece)
+        volume = station->WorkPieceVolume();   // overlaps counted once
+    else
+        for (const auto& section : sections)
+            volume += section->Volume();
 
     properties.push_back(qcfProperty::Number("sections", "General", "Sections", static_cast<double>(sections.size()), false, 0, 1e6, 0));
     properties.push_back(qcfProperty::Number("height", "General", m_role == qcfSectionRole::WorkPiece ? "Height (mm)" : "Depth (mm)", height, false));

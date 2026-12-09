@@ -1,3 +1,4 @@
+#define _USE_MATH_DEFINES
 #include "qcfIcons.h"
 #include "qcfTorxSection.h"
 
@@ -8,6 +9,7 @@
 
 #include <map>
 #include <cmath>
+#include <algorithm>
 #include <vector>
 
 namespace
@@ -20,7 +22,30 @@ namespace
         const double w = r - l;
         QPainterPath path;
 
-        if (typeKey == "sphere")
+        if (typeKey == "dCylinder")
+        {
+            // Cylinder with a flat on the right: the flat face lit, the
+            // top a "D".
+            const double e = size * 0.10;
+            const double fx = r - w * 0.22;          // the flat
+            const double cx = (l + r) * 0.5;
+            const double a = w * 0.5;
+            const double dy = e * std::sqrt(std::max(0.0, 1.0 - std::pow((fx - cx) / a, 2.0)));
+            path.moveTo(l, t + e);
+            path.lineTo(l, b);
+            path.arcTo(QRectF(l, b - e, w, 2.0 * e), 180.0, 90.0 + std::asin((fx - cx) / a) * 180.0 / M_PI);
+            path.lineTo(fx, t + e + dy);
+            path.closeSubpath();
+            QPainterPath flatFace;
+            flatFace.addRect(QRectF(fx - w * 0.06, t + e - dy, w * 0.06, b - t - 2.0 * e + 2.0 * dy));
+            QPainterPath top;
+            const double start = std::acos((fx - cx) / a) * 180.0 / M_PI;
+            top.moveTo(fx, t + e - dy);
+            top.arcTo(QRectF(l, t, w, 2.0 * e), start, 360.0 - 2.0 * start);
+            top.closeSubpath();
+            return { path, top };
+        }
+        else if (typeKey == "sphere")
         {
             // Dome on an elliptic flat face.
             const double e = size * 0.10;

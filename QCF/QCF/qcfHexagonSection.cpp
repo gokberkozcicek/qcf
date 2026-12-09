@@ -120,7 +120,7 @@ void qcfHexagonSection::CreateShape()
     m_geometry->SetShape(hexagonShape);
 }
 
-std::vector<qcfSectionParameter> qcfHexagonSection::Parameters() const
+std::vector<qcfSectionParameter> qcfHexagonSection::OwnParameters() const
 {
     std::vector<qcfSectionParameter> parameters = {
         { "sw", "Width across flats SW (mm)", m_sw },

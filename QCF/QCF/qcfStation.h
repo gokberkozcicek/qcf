@@ -50,6 +50,8 @@ public:
 
     // Height of the work piece stack.
     double Height() const;
+    // Height of a stack of sections, less their overlaps.
+    static double StackHeight(const std::vector<std::shared_ptr<qcfSection>>& sections);
     // Work piece volume before the cut (sum of its sections).
     double WorkPieceVolume() const;
     // Volume of the shape after the cut.
@@ -75,6 +77,7 @@ private:
     qcfPoint3D m_origin;
     TopoDS_Shape m_shape;
     double m_volume = 0.0;
+    double m_workPieceVolume = 0.0;   // before the cut, overlaps counted once
     bool m_cutFailed = false;
     // What the last layout was made from (origin, sections and their
     // dimensions); the same again skips the boolean cut.

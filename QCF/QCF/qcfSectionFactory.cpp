@@ -1,6 +1,7 @@
 #include "qcfSectionFactory.h"
 
 #include "qcfCircularSection.h"
+#include "qcfDCylinderSection.h"
 #include "qcfHexagonSection.h"
 #include "qcfRectangleSection.h"
 #include "qcfSphereSection.h"
@@ -22,6 +23,7 @@ const std::vector<qcfSectionFactory::Type>& qcfSectionFactory::Types()
 {
     static const std::vector<Type> types = {
         { CylinderKey, "Cylinder", &Make<qcfCircularSection> },
+        { DCylinderKey, "D-cut cylinder", &Make<qcfDCylinderSection> },
         { ConeKey, "Truncated cone", &Make<qcfTrapezodialSection> },
         { PointedConeKey, "Pointed cone", &Make<qcfPointedConeSection> },
         { TippedConeKey, "Cone with tip", &Make<qcfTippedConeSection> },
@@ -81,8 +83,8 @@ std::shared_ptr<qcfSection> qcfSectionFactory::ChangeType(const qcfSection& sect
 
     for (const qcfSectionParameter& parameter : section.Parameters())
     {
-        if (parameter.key == "height")
-            changed->SetParameter("height", parameter.value);
+        if (parameter.key == "height" || parameter.key == "overlap")
+            changed->SetParameter(parameter.key, parameter.value);
     }
     return changed;
 }

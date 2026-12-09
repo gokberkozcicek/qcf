@@ -60,7 +60,7 @@ void qcfTrapezodialSection::CreateShape()
 
 }
 
-std::vector<qcfSectionParameter> qcfTrapezodialSection::Parameters() const
+std::vector<qcfSectionParameter> qcfTrapezodialSection::OwnParameters() const
 {
     return {
         { "d1", "Start diameter D1 (mm)", m_d1 },

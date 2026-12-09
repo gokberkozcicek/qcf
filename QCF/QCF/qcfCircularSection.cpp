@@ -42,7 +42,7 @@ void qcfCircularSection::CreateShape()
 
 }
 
-std::vector<qcfSectionParameter> qcfCircularSection::Parameters() const
+std::vector<qcfSectionParameter> qcfCircularSection::OwnParameters() const
 {
 	std::vector<qcfSectionParameter> parameters = {
 		{ "diameter", "Diameter D (mm)", 2.0 * m_radius },

@@ -54,7 +54,7 @@ void qcfSphereSection::CreateShape()
     m_geometry->SetShape(BRepPrimAPI_MakeSphere(axis, r, low, high).Shape());
 }
 
-std::vector<qcfSectionParameter> qcfSphereSection::Parameters() const
+std::vector<qcfSectionParameter> qcfSphereSection::OwnParameters() const
 {
     qcfSectionParameter domeAtStart{ "domeAtStart", "Dome at start", m_domeAtStart ? 1.0 : 0.0, 0.0, 1.0, false };
     domeAtStart.isBool = true;

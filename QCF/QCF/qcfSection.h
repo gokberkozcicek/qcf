@@ -70,8 +70,12 @@ class qcfSection
 		virtual std::string TypeKey() const { return ""; }
 		const std::string& Name() const { return m_name; }
 		void SetName(const std::string& name) { m_name = name; }
-		// Editable dimensions, in display order.
-		virtual std::vector<qcfSectionParameter> Parameters() const { return {}; }
+		// Editable dimensions, in display order: the type's own ones and
+		// the overlap.
+		std::vector<qcfSectionParameter> Parameters() const;
+		// How far the section reaches back into the one before it (mm);
+		// the first section of a stack ignores it.
+		double Overlap() const { return m_overlap; }
 		// Sets one dimension and rebuilds the shape. Returns false for an
 		// unknown key or a value below the parameter's minimum.
 		bool SetParameter(const std::string& key, double value);
@@ -97,11 +101,14 @@ class qcfSection
 		// Volume of the current shape (mm3).
 		double Volume() const;
 	protected:
+		// The dimensions of the type.
+		virtual std::vector<qcfSectionParameter> OwnParameters() const { return {}; }
 		// Writes the value into the member behind key; false if unknown.
 		virtual bool ApplyParameter(const std::string& key, double value) { return false; }
 protected:
 	std::shared_ptr<qcfGeometry> m_geometry;
 	qcfPoint3D m_position;
 	std::string m_name;
+	double m_overlap = 0.0;
 };
 

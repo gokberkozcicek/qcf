@@ -12,7 +12,7 @@ public:
     double Height() const override { return m_height; }
     std::string TypeName() const override { return "Truncated cone"; }
     std::string TypeKey() const override { return "cone"; }
-    std::vector<qcfSectionParameter> Parameters() const override;
+    std::vector<qcfSectionParameter> OwnParameters() const override;
     double StartDiameter() const override;
     double EndDiameter() const override;
     bool SetDiameter(double d) override;

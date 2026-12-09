@@ -15,7 +15,7 @@ public:
     double Height() const override { return m_height; }
     std::string TypeName() const override { return "Rectangular prism"; }
     std::string TypeKey() const override { return "rectangle"; }
-    std::vector<qcfSectionParameter> Parameters() const override;
+    std::vector<qcfSectionParameter> OwnParameters() const override;
     double StartDiameter() const override { return m_width; }
     double EndDiameter() const override { return m_width; }
     bool SetDiameter(double d) override;

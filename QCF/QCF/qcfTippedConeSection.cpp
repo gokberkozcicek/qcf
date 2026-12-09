@@ -63,7 +63,7 @@ void qcfTippedConeSection::CreateShape()
     m_geometry->SetShape(revol.Shape());
 }
 
-std::vector<qcfSectionParameter> qcfTippedConeSection::Parameters() const
+std::vector<qcfSectionParameter> qcfTippedConeSection::OwnParameters() const
 {
     return {
         { "d1", "Start diameter D1 (mm)", m_d1 },

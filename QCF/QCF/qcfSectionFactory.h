@@ -22,6 +22,7 @@ public:
     static constexpr const char* RectangleKey = "rectangle";
     static constexpr const char* TorxKey = "torx";
     static constexpr const char* SphereKey = "sphere";
+    static constexpr const char* DCylinderKey = "dCylinder";
 
     struct Type
     {

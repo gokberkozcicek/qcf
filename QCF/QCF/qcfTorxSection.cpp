@@ -64,7 +64,7 @@ void qcfTorxSection::CreateShape()
     }
 }
 
-std::vector<qcfSectionParameter> qcfTorxSection::Parameters() const
+std::vector<qcfSectionParameter> qcfTorxSection::OwnParameters() const
 {
     std::vector<qcfSectionParameter> parameters = {
         { "outerDiameter", "Outer diameter A (mm)", m_outer },

@@ -62,7 +62,7 @@ void qcfRectangleSection::CreateShape()
     m_geometry->SetShape(shape);
 }
 
-std::vector<qcfSectionParameter> qcfRectangleSection::Parameters() const
+std::vector<qcfSectionParameter> qcfRectangleSection::OwnParameters() const
 {
     std::vector<qcfSectionParameter> parameters = {
         { "width", "Width W (mm)", m_width },

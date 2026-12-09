@@ -37,7 +37,7 @@ void qcfPointedConeSection::CreateShape()
     m_geometry->SetShape(cone.Shape());
 }
 
-std::vector<qcfSectionParameter> qcfPointedConeSection::Parameters() const
+std::vector<qcfSectionParameter> qcfPointedConeSection::OwnParameters() const
 {
     return {
         { "baseRadius", "Base radius R (mm)", m_baseRadius },

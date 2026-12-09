@@ -11,7 +11,7 @@ class qcfCircularSection :public qcfSection
 		double Height() const override { return m_height; }
 		std::string TypeName() const override { return "Cylinder"; }
 		std::string TypeKey() const override { return "cylinder"; }
-		std::vector<qcfSectionParameter> Parameters() const override;
+		std::vector<qcfSectionParameter> OwnParameters() const override;
     double StartDiameter() const override;
     double EndDiameter() const override;
     bool SetDiameter(double d) override;

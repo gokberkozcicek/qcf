@@ -3,6 +3,8 @@
 #include "qcfSectionFactory.h"
 
 #include <BRepAlgoAPI_Cut.hxx>
+#include <BRepAlgoAPI_Fuse.hxx>
+#include <ShapeUpgrade_UnifySameDomain.hxx>
 #include <BRepGProp.hxx>
 #include <BRep_Builder.hxx>
 #include <GProp_GProps.hxx>
@@ -119,17 +121,25 @@ void qcfStation::Layout(const qcfPoint3D& origin)
     // Work piece: upwards from the origin.
     const gp_Dir up(0.0, 0.0, 1.0);
     const gp_Dir down(0.0, 0.0, -1.0);
+    // Each section after the first starts its overlap inside the one
+    // before it.
     qcfPoint3D position = origin;
-    for (const auto& section : m_sections)
+    for (size_t i = 0; i < m_sections.size(); ++i)
     {
+        const auto& section = m_sections[i];
+        if (i > 0)
+            position.SetZ(position.Z() - section->Overlap());
         section->Direction(up);
         section->Position(position);
         position.SetZ(position.Z() + section->Height());
     }
 
     // Punch: from the top face into the work piece.
-    for (const auto& section : m_punch)
+    for (size_t i = 0; i < m_punch.size(); ++i)
     {
+        const auto& section = m_punch[i];
+        if (i > 0)
+            position.SetZ(position.Z() + section->Overlap());
         section->Direction(down);
         section->Position(position);
         position.SetZ(position.Z() - section->Height());
@@ -137,8 +147,11 @@ void qcfStation::Layout(const qcfPoint3D& origin)
 
     // Die: from the bottom face into the work piece.
     position = origin;
-    for (const auto& section : m_die)
+    for (size_t i = 0; i < m_die.size(); ++i)
     {
+        const auto& section = m_die[i];
+        if (i > 0)
+            position.SetZ(position.Z() - section->Overlap());
         section->Direction(up);
         section->Position(position);
         position.SetZ(position.Z() + section->Height());
@@ -178,18 +191,58 @@ void qcfStation::ComputeShape()
     m_cutFailed = false;
     m_shape.Nullify();
     m_volume = 0.0;
+    m_workPieceVolume = 0.0;
 
     if (m_sections.empty())
         return;
 
-    const TopoDS_Shape workPiece = MakeCompound(m_sections);
+    // Overlapping sections are fused into one solid, so the common part
+    // counts once in the volume.
+    bool overlapping = false;
+    for (size_t i = 1; i < m_sections.size(); ++i)
+        overlapping = overlapping || m_sections[i]->Overlap() > 0.0;
+
+    TopoDS_Shape workPiece = MakeCompound(m_sections);
+    if (overlapping)
+    {
+        try
+        {
+            TopTools_ListOfShape first, rest;
+            first.Append(m_sections.front()->Geometry()->GetShape());
+            for (size_t i = 1; i < m_sections.size(); ++i)
+                rest.Append(m_sections[i]->Geometry()->GetShape());
+            BRepAlgoAPI_Fuse fuse;
+            fuse.SetArguments(first);
+            fuse.SetTools(rest);
+            fuse.Build();
+            if (fuse.IsDone() && !fuse.HasErrors())
+            {
+                // Merge the faces split by the fuse.
+                ShapeUpgrade_UnifySameDomain unify(fuse.Shape(), true, true, true);
+                unify.Build();
+                workPiece = unify.Shape();
+            }
+            else
+            {
+                m_cutFailed = true;
+            }
+        }
+        catch (const Standard_Failure&)
+        {
+            m_cutFailed = true;
+        }
+    }
     m_shape = workPiece;
+    m_workPieceVolume = VolumeOf(workPiece);
 
     if (HasTools())
     {
         TopTools_ListOfShape arguments;
-        for (const auto& section : m_sections)
-            arguments.Append(section->Geometry()->GetShape());
+        if (overlapping)
+            arguments.Append(workPiece);
+        else
+            for (const auto& section : m_sections)
+                arguments.Append(section->Geometry()->GetShape());
 
         TopTools_ListOfShape tools;
         for (const auto* list : { &m_punch, &m_die })
@@ -216,20 +269,22 @@ void qcfStation::ComputeShape()
     m_volume = VolumeOf(m_shape);
 }
 
-double qcfStation::Height() const
+double qcfStation::StackHeight(const std::vector<std::shared_ptr<qcfSection>>& sections)
 {
     double height = 0.0;
-    for (const auto& section : m_sections)
-        height += section->Height();
+    for (size_t i = 0; i < sections.size(); ++i)
+        height += sections[i]->Height() - (i > 0 ? sections[i]->Overlap() : 0.0);
     return height;
+}
+
+double qcfStation::Height() const
+{
+    return StackHeight(m_sections);
 }
 
 double qcfStation::WorkPieceVolume() const
 {
-    double volume = 0.0;
-    for (const auto& section : m_sections)
-        volume += section->Volume();
-    return volume;
+    return m_workPieceVolume;
 }
 
 std::shared_ptr<qcfStation> qcfStation::Clone() const
