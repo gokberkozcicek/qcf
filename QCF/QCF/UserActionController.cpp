@@ -93,6 +93,22 @@ void UserActionController::ShowContextMenu(QMenu& menu)
         {
             menu.addAction(m_duplicateStationAction);
         }
+        else if (command == qcfCommandType::CopyToWorkPiece || command == qcfCommandType::CopyToPunch ||
+                 command == qcfCommandType::CopyToDie)
+        {
+            const char* text = command == qcfCommandType::CopyToPunch ? "Copy to Punch"
+                : command == qcfCommandType::CopyToDie ? "Copy to Die" : "Copy to Work piece";
+            QAction* action = menu.addAction(text);
+            action->setToolTip("Add a copy at the end of that stack of the same station");
+            connect(action, &QAction::triggered, this, [this, command]()
+            {
+                const std::vector<qcfViewItem*> items = m_selectedItems;
+                for (qcfViewItem* item : items)
+                    if (item)
+                        item->ExecuteCommand(command, nullptr);
+                UpdateGeometry(false);
+            });
+        }
         else if (command == qcfCommandType::MatchVolume)
         {
             menu.addAction(m_matchVolumeAction);

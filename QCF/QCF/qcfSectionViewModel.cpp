@@ -1,4 +1,5 @@
 #include "qcfSectionViewModel.h"
+#include "qcfSectionGroupViewModel.h"
 #include "qcfStation.h"
 #include "qcfIcons.h"
 #include "qcfSectionFactory.h"
@@ -44,6 +45,30 @@ void qcfSectionViewModel::ExecuteCommand(qcfCommandType command, qcfViewItem* it
 		parent()->insertRow(index, new qcfSectionViewModel(copy, station, m_role));
 		return;
 	}
+	if (command == qcfCommandType::CopyToWorkPiece || command == qcfCommandType::CopyToPunch ||
+		command == qcfCommandType::CopyToDie)
+	{
+		const qcfSectionRole role = command == qcfCommandType::CopyToPunch ? qcfSectionRole::Punch
+			: command == qcfCommandType::CopyToDie ? qcfSectionRole::Die : qcfSectionRole::WorkPiece;
+		auto station = m_station.lock();
+		QStandardItem* stationItem = parent() ? parent()->parent() : nullptr;
+		if (!station || !stationItem || role == m_role)
+			return;
+		// The group item of that stack under the same station.
+		qcfSectionGroupViewModel* group = nullptr;
+		for (int i = 0; i < stationItem->rowCount() && !group; ++i)
+		{
+			auto* g = dynamic_cast<qcfSectionGroupViewModel*>(stationItem->child(i));
+			if (g && g->Role() == role)
+				group = g;
+		}
+		std::shared_ptr<qcfSection> copy = qcfSectionFactory::Clone(*m_section);
+		if (!group || !copy)
+			return;
+		station->AddSection(copy, role);
+		group->appendRow(new qcfSectionViewModel(copy, station, role));
+		return;
+	}
 	if (command == qcfCommandType::DeleteItem)
 	{
 		if (auto station = m_station.lock())
@@ -54,7 +79,16 @@ void qcfSectionViewModel::ExecuteCommand(qcfCommandType command, qcfViewItem* it
 
 std::vector<qcfCommandType> qcfSectionViewModel::SupportedCommands()
 {
-	return std::vector<qcfCommandType>{qcfCommandType::Duplicate, qcfCommandType::DeleteItem};
+	std::vector<qcfCommandType> commands{ qcfCommandType::Duplicate };
+	// Copy to the other stacks of the station.
+	if (m_role != qcfSectionRole::WorkPiece)
+		commands.push_back(qcfCommandType::CopyToWorkPiece);
+	if (m_role != qcfSectionRole::Punch)
+		commands.push_back(qcfCommandType::CopyToPunch);
+	if (m_role != qcfSectionRole::Die)
+		commands.push_back(qcfCommandType::CopyToDie);
+	commands.push_back(qcfCommandType::DeleteItem);
+	return commands;
 }
 
 qcfPropertyList qcfSectionViewModel::Properties()
