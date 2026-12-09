@@ -44,6 +44,8 @@
     <QtInstall>6.8.1_msvc2022_64</QtInstall>
     <QtModules>core;gui;widgets;opengl;openglwidgets;charts</QtModules>
     <QtBuildConfig>release</QtBuildConfig>
+    <!-- windeployqt: the Qt DLLs and plugins next to the exe -->
+    <QtDeploy>true</QtDeploy>
   </PropertyGroup>
   <Target Name="QtMsBuildNotFound" BeforeTargets="CustomBuild;ClCompile" Condition="!Exists('$(QtMsBuild)\qt.targets') or !Exists('$(QtMsBuild)\qt.props')">
     <Message Importance="High" Text="QtMsBuild: could not locate qt.targets, qt.props; project may not build correctly." />
@@ -74,6 +76,22 @@
       <Command>xcopy /y /d "C:\libs\Best-Ribbon-Tab-Toolbar-master\install\bin\TabToolbard.dll" "$(OutDir)"
 xcopy /y /d /i "$(ProjectDir)examples\*.qcf" "$(OutDir)examples\"</Command>
       <Message>Copy the ribbon DLL next to the exe</Message>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>C:\libs\OCCT-7_9_1\install\inc;C:\libs\VTK-9.4.1\install\include\vtk-9.4;C:\libs\QtPropertyBrowser\install\include\QtPropertyBrowser;C:\libs\Best-Ribbon-Tab-Toolbar-master\install\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>C:\libs\VTK-9.4.1\install\lib\*-9.4.lib;C:\libs\OCCT-7_9_1\install\win64\vc14\lib\*.lib;C:\libs\QtPropertyBrowser\install\lib\QtPropertyBrowser.lib;C:\libs\Best-Ribbon-Tab-Toolbar-master\install\lib\TabToolbar.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <PostBuildEvent>
+      <Command>xcopy /y /d "C:\libs\Best-Ribbon-Tab-Toolbar-master\install\bin\TabToolbar.dll" "$(OutDir)"
+xcopy /y /d "C:\libs\VTK-9.4.1\install\bin\*-9.4.dll" "$(OutDir)"
+xcopy /y /d "C:\libs\OCCT-7_9_1\install\win64\vc14\bin\TK*.dll" "$(OutDir)"
+xcopy /y /d "C:\libs\OCCT-7_9_1\3rdparty\freetype-2.13.3-x64\bin\*.dll" "$(OutDir)"
+xcopy /y /d /i "$(ProjectDir)examples\*.qcf" "$(OutDir)examples\"</Command>
+      <Message>Copy the ribbon, VTK, OCCT and FreeType DLLs and the examples next to the exe</Message>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'" Label="Configuration">
