@@ -516,9 +516,6 @@ namespace
         property->SetFontFamilyToArial();
         property->SetFontSize(fontSize);
         property->SetColor(color[0], color[1], color[2]);
-        // A soft light box behind the value keeps it readable over lines.
-        property->SetBackgroundColor(1.0, 1.0, 1.0);
-        property->SetBackgroundOpacity(0.7);
         property->SetOrientation(orientation);
         if (alignLeft)
             property->SetJustificationToLeft();
