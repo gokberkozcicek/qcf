@@ -1,8 +1,6 @@
 #define _USE_MATH_DEFINES
 #include "qcfSphereSection.h"
 
-#include <BRepAlgoAPI_Common.hxx>
-#include <BRepPrimAPI_MakeCylinder.hxx>
 #include <BRepPrimAPI_MakeSphere.hxx>
 #include <Standard_Failure.hxx>
 #include <gp_Ax2.hxx>
@@ -35,30 +33,25 @@ void qcfSphereSection::CreateShape()
     const gp_Dir direction = m_geometry->Direction();
     const double r = m_sphereDiameter / 2.0;
 
-    const gp_Pnt center = origin.Translated(gp_Vec(direction) * CenterHeight());
-    TopoDS_Shape sphere = BRepPrimAPI_MakeSphere(gp_Ax2(center, direction), r).Shape();
+    const double c = CenterHeight();
+    const gp_Pnt center = origin.Translated(gp_Vec(direction) * c);
+    const gp_Ax2 axis(center, direction);
 
     // A whole ball needs no cut.
     if (m_height >= m_sphereDiameter - 1e-9)
     {
-        m_geometry->SetShape(sphere);
+        m_geometry->SetShape(BRepPrimAPI_MakeSphere(axis, r).Shape());
         return;
     }
 
-    // Keep the slab between the start and the end planes; the cylinder is
-    // wider than the ball so only its end faces cut.
-    try
-    {
-        const TopoDS_Shape slab = BRepPrimAPI_MakeCylinder(gp_Ax2(origin, direction), r * 1.5, m_height).Shape();
-        BRepAlgoAPI_Common common(sphere, slab);
-        if (common.IsDone())
-            sphere = common.Shape();
-    }
-    catch (const Standard_Failure&)
-    {
-        // Keep the whole sphere.
-    }
-    m_geometry->SetShape(sphere);
+    // The band of the sphere between two latitudes: from the flat face
+    // (start or end) to the pole on the dome side. No boolean cut, so no
+    // trouble with the pole touching a cutting plane.
+    const double flat = m_domeAtStart ? m_height - c : -c;   // flat face, from the centre
+    const double latitude = std::asin(std::clamp(flat / r, -1.0, 1.0));
+    const double low = m_domeAtStart ? -M_PI / 2.0 : latitude;
+    const double high = m_domeAtStart ? latitude : M_PI / 2.0;
+    m_geometry->SetShape(BRepPrimAPI_MakeSphere(axis, r, low, high).Shape());
 }
 
 std::vector<qcfSectionParameter> qcfSphereSection::Parameters() const
