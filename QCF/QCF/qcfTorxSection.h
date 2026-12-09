@@ -4,11 +4,10 @@
 
 #include <vector>
 
-class gp_Pnt2d;
-
-// Hexalobular (Torx) prism: six round lobes of radius re on the outer
-// diameter A, joined by concave arcs of radius ri touching the inner
-// diameter B, extruded for the height.
+// Torx as a double hexagon: a 12-point star with sharp corners, points
+// on the outer diameter A and valleys on the inner diameter B, extruded
+// for the height. With B = A cos30 / cos15 it is exactly two hexagons
+// turned 30 degrees to each other.
 class qcfTorxSection : public qcfSection
 {
 public:
@@ -27,20 +26,17 @@ public:
     std::vector<qcfSectionHandle> Handles() const override;
     std::string DimensionLabel() const override;
 
-    // The concave radius ri for outer A, inner B and lobe radius re, so
-    // that the arcs meet tangentially; <= 0 if no profile fits.
-    static double InnerArcRadius(double outer, double inner, double lobe);
-    // Outline points (x, y), arcs sampled with steps points each; for the
-    // tree icon.
-    static std::vector<std::pair<double, double>> Outline(double outer, double inner, double lobe, int steps);
+    // Inner diameter of two overlapping hexagons with points on outer.
+    static double DoubleHexagonInner(double outer);
+    // The 24 corners (x, y), points on +-X; for the shape and the icon.
+    static std::vector<std::pair<double, double>> Outline(double outer, double inner);
 
 protected:
     bool ApplyParameter(const std::string& key, double value) override;
 
 private:
-    double m_outer = 12.0;   // A
-    double m_inner = 8.6;    // B
-    double m_lobe = 0.9;     // re
+    double m_outer = 12.0;                       // A
+    double m_inner = DoubleHexagonInner(12.0);   // B
     double m_height = 5.0;
     qcfSectionEnd m_bottom;
     qcfSectionEnd m_top;

@@ -38,7 +38,7 @@ namespace
             // Hexalobular outline seen from above.
             const double cx = size * 0.5, cy = size * 0.5, scale = (w * 0.5) / 6.0;
             QPolygonF polygon;
-            for (const auto& point : qcfTorxSection::Outline(12.0, 8.6, 0.9, 6))
+            for (const auto& point : qcfTorxSection::Outline(12.0, qcfTorxSection::DoubleHexagonInner(12.0)))
                 polygon << QPointF(cx + point.first * scale, cy - point.second * scale);
             path.addPolygon(polygon);
             path.closeSubpath();
