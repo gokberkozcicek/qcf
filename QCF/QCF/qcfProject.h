@@ -39,6 +39,10 @@ public:
     bool RemoveStation(const qcfStation* station);
     // Moves the station to index in the sequence.
     bool MoveStation(const qcfStation* station, int index);
+    // Default names ("Station" or "Station <n>") follow the order again:
+    // "Station 0", "Station 1", ...; names the user typed stay. True if a
+    // name changed.
+    bool RenumberStations();
     // Changes the height of the station's top work piece section that has
     // one, so the station's volume (after the cut) equals station 0's.
     // False if there is nothing to match or no such section.

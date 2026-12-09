@@ -47,10 +47,13 @@ qcfTransitionWindow::qcfTransitionWindow(std::shared_ptr<qcfProject> project, QW
     m_to = new QComboBox(this);
     if (m_project)
     {
-        for (const auto& station : m_project->Stations())
+        // Name and step index, as in the Match Volume form.
+        const auto& stations = m_project->Stations();
+        for (size_t i = 0; i < stations.size(); ++i)
         {
-            m_from->addItem(QString::fromStdString(station->Name()));
-            m_to->addItem(QString::fromStdString(station->Name()));
+            const QString name = QString("%1  (%2)").arg(QString::fromStdString(stations[i]->Name())).arg(i);
+            m_from->addItem(name);
+            m_to->addItem(name);
         }
     }
     if (m_to->count() > 1)

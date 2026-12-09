@@ -302,6 +302,40 @@ QIcon qcfIcons::MatchVolume()
     return icon;
 }
 
+QIcon qcfIcons::RenumberStations()
+{
+    QIcon icon;
+    for (int size : { 16, 24, 32, 48 })
+    {
+        QPixmap pixmap(size, size);
+        pixmap.fill(Qt::transparent);
+        QPainter painter(&pixmap);
+        painter.setRenderHint(QPainter::Antialiasing);
+
+        // Three green flags numbered 0, 1, 2.
+        const double s = size;
+        QFont font = painter.font();
+        font.setBold(true);
+        font.setPixelSize(std::max(6, int(s * 0.30)));
+        painter.setFont(font);
+        for (int i = 0; i < 3; ++i)
+        {
+            const double x = s * (0.04 + 0.33 * i);
+            painter.setPen(QPen(QColor(60, 70, 80), std::max(1.0, s / 24.0)));
+            painter.drawLine(QPointF(x + s * 0.03, s * 0.12), QPointF(x + s * 0.03, s * 0.55));
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(QColor(40, 170, 70));
+            painter.drawPolygon(QPolygonF{ QPointF(x + s * 0.04, s * 0.12), QPointF(x + s * 0.27, s * 0.22),
+                                           QPointF(x + s * 0.04, s * 0.32) });
+            painter.setPen(QColor(40, 110, 190));
+            painter.drawText(QRectF(x - s * 0.02, s * 0.58, s * 0.30, s * 0.40), Qt::AlignCenter, QString::number(i));
+        }
+        painter.end();
+        icon.addPixmap(pixmap);
+    }
+    return icon;
+}
+
 QIcon qcfIcons::StandardView(const QString& side)
 {
     QIcon icon;

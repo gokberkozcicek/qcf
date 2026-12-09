@@ -41,6 +41,25 @@ std::shared_ptr<qcfStation> qcfProject::AddStation(std::shared_ptr<qcfStation> s
     return station;
 }
 
+bool qcfProject::RenumberStations()
+{
+    bool changed = false;
+    for (size_t i = 0; i < m_stations.size(); ++i)
+    {
+        const std::string& name = m_stations[i]->Name();
+        bool isDefault = name == "Station";
+        if (!isDefault && name.size() > 8 && name.compare(0, 8, "Station ") == 0)
+            isDefault = name.find_first_not_of("0123456789", 8) == std::string::npos;
+        const std::string wanted = "Station " + std::to_string(i);
+        if (isDefault && name != wanted)
+        {
+            m_stations[i]->SetName(wanted);
+            changed = true;
+        }
+    }
+    return changed;
+}
+
 bool qcfProject::MoveStation(const qcfStation* station, int index)
 {
     const int from = IndexOf(station);

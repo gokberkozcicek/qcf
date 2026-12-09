@@ -68,6 +68,8 @@ public:
 	// Moves the one selected station or section up (-1) or down (+1) in
 	// its list; CanMoveSelected says whether that is possible.
 	bool CanMoveSelected(int delta) const;
+	// Default station names numbered in order again (undoable).
+	void RenumberStations();
 	void MoveSelected(int delta);
 	// Sets the transfer type of every selected station.
 	void SetSelectedTransfer(qcfTransferType transfer);

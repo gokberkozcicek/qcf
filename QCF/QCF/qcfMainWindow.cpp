@@ -334,6 +334,17 @@ void qcfMainWindow::createRibbon()
     m_transferActions = transferActions;
     transferGroup->AddAction(QToolButton::DelayedPopup, m_transferDirectAction);
     transferGroup->AddAction(QToolButton::DelayedPopup, m_transferRotateAction);
+
+    // Default station names ("Station n") numbered in order again.
+    QAction* renumberAction = createAction(qcfIcons::RenumberStations(), "Renumber Stations",
+        "Number the default station names (Station n) in order again, from 0; "
+        "names you typed stay");
+    connect(renumberAction, &QAction::triggered, this, [this]()
+    {
+        if (qcfProjectWindow* window = currentProjectWindow())
+            window->RenumberStations();
+    });
+    transferGroup->AddAction(QToolButton::DelayedPopup, renumberAction);
     updateTransferActions();
     updateUndoActions();
 

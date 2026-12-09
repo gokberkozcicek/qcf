@@ -306,6 +306,30 @@ bool qcfProjectWindow::SelectedTransfer(qcfTransferType& transfer, bool& mixed) 
     return found;
 }
 
+void qcfProjectWindow::RenumberStations()
+{
+    if (!m_project->RenumberStations())
+        return;
+    // Tree texts follow the model.
+    for (QStandardItem* root = m_treeModel->invisibleRootItem(); root; root = nullptr)
+    {
+        std::function<void(QStandardItem*)> visit = [&](QStandardItem* item)
+        {
+            for (int i = 0; i < item->rowCount(); ++i)
+            {
+                QStandardItem* child = item->child(i);
+                if (auto* stationItem = dynamic_cast<qcfStationViewModel*>(child))
+                    stationItem->setText(QString::fromStdString(stationItem->Station()->Name()));
+                else if (child)
+                    visit(child);
+            }
+        };
+        visit(root);
+    }
+    m_userActionController->UpdateGeometry(false);
+    RefreshPropertyValues();
+}
+
 bool qcfProjectWindow::CanMoveSelected(int delta) const
 {
     const auto& items = m_userActionController->GetSelectedItems();
