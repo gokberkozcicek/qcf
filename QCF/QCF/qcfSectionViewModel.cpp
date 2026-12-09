@@ -80,9 +80,7 @@ void qcfSectionViewModel::ExecuteCommand(qcfCommandType command, qcfViewItem* it
 std::vector<qcfCommandType> qcfSectionViewModel::SupportedCommands()
 {
 	std::vector<qcfCommandType> commands{ qcfCommandType::Duplicate };
-	// Copy to the other stacks of the station.
-	if (m_role != qcfSectionRole::WorkPiece)
-		commands.push_back(qcfCommandType::CopyToWorkPiece);
+	// Copy to the other tool stacks of the station (punch / die).
 	if (m_role != qcfSectionRole::Punch)
 		commands.push_back(qcfCommandType::CopyToPunch);
 	if (m_role != qcfSectionRole::Die)
