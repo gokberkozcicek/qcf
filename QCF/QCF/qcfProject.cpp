@@ -55,11 +55,28 @@ bool qcfProject::MoveStation(const qcfStation* station, int index)
 
 bool qcfProject::MatchVolumeToPrevious(qcfStation* station)
 {
-    const int index = IndexOf(station);
-    if (index < 1)
-        return false;
     // Volume is kept through the stations: station 0 is the reference.
-    const double target = m_stations[0]->Volume();
+    if (IndexOf(station) < 1)
+        return false;
+    return MatchVolume(station, m_stations[0].get());
+}
+
+bool qcfProject::CanMatchVolume(const qcfStation* slave)
+{
+    if (!slave)
+        return false;
+    for (const auto& section : slave->Sections(qcfSectionRole::WorkPiece))
+        for (const qcfSectionParameter& parameter : section->Parameters())
+            if (parameter.key == "height")
+                return true;
+    return false;
+}
+
+bool qcfProject::MatchVolume(qcfStation* station, const qcfStation* master)
+{
+    if (!station || !master || station == master || IndexOf(station) < 0 || IndexOf(master) < 0)
+        return false;
+    const double target = master->Volume();
     if (target <= 0.0)
         return false;
 

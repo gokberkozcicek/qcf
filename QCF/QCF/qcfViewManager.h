@@ -1,4 +1,5 @@
 #pragma once
+#include <array>
 
 #include <memory>
 #include <vector>
@@ -79,6 +80,8 @@ public:
     // Draws the shapes highlighted on top of the model (selection layer),
     // replacing the previous highlight. An empty list clears it.
     void SetHighlight(const std::vector<TopoDS_Shape>& shapes);
+    // The same with a colour (r, g, b in 0..1) per shape.
+    void SetHighlight(const std::vector<TopoDS_Shape>& shapes, const std::vector<std::array<double, 3>>& colors);
 
     qcfCADRenderer* CADRenderer() const
     {

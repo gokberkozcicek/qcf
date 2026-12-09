@@ -43,6 +43,11 @@ public:
     // one, so the station's volume (after the cut) equals station 0's.
     // False if there is nothing to match or no such section.
     bool MatchVolumeToPrevious(qcfStation* station);
+    // Gives slave the volume of master by changing the height of slave's
+    // top-most work piece section that has a height.
+    bool MatchVolume(qcfStation* slave, const qcfStation* master);
+    // Whether slave has a work piece section with a height.
+    static bool CanMatchVolume(const qcfStation* slave);
     // Inserts a copy of the station right after it; nullptr if the station
     // is not in this project.
     std::shared_ptr<qcfStation> DuplicateStation(const qcfStation* station);

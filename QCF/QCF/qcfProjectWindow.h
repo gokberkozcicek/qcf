@@ -55,7 +55,13 @@ public:
 	enum class StandardView { Front, Back, Left, Right, Top, Bottom, Isometric };
 	void SetStandardView(StandardView view);
 	// Selected stations take the volume of station 0.
+	// Opens the Match Volume form (master / slave station).
 	void MatchVolume();
+	// For the form: highlight master and slave in their colours (null:
+	// none), back to the selection highlight, and the match itself.
+	void ShowMatchHighlight(const qcfStation* master, const qcfStation* slave);
+	void ClearMatchHighlight();
+	bool ApplyMatchVolume(qcfStation* slave, const qcfStation* master);
 	// Transfer type of the selected stations: false if no station is
 	// selected; mixed when they differ.
 	bool SelectedTransfer(qcfTransferType& transfer, bool& mixed) const;

@@ -19,9 +19,9 @@ UserActionController::UserActionController(QObject* parent)
     m_duplicateStationAction = new QAction("Duplicate", this);
     connect(m_duplicateStationAction, &QAction::triggered, this, &UserActionController::onDuplicateStation);
 
-    m_matchVolumeAction = new QAction("Match Volume to Station 0", this);
-    m_matchVolumeAction->setToolTip("Change the height of the top work piece section so the volume equals station 0's");
-    connect(m_matchVolumeAction, &QAction::triggered, this, &UserActionController::onMatchVolume);
+    m_matchVolumeAction = new QAction("Match Volume...", this);
+    m_matchVolumeAction->setToolTip("Give a station (slave) the volume of another (master)");
+    connect(m_matchVolumeAction, &QAction::triggered, this, &UserActionController::MatchVolumeRequested);
 
     m_deleteItemAction = new QAction("Delete", this);
     connect(m_deleteItemAction, &QAction::triggered, this, &UserActionController::onDeleteItem);

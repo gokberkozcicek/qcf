@@ -171,17 +171,26 @@ qcfViewManager::~qcfViewManager()
 void qcfViewManager::SetHighlight(
     const std::vector<TopoDS_Shape>& shapes)
 {
+    SetHighlight(shapes, std::vector<std::array<double, 3>>(shapes.size(), { 1.0, 0.55, 0.0 }));
+}
+
+void qcfViewManager::SetHighlight(
+    const std::vector<TopoDS_Shape>& shapes,
+    const std::vector<std::array<double, 3>>& colors)
+{
     m_highlightRenderer->ClearAll();
     m_handleActors.clear();
 
-    for (const TopoDS_Shape& shape : shapes)
+    for (size_t i = 0; i < shapes.size(); ++i)
     {
+        const TopoDS_Shape& shape = shapes[i];
+        const std::array<double, 3> color = i < colors.size() ? colors[i] : std::array<double, 3>{ 1.0, 0.55, 0.0 };
         vtkSmartPointer<vtkActor> actor =
             m_highlightRenderer->ConvertTopoDSShapeToVTKActor(Displayed(shape));
         if (!actor)
             continue;
 
-        actor->GetProperty()->SetColor(1.0, 0.55, 0.0);
+        actor->GetProperty()->SetColor(color[0], color[1], color[2]);
         actor->GetProperty()->SetOpacity(0.6);
         actor->PickableOff();
         m_selectionRenderer->AddActor(actor);

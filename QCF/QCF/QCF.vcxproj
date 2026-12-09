@@ -144,6 +144,7 @@ xcopy /y /d /i "$(ProjectDir)examples\*.qcf" "$(OutDir)examples\"</Command>
     <ClCompile Include="qcfVolumeCharts.cpp" />
     <ClCompile Include="qcfSectionEnds.cpp" />
     <ClCompile Include="qcfAboutDialog.cpp" />
+    <ClCompile Include="qcfMatchVolumeDialog.cpp" />
     <ClCompile Include="qcfTransitionWindow.cpp" />
     <ClCompile Include="qcfViewItem.cpp" />
     <ClCompile Include="qcfViewManager.cpp" />
@@ -165,6 +166,7 @@ xcopy /y /d /i "$(ProjectDir)examples\*.qcf" "$(OutDir)examples\"</Command>
     <ClInclude Include="qcfVolumeCharts.h" />
     <ClInclude Include="qcfSectionEnds.h" />
     <ClInclude Include="qcfAboutDialog.h" />
+    <ClInclude Include="qcfMatchVolumeDialog.h" />
     <ClInclude Include="qcfTransitionWindow.h" />
     <ClInclude Include="qcfTippedConeSection.h" />
     <ClInclude Include="qcfPointedConeSection.h" />

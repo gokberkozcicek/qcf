@@ -1,4 +1,5 @@
 #include "qcfProjectWindow.h"
+#include "qcfMatchVolumeDialog.h"
 #include "qcfSectionFactory.h"
 #include "qcfSectionGroupViewModel.h"
 
@@ -74,6 +75,8 @@ qcfProjectWindow::qcfProjectWindow(QWidget* parent)
     );
     // Volumes change with every edit: redraw the charts after the edit,
     // and see whether the project now differs from the saved one.
+    connect(m_userActionController.get(), &UserActionController::MatchVolumeRequested,
+        this, &qcfProjectWindow::MatchVolume, Qt::QueuedConnection);
     connect(m_userActionController.get(), &UserActionController::ProjectChanged, this, [this]()
     {
         QTimer::singleShot(0, this, &qcfProjectWindow::UpdateCharts);
@@ -957,7 +960,61 @@ void qcfProjectWindow::AddStation()
 
 void qcfProjectWindow::MatchVolume()
 {
-    m_userActionController->onMatchVolume();
+    // Slave: the selected station (or the station of a selected item),
+    // else station 1; master: station 0.
+    const qcfStation* slave = nullptr;
+    for (qcfViewItem* item : m_userActionController->GetSelectedItems())
+    {
+        for (QStandardItem* i = item; i && !slave; i = i->parent())
+            if (auto* stationItem = dynamic_cast<qcfStationViewModel*>(i))
+                slave = stationItem->Station().get();
+        if (slave)
+            break;
+    }
+    const auto& stations = m_project->Stations();
+    if (!slave && stations.size() > 1)
+        slave = stations[1].get();
+    const qcfStation* master = stations.empty() ? nullptr : stations[0].get();
+    if (master == slave && stations.size() > 1)
+        master = stations[slave == stations[0].get() ? 1 : 0].get();
+
+    qcfMatchVolumeDialog dialog(this, master, slave);
+    dialog.exec();
+    ClearMatchHighlight();
+}
+
+void qcfProjectWindow::ShowMatchHighlight(const qcfStation* master, const qcfStation* slave)
+{
+    std::vector<TopoDS_Shape> shapes;
+    std::vector<std::array<double, 3>> colors;
+    if (master && !master->Shape().IsNull())
+    {
+        shapes.push_back(master->Shape());
+        colors.push_back(qcfMatchVolumeDialog::MasterColor());
+    }
+    if (slave && slave != master && !slave->Shape().IsNull())
+    {
+        shapes.push_back(slave->Shape());
+        colors.push_back(qcfMatchVolumeDialog::SlaveColor());
+    }
+    m_viewer->ViewManager()->SetHighlight(shapes, colors);
+}
+
+void qcfProjectWindow::ClearMatchHighlight()
+{
+    m_userActionController->RestoreHighlight();
+}
+
+bool qcfProjectWindow::ApplyMatchVolume(qcfStation* slave, const qcfStation* master)
+{
+    if (!m_project->MatchVolume(slave, master))
+        return false;
+    // Redraws parts, annotations and top views; charts, the property grid
+    // and undo follow ProjectChanged.
+    m_userActionController->UpdateGeometry(false);
+    RefreshPropertyValues();
+    emit selectionStateChanged();
+    return true;
 }
 
 void qcfProjectWindow::SetStandardView(StandardView view)

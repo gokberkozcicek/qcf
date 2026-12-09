@@ -28,6 +28,8 @@ class UserActionController : public QObject
 signals:
 	// Emitted after every model change, once the view is redrawn.
 	void ProjectChanged();
+	// Match Volume chosen in the context menu: the window opens its form.
+	void MatchVolumeRequested();
 private:
 	void ExecuteOnSelection(qcfCommandType command);
 	// Adds a section of the type to every selected item.
@@ -46,5 +48,7 @@ private slots:
 public slots:
 	// Selected stations get the volume of the station before them.
 	void onMatchVolume();
+	// The selection highlight again (after another highlight was shown).
+	void RestoreHighlight() { UpdateHighlight(); }
 };
 
