@@ -40,14 +40,14 @@ void qcfPointedConeSection::CreateShape()
 std::vector<qcfSectionParameter> qcfPointedConeSection::OwnParameters() const
 {
     return {
-        { "baseRadius", "Base radius R (mm)", m_baseRadius },
+        { "diameter", "Base diameter D (mm)", 2.0 * m_baseRadius },
         { "angle", "Cone angle α (°)", m_angle, 1.0, 179.0, false },
     };
 }
 
 bool qcfPointedConeSection::ApplyParameter(const std::string& key, double value)
 {
-    if (key == "baseRadius") { m_baseRadius = value; return true; }
+    if (key == "diameter") { m_baseRadius = value / 2.0; return true; }
     if (key == "angle") { m_angle = value; return true; }
     return false;
 }
@@ -55,12 +55,12 @@ bool qcfPointedConeSection::ApplyParameter(const std::string& key, double value)
 double qcfPointedConeSection::StartDiameter() const { return 2.0 * m_baseRadius; }
 // The tip is a point: a section on top of it continues from the base.
 double qcfPointedConeSection::EndDiameter() const { return 2.0 * m_baseRadius; }
-bool qcfPointedConeSection::SetDiameter(double d) { return SetParameter("baseRadius", d / 2.0); }
+bool qcfPointedConeSection::SetDiameter(double d) { return SetParameter("diameter", d); }
 
 std::vector<qcfSectionHandle> qcfPointedConeSection::Handles() const
 {
     return {
-        { "baseRadius", m_baseRadius, 0.0, false, false, [s = m_baseRadius](double o) { return s + 1.0 * o; } },
+        { "diameter", m_baseRadius, 0.0, false, false, [s = 2.0 * m_baseRadius](double o) { return s + 2.0 * o; } },
         { "angle", 0.0, Height(), true, true, [R = m_baseRadius, h = Height()](double o)
             { return 2.0 * std::atan(R / std::max(h + o, R * 0.01)) * 180.0 / M_PI; } },
     };

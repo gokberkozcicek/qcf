@@ -1,7 +1,7 @@
 #pragma once
 #include "qcfSection.h"
 
-// Cone that ends in a sharp tip, given by its base radius and its
+// Cone that ends in a sharp tip, given by its base diameter and its
 // included (apex) angle. The base sits at the section position, the tip
 // points along the section direction; the height follows from both:
 // H = R / tan(angle / 2).

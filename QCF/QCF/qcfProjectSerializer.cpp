@@ -153,6 +153,37 @@ namespace
             }
             root.insert("stations", stations);
         }
+        if (version < 4)
+        {
+            // The pointed cone was given by its base radius.
+            QJsonArray stations = root.value("stations").toArray();
+            for (int s = 0; s < stations.size(); ++s)
+            {
+                QJsonObject station = stations[s].toObject();
+                for (const char* role : { "sections", "punch", "die" })
+                {
+                    if (!station.contains(role))
+                        continue;
+                    QJsonArray sections = station.value(role).toArray();
+                    for (int i = 0; i < sections.size(); ++i)
+                    {
+                        QJsonObject section = sections[i].toObject();
+                        QJsonObject parameters = section.value("parameters").toObject();
+                        if (section.value("type").toString() == "pointedCone" && parameters.contains("baseRadius"))
+                        {
+                            if (!parameters.contains("diameter"))
+                                parameters.insert("diameter", parameters.value("baseRadius").toDouble() * 2.0);
+                            parameters.remove("baseRadius");
+                            section.insert("parameters", parameters);
+                            sections[i] = section;
+                        }
+                    }
+                    station.insert(role, sections);
+                }
+                stations[s] = station;
+            }
+            root.insert("stations", stations);
+        }
     }
 
     QString TransferKey(qcfTransferType transfer)
