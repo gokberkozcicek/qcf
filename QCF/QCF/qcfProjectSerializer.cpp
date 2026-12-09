@@ -1,3 +1,4 @@
+#include <cmath>
 #include <set>
 #include "qcfProjectSerializer.h"
 #include "qcfSectionFactory.h"
@@ -82,6 +83,23 @@ namespace
                     more = true;
                     break;
                 }
+            }
+            // A value refused because of one read after it (e.g. a small
+            // sphere diameter before its height) gets another try.
+            for (int pass = 0; pass < 3; ++pass)
+            {
+                bool changed = false;
+                for (const qcfSectionParameter& parameter : section->Parameters())
+                {
+                    const QString key = QString::fromStdString(parameter.key);
+                    if (!parameters.contains(key))
+                        continue;
+                    const double value = parameters.value(key).toDouble();
+                    if (std::abs(parameter.value - value) > 1e-12 && section->SetParameter(parameter.key, value))
+                        changed = true;
+                }
+                if (!changed)
+                    break;
             }
             station.AddSection(section, role);
         }

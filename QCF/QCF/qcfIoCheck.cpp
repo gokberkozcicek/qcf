@@ -1,0 +1,193 @@
+#include "qcfIoCheck.h"
+
+#include "qcfProject.h"
+#include "qcfProjectSerializer.h"
+#include "qcfSectionFactory.h"
+
+#include <QFile>
+#include <QTextStream>
+
+#include <cmath>
+#include <map>
+
+namespace
+{
+    // Values away from the defaults, including ones that only fit in a
+    // certain order (small sizes before the values that limit them).
+    const std::map<std::string, std::map<std::string, double>>& TestValues()
+    {
+        static const std::map<std::string, std::map<std::string, double>> values = {
+            { "cylinder", { { "diameter", 7.5 }, { "height", 3.25 }, { "topTaper", 1 }, { "topTaperAngle", 25 },
+                            { "topBaseDiameter", 5.5 }, { "bottomFillet", 1 }, { "bottomFilletRadius", 0.4 } } },
+            { "cone", { { "height", 4.5 } } },
+            { "pointedCone", { { "height", 3.5 } } },
+            { "tippedCone", { { "height", 4.5 } } },
+            { "hexagon", { { "sw", 8.0 }, { "height", 4.0 }, { "edgeRadius", 0.5 }, { "rotation", 15 },
+                           { "bottomTaper", 1 }, { "bottomTaperAngle", 30 }, { "bottomBaseDiameter", 7.0 } } },
+            { "rectangle", { { "width", 5.0 }, { "depth", 3.0 }, { "height", 2.0 }, { "edgeRadius", 0.5 }, { "rotation", 30 } } },
+            { "torx", { { "outerDiameter", 6.0 }, { "innerDiameter", 5.0 }, { "height", 2.5 }, { "rotation", 10 } } },
+            { "sphere", { { "sphereDiameter", 4.0 }, { "height", 3.0 }, { "domeAtStart", 1 } } },
+            { "dCylinder", { { "diameter", 6.0 }, { "width", 4.0 }, { "height", 2.0 }, { "rotation", 90 } } },
+        };
+        return values;
+    }
+
+    // Sets the values the same way the property grid does, retrying the
+    // ones refused because of a value set after them.
+    void Apply(qcfSection& section, const std::map<std::string, double>& values)
+    {
+        for (int pass = 0; pass < 4; ++pass)
+            for (const auto& [key, value] : values)
+                section.SetParameter(key, value);
+    }
+}
+
+bool qcfIoCheck::Run(const QString& reportFile)
+{
+    QFile file(reportFile);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+        return false;
+    QTextStream out(&file);
+    bool ok = true;
+
+    // One station per role layout: every type in the work piece, plus a
+    // punch and a die, with overlaps and a rotated transfer.
+    qcfProject project;
+    project.SetName("IO check");
+    project.SetDistanceBetweenStations(42.0);
+    auto station = std::make_shared<qcfStation>();
+    station->SetName("Station A");
+    station->SetTransfer(qcfTransferType::Rotate);
+    double overlap = 0.0;
+    for (const std::string& key : qcfSectionFactory::TypeKeys())
+    {
+        std::shared_ptr<qcfSection> section = qcfSectionFactory::Create(key);
+        section->SetName("My " + key);
+        auto values = TestValues().count(key) ? TestValues().at(key) : std::map<std::string, double>{};
+        overlap += 0.1;
+        values["overlap"] = overlap;
+        Apply(*section, values);
+        // Every test value must have been taken before saving.
+        for (const auto& [parameterKey, value] : values)
+        {
+            bool found = false;
+            for (const qcfSectionParameter& parameter : section->Parameters())
+                if (parameter.key == parameterKey)
+                {
+                    found = true;
+                    if (std::abs(parameter.value - value) > 1e-9)
+                    {
+                        out << "SETUP " << key.c_str() << "." << parameterKey.c_str() << " = " << parameter.value
+                            << " (wanted " << value << ")\n";
+                    }
+                }
+            if (!found)
+                out << "SETUP " << key.c_str() << "." << parameterKey.c_str() << " not a parameter\n";
+        }
+        station->AddSection(section, qcfSectionRole::WorkPiece);
+    }
+    station->AddSection(qcfSectionFactory::Create("pointedCone"), qcfSectionRole::Punch);
+    auto die = qcfSectionFactory::Create("hexagon");
+    Apply(*die, { { "sw", 5.0 }, { "rotation", 45 } });
+    station->AddSection(die, qcfSectionRole::Die);
+    project.AddStation(station);
+
+    // Save, load, compare.
+    const QString path = reportFile + ".qcf";
+    QString error;
+    if (!qcfProjectSerializer::Save(project, path, &error))
+    {
+        out << "SAVE FAILED: " << error << "\n";
+        return false;
+    }
+    std::shared_ptr<qcfProject> loaded = qcfProjectSerializer::Load(path, &error);
+    if (!loaded)
+    {
+        out << "LOAD FAILED: " << error << "\n";
+        return false;
+    }
+
+    if (loaded->Name() != project.Name() || std::abs(loaded->DistanceBetweenStations() - 42.0) > 1e-9)
+    {
+        out << "MISMATCH project name or distance\n";
+        ok = false;
+    }
+    if (loaded->Stations().size() != project.Stations().size())
+    {
+        out << "MISMATCH station count\n";
+        return false;
+    }
+    for (size_t s = 0; s < project.Stations().size(); ++s)
+    {
+        const auto& a = project.Stations()[s];
+        const auto& b = loaded->Stations()[s];
+        if (a->Name() != b->Name() || a->Transfer() != b->Transfer())
+        {
+            out << "MISMATCH station " << s << " name/transfer\n";
+            ok = false;
+        }
+        for (qcfSectionRole role : { qcfSectionRole::WorkPiece, qcfSectionRole::Punch, qcfSectionRole::Die })
+        {
+            const auto& as = a->Sections(role);
+            const auto& bs = b->Sections(role);
+            if (as.size() != bs.size())
+            {
+                out << "MISMATCH section count, role " << static_cast<int>(role) << "\n";
+                ok = false;
+                continue;
+            }
+            for (size_t i = 0; i < as.size(); ++i)
+            {
+                const qcfSection& x = *as[i];
+                const qcfSection& y = *bs[i];
+                const QString label = QString::fromStdString(x.TypeKey());
+                if (x.TypeKey() != y.TypeKey() || x.Name() != y.Name())
+                {
+                    out << "MISMATCH " << label << " type/name\n";
+                    ok = false;
+                }
+                const auto px = x.Parameters();
+                const auto py = y.Parameters();
+                if (px.size() != py.size())
+                {
+                    out << "MISMATCH " << label << " parameter count " << px.size() << " vs " << py.size() << "\n";
+                    ok = false;
+                }
+                int checked = 0;
+                for (const qcfSectionParameter& p : px)
+                {
+                    bool found = false;
+                    for (const qcfSectionParameter& q : py)
+                        if (q.key == p.key)
+                        {
+                            found = true;
+                            ++checked;
+                            if (std::abs(p.value - q.value) > 1e-9)
+                            {
+                                out << "MISMATCH " << label << "." << p.key.c_str() << " " << p.value << " -> " << q.value << "\n";
+                                ok = false;
+                            }
+                        }
+                    if (!found)
+                    {
+                        out << "MISSING " << label << "." << p.key.c_str() << "\n";
+                        ok = false;
+                    }
+                }
+                if (std::abs(x.Volume() - y.Volume()) > 1e-6 * std::max(1.0, x.Volume()))
+                {
+                    out << "MISMATCH " << label << " volume " << x.Volume() << " -> " << y.Volume() << "\n";
+                    ok = false;
+                }
+                out << "ok " << label << " (" << checked << " values, volume " << y.Volume() << ")\n";
+            }
+        }
+    }
+    if (qcfProjectSerializer::ToJson(project) != qcfProjectSerializer::ToJson(*loaded))
+    {
+        out << "MISMATCH JSON after reload\n";
+        ok = false;
+    }
+    out << (ok ? "RESULT PASS\n" : "RESULT FAIL\n");
+    return ok;
+}
