@@ -1081,13 +1081,21 @@ void qcfProjectWindow::onTreeContextMenuRequested(const QPoint& pos)
 {
     QMenu menu;
 
-    // On an item: that item's menu. On the empty area: expand / collapse.
-    if (projectTree->indexAt(pos).isValid())
+    // On an item: that item's menu; the project node and the empty area
+    // also expand / collapse the tree.
+    const QModelIndex index = projectTree->indexAt(pos);
+    if (index.isValid())
     {
         m_userActionController->ShowContextMenu(menu);
+        const bool projectNode = !index.parent().isValid();
+        if (!projectNode)
+        {
+            if (!menu.isEmpty())
+                menu.exec(projectTree->viewport()->mapToGlobal(pos));
+            return;
+        }
         if (!menu.isEmpty())
-            menu.exec(projectTree->viewport()->mapToGlobal(pos));
-        return;
+            menu.addSeparator();
     }
 
     menu.addAction(style()->standardIcon(QStyle::SP_ArrowDown), "Expand All", projectTree, &QTreeView::expandAll);
