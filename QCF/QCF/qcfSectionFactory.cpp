@@ -81,10 +81,29 @@ std::shared_ptr<qcfSection> qcfSectionFactory::ChangeType(const qcfSection& sect
     if (section.StartDiameter() > 0.0)
         changed->SetDiameter(section.StartDiameter());
 
+    // Every parameter the new type also has (height, taper, fillet,
+    // rotation, overlap, ...) keeps its value. A few passes: a value may
+    // be limited by another one set later.
+    std::vector<qcfSectionParameter> pending;
     for (const qcfSectionParameter& parameter : section.Parameters())
     {
-        if (parameter.key == "height" || parameter.key == "overlap")
-            changed->SetParameter(parameter.key, parameter.value);
+        for (const qcfSectionParameter& own : changed->Parameters())
+            if (own.key == parameter.key)
+                pending.push_back(parameter);
+    }
+    for (int pass = 0; pass < 3 && !pending.empty(); ++pass)
+    {
+        std::vector<qcfSectionParameter> retry;
+        for (const qcfSectionParameter& parameter : pending)
+        {
+            double current = 0.0;
+            for (const qcfSectionParameter& own : changed->Parameters())
+                if (own.key == parameter.key)
+                    current = own.value;
+            if (current != parameter.value && !changed->SetParameter(parameter.key, parameter.value))
+                retry.push_back(parameter);
+        }
+        pending = std::move(retry);
     }
     return changed;
 }
