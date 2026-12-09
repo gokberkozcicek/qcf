@@ -39,6 +39,12 @@ private:
     QComboBox* m_from = nullptr;
     QComboBox* m_to = nullptr;
     QPushButton* m_play = nullptr;
+    // One transfer back / on: From and To become the previous / next pair
+    // of neighbouring stations.
+    QPushButton* m_back = nullptr;
+    QPushButton* m_next = nullptr;
+    void StepPair(int delta);
+    void UpdateStepButtons();
     QSlider* m_slider = nullptr;
     QLabel* m_status = nullptr;
     QTimer* m_timer = nullptr;

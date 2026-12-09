@@ -9,6 +9,8 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QSlider>
+#include <QSignalBlocker>
+#include <QStyle>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QVTKOpenGLNativeWidget.h>
@@ -65,7 +67,18 @@ qcfTransitionWindow::qcfTransitionWindow(std::shared_ptr<qcfProject> project, QW
     m_slider->setRange(0, 1000);
     m_status = new QLabel(this);
 
+    m_back = new QPushButton(style()->standardIcon(QStyle::SP_ArrowBack), "Back", this);
+    m_back->setToolTip("The previous transfer (one station back)");
+    m_next = new QPushButton(style()->standardIcon(QStyle::SP_ArrowForward), "Next", this);
+    m_next->setToolTip("The next transfer (one station on)");
+    m_next->setLayoutDirection(Qt::RightToLeft);   // icon after the text
+    connect(m_back, &QPushButton::clicked, this, [this]() { StepPair(-1); });
+    connect(m_next, &QPushButton::clicked, this, [this]() { StepPair(1); });
+
     auto* controls = new QHBoxLayout;
+    controls->addWidget(m_back);
+    controls->addWidget(m_next);
+    controls->addSpacing(8);
     controls->addWidget(new QLabel("From", this));
     controls->addWidget(m_from);
     controls->addSpacing(8);
@@ -136,12 +149,45 @@ qcfTransitionWindow::qcfTransitionWindow(std::shared_ptr<qcfProject> project, QW
     {
         m_timer->stop();
         m_play->setText("Play");
+        UpdateStepButtons();
         Rebuild();
     };
     connect(m_from, &QComboBox::currentIndexChanged, this, changed);
     connect(m_to, &QComboBox::currentIndexChanged, this, changed);
 
+    UpdateStepButtons();
     Rebuild();
+}
+
+void qcfTransitionWindow::StepPair(int delta)
+{
+    const int from = m_from->currentIndex() + delta;
+    if (from < 0 || from + 1 >= m_to->count())
+        return;
+    // One change signal: From quietly, To with the rebuild.
+    {
+        const QSignalBlocker blocker(m_from);
+        m_from->setCurrentIndex(from);
+    }
+    if (m_to->currentIndex() == from + 1)
+    {
+        UpdateStepButtons();
+        m_timer->stop();
+        m_play->setText("Play");
+        Rebuild();
+    }
+    else
+    {
+        m_to->setCurrentIndex(from + 1);
+    }
+}
+
+void qcfTransitionWindow::UpdateStepButtons()
+{
+    // Back: not before the first station; Next: not past the last.
+    const int from = m_from->currentIndex();
+    m_back->setEnabled(from > 0);
+    m_next->setEnabled(from >= 0 && from + 2 < m_to->count());
 }
 
 qcfTransitionWindow::~qcfTransitionWindow() = default;
