@@ -771,11 +771,15 @@ void qcfProjectWindow::onTreeContextMenuRequested(const QPoint& pos)
 {
     QMenu menu;
 
+    // On an item: that item's menu. On the empty area: expand / collapse.
     if (projectTree->indexAt(pos).isValid())
+    {
         m_userActionController->ShowContextMenu(menu);
+        if (!menu.isEmpty())
+            menu.exec(projectTree->viewport()->mapToGlobal(pos));
+        return;
+    }
 
-    if (!menu.isEmpty())
-        menu.addSeparator();
     menu.addAction(style()->standardIcon(QStyle::SP_ArrowDown), "Expand All", projectTree, &QTreeView::expandAll);
     menu.addAction(style()->standardIcon(QStyle::SP_ArrowRight), "Collapse All", this, [this]()
     {
