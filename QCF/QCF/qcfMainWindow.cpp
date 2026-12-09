@@ -350,7 +350,7 @@ void qcfMainWindow::createRibbon()
     stationGroup->AddAction(QToolButton::DelayedPopup, addStationAction);
 
     QAction* matchVolumeAction = createAction(qcfIcons::MatchVolume(),
-        "Match Volume", "Give the selected stations the volume of station 1 "
+        "Match Volume", "Give the selected stations the volume of station 0 "
         "(changes the height of the top work piece section)");
     connect(matchVolumeAction, &QAction::triggered, this, [this]()
     {

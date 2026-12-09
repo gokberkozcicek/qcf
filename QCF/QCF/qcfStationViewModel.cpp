@@ -76,9 +76,9 @@ qcfPropertyList qcfStationViewModel::Properties()
         properties.push_back(qcfProperty::Text("cutFailed", "Work piece", "Cut", "Failed: showing the uncut work piece", false));
 
     // Cold forging keeps the volume: show the change against the station before.
-    if (project && number > 1)
+    if (project && number >= 1)
     {
-        const double previousVolume = project->Stations().at(number - 2)->Volume();
+        const double previousVolume = project->Stations().at(number - 1)->Volume();
         const double change = previousVolume > 0.0 ? (volume - previousVolume) / previousVolume * 100.0 : 0.0;
         properties.push_back(qcfProperty::Number("volumeChange", "Work piece", "Volume vs previous station (%)", change, false, -1e6, 1e6, 2));
     }

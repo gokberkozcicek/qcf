@@ -65,7 +65,7 @@ qcfVolumeCharts::qcfVolumeCharts(QWidget* parent)
     layout->setSpacing(4);
 
     m_volumeView = new QChartView(NewChart("Station volumes"), this);
-    m_differenceView = new QChartView(NewChart("Difference from station 1"), this);
+    m_differenceView = new QChartView(NewChart("Difference from station 0"), this);
     for (QChartView* view : { m_volumeView, m_differenceView })
     {
         view->setRenderHint(QPainter::Antialiasing);
@@ -80,7 +80,7 @@ void qcfVolumeCharts::Update(const qcfProject* project)
     // New charts each time: replacing series and axes in place leaves
     // stale axes behind in Qt Charts.
     QChart* volumes = NewChart("Station volumes (mm³)");
-    QChart* differences = NewChart("Difference from station 1 (mm³)");
+    QChart* differences = NewChart("Difference from station 0 (mm³)");
 
     QStringList names;
     auto* volumeSet = new QBarSet("Volume");
@@ -99,7 +99,7 @@ void qcfVolumeCharts::Update(const qcfProject* project)
         {
             const double volume = stations[i]->Volume();
             const double difference = volume - first;
-            names << QString::number(i + 1);
+            names << QString::number(i);
             *volumeSet << volume;
             *differenceSet << difference;
             maxVolume = std::max(maxVolume, volume);

@@ -53,7 +53,7 @@ public:
 	// Standard views; the camera sits on the named side.
 	enum class StandardView { Front, Back, Left, Right, Top, Bottom, Isometric };
 	void SetStandardView(StandardView view);
-	// Selected stations take the volume of station 1.
+	// Selected stations take the volume of station 0.
 	void MatchVolume();
 	// Transfer type of the selected stations: false if no station is
 	// selected; mixed when they differ.

@@ -7,7 +7,7 @@ class QChart;
 class QChartView;
 
 // Two bar charts: the volume of each station, and each station's volume
-// difference from station 1.
+// difference from station 0.
 class qcfVolumeCharts : public QWidget
 {
 public:

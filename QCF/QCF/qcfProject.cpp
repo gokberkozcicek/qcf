@@ -33,7 +33,7 @@ std::shared_ptr<qcfStation> qcfProject::AddStation(std::shared_ptr<qcfStation> s
         }
 
         station->AddSection(cylinder);
-        station->SetName("Station " + std::to_string(m_stations.size() + 1));
+        station->SetName("Station " + std::to_string(m_stations.size()));
     }
 
     m_stations.push_back(station);
@@ -46,7 +46,7 @@ bool qcfProject::MatchVolumeToPrevious(qcfStation* station)
     const int index = IndexOf(station);
     if (index < 1)
         return false;
-    // Volume is kept through the stations: station 1 is the reference.
+    // Volume is kept through the stations: station 0 is the reference.
     const double target = m_stations[0]->Volume();
     if (target <= 0.0)
         return false;
@@ -117,7 +117,7 @@ std::shared_ptr<qcfStation> qcfProject::DuplicateStation(const qcfStation* stati
 
     std::shared_ptr<qcfStation> copy = station->Clone();
     // Next number after the highest "Station <n>".
-    int highest = static_cast<int>(m_stations.size());
+    int highest = static_cast<int>(m_stations.size()) - 1;
     for (const auto& other : m_stations)
     {
         const std::string& name = other->Name();

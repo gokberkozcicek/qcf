@@ -38,7 +38,7 @@ public:
     std::shared_ptr<qcfStation> AddStation(std::shared_ptr<qcfStation> station = nullptr);
     bool RemoveStation(const qcfStation* station);
     // Changes the height of the station's top work piece section that has
-    // one, so the station's volume (after the cut) equals station 1's.
+    // one, so the station's volume (after the cut) equals station 0's.
     // False if there is nothing to match or no such section.
     bool MatchVolumeToPrevious(qcfStation* station);
     // Inserts a copy of the station right after it; nullptr if the station
@@ -47,7 +47,9 @@ public:
     // 0-based position, -1 if the station is not in this project.
     int IndexOf(const qcfStation* station) const;
     // Station number shown to the user (1-based), 0 if not found.
-    int StationNumber(const qcfStation* station) const { return IndexOf(station) + 1; }
+    // Stations are numbered from 0 (station 0: the cut-off, the volume
+    // reference).
+    int StationNumber(const qcfStation* station) const { return IndexOf(station); }
 
     // The section a picked surface point belongs to. Punch and die sections
     // come first: on a cavity wall the point lies on the tool, and the

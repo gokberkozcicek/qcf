@@ -53,7 +53,7 @@ bool qcfStepExporter::Export(const qcfProject& project, const QString& fileName,
         {
             ++stationCount;
             const std::string stationName = station->Name().empty()
-                ? "Station " + std::to_string(stationCount) : station->Name();
+                ? "Station " + std::to_string(stationCount - 1) : station->Name();
             // One part per station: the work piece after the punch and die cut.
             if (station->Shape().IsNull())
                 continue;
