@@ -11,6 +11,7 @@ class qcfProject;
 class qcfCustomRenderer;
 class QComboBox;
 class QPushButton;
+class QToolButton;
 class QSlider;
 class QLabel;
 class QTimer;
@@ -41,6 +42,7 @@ private:
     QPushButton* m_play = nullptr;
     // One transfer back / on: From and To become the previous / next pair
     // of neighbouring stations.
+    QToolButton* m_sectionView = nullptr;   // parts cut in half (y < 0 removed)
     QPushButton* m_back = nullptr;
     QPushButton* m_next = nullptr;
     void StepPair(int delta);

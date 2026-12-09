@@ -9,6 +9,11 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QSlider>
+#include <QToolButton>
+#include "qcfIcons.h"
+#include <BRepAlgoAPI_Cut.hxx>
+#include <BRepPrimAPI_MakeBox.hxx>
+#include <Standard_Failure.hxx>
 #include <QSignalBlocker>
 #include <QStyle>
 #include <QTimer>
@@ -75,7 +80,24 @@ qcfTransitionWindow::qcfTransitionWindow(std::shared_ptr<qcfProject> project, QW
     connect(m_back, &QPushButton::clicked, this, [this]() { StepPair(-1); });
     connect(m_next, &QPushButton::clicked, this, [this]() { StepPair(1); });
 
+    // Section view: the parts cut in half along their axis, as in the
+    // main window.
+    m_sectionView = new QToolButton(this);
+    m_sectionView->setIcon(qcfIcons::SectionView());
+    m_sectionView->setIconSize(QSize(20, 20));
+    m_sectionView->setCheckable(true);
+    m_sectionView->setAutoRaise(true);
+    m_sectionView->setToolTip("Section View: show the parts cut in half");
+    connect(m_sectionView, &QToolButton::toggled, this, [this]()
+    {
+        const double t = m_time;
+        Rebuild();
+        SetTime(t);
+    });
+
     auto* controls = new QHBoxLayout;
+    controls->addWidget(m_sectionView);
+    controls->addSpacing(4);
     controls->addWidget(m_back);
     controls->addWidget(m_next);
     controls->addSpacing(8);
@@ -233,11 +255,39 @@ void qcfTransitionWindow::Rebuild()
                            transfer == qcfTransferType::Rotate });
     }
 
+    // Section view: the half towards the viewer (y < 0) removed. The part
+    // turns about the Y axis, so the cut stays facing the viewer.
+    auto shown = [this](const TopoDS_Shape& shape) -> TopoDS_Shape
+    {
+        if (!m_sectionView->isChecked() || shape.IsNull())
+            return shape;
+        Bnd_Box bounds;
+        BRepBndLib::Add(shape, bounds);
+        if (bounds.IsVoid())
+            return shape;
+        double x0, y0, z0, x1, y1, z1;
+        bounds.Get(x0, y0, z0, x1, y1, z1);
+        if (y0 >= 0.0)
+            return shape;
+        try
+        {
+            const TopoDS_Shape half = BRepPrimAPI_MakeBox(gp_Pnt(x0 - 1.0, y0 - 1.0, z0 - 1.0),
+                                                          gp_Pnt(x1 + 1.0, 0.0, z1 + 1.0)).Shape();
+            BRepAlgoAPI_Cut cut(shape, half);
+            if (cut.IsDone() && !cut.HasErrors())
+                return cut.Shape();
+        }
+        catch (const Standard_Failure&)
+        {
+        }
+        return shape;
+    };
+
     // Target: the "To" part, faint until the moving part arrives.
     if (!end->Shape().IsNull())
-        m_target = m_shapes->AddTopoDS_Shape(end->Shape());
+        m_target = m_shapes->AddTopoDS_Shape(shown(end->Shape()));
     if (!start->Shape().IsNull())
-        m_moving = m_shapes->AddTopoDS_Shape(start->Shape());
+        m_moving = m_shapes->AddTopoDS_Shape(shown(start->Shape()));
     for (const auto& actor : m_moving)
         actor->GetProperty()->SetColor(0.95, 0.62, 0.30); // warm: the travelling part
     if (!m_moving.empty())
