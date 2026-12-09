@@ -94,7 +94,15 @@ double qcfTippedConeSection::StartDiameter() const { return m_d1; }
 double qcfTippedConeSection::EndDiameter() const { return m_d2; }
 bool qcfTippedConeSection::SetDiameter(double d)
 {
-    return SetParameter("d1", d) && SetParameter("d2", d);
+    // Scale the whole section: D2 and L keep their ratio to D1.
+    if (!(d > 0.0))
+        return false;
+    const double scale = d / m_d1;
+    m_d1 = d;
+    m_d2 *= scale;
+    m_length *= scale;
+    CreateShape();
+    return true;
 }
 
 std::vector<qcfSectionHandle> qcfTippedConeSection::Handles() const

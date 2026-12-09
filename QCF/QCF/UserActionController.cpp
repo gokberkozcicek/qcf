@@ -89,7 +89,7 @@ void UserActionController::ShowContextMenu(QMenu& menu)
         {
             menu.addAction(m_addStationAction);
         }
-        else if (command == qcfCommandType::DuplicateStation)
+        else if (command == qcfCommandType::Duplicate)
         {
             menu.addAction(m_duplicateStationAction);
         }
@@ -258,7 +258,7 @@ void UserActionController::onAddStation()
 
 void UserActionController::onDuplicateStation()
 {
-    ExecuteOnSelection(qcfCommandType::DuplicateStation);
+    ExecuteOnSelection(qcfCommandType::Duplicate);
 }
 
 void UserActionController::AddStation()

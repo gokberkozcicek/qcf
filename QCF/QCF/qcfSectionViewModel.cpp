@@ -32,6 +32,18 @@ TopoDS_Shape qcfSectionViewModel::HighlightShape() const
 void qcfSectionViewModel::ExecuteCommand(qcfCommandType command, qcfViewItem* item)
 {
 	Q_UNUSED(item);
+	if (command == qcfCommandType::Duplicate)
+	{
+		// A copy right after this section, in the same stack.
+		auto station = m_station.lock();
+		std::shared_ptr<qcfSection> copy = qcfSectionFactory::Clone(*m_section);
+		if (!station || !copy || !parent())
+			return;
+		const int index = row() + 1;
+		station->InsertSection(copy, m_role, index);
+		parent()->insertRow(index, new qcfSectionViewModel(copy, station, m_role));
+		return;
+	}
 	if (command == qcfCommandType::DeleteItem)
 	{
 		if (auto station = m_station.lock())
@@ -42,7 +54,7 @@ void qcfSectionViewModel::ExecuteCommand(qcfCommandType command, qcfViewItem* it
 
 std::vector<qcfCommandType> qcfSectionViewModel::SupportedCommands()
 {
-	return std::vector<qcfCommandType>{qcfCommandType::DeleteItem};
+	return std::vector<qcfCommandType>{qcfCommandType::Duplicate, qcfCommandType::DeleteItem};
 }
 
 qcfPropertyList qcfSectionViewModel::Properties()

@@ -44,6 +44,8 @@ public:
     std::shared_ptr<qcfSection> AddSection(
         std::shared_ptr<qcfSection> section,
         qcfSectionRole role = qcfSectionRole::WorkPiece);
+    // Inserts a section into a stack at index (clamped to the end).
+    std::shared_ptr<qcfSection> InsertSection(std::shared_ptr<qcfSection> section, qcfSectionRole role, int index);
     // Moves the section to index within its own stack.
     bool MoveSection(const qcfSection* section, int index);
     // Stack order of a role, and the default (work piece and die bottom

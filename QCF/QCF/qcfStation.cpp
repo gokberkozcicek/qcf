@@ -37,6 +37,16 @@ std::shared_ptr<qcfSection> qcfStation::AddSection(std::shared_ptr<qcfSection> s
     return section;
 }
 
+std::shared_ptr<qcfSection> qcfStation::InsertSection(std::shared_ptr<qcfSection> section, qcfSectionRole role, int index)
+{
+    if (!section)
+        return section;
+    auto& list = List(role);
+    index = std::clamp(index, 0, static_cast<int>(list.size()));
+    list.insert(list.begin() + index, section);
+    return section;
+}
+
 bool qcfStation::MoveSection(const qcfSection* section, int index)
 {
     for (auto* list : { &m_sections, &m_punch, &m_die })

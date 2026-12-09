@@ -130,6 +130,8 @@ private:
     void UpdateModified();
     // Moves a station or section item (and its model object) to newRow.
     bool MoveRow(QStandardItem* item, int newRow);
+    // Moves or copies a section item into the stack of targetGroup at row.
+    bool MoveSectionTo(QStandardItem* item, QStandardItem* targetGroup, int row, bool copy);
     void OnHandlePressed(int index);
     void OnHandleDragged(int index, double offset);
     void OnHandleReleased(int index);

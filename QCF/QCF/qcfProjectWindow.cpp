@@ -1,4 +1,6 @@
 #include "qcfProjectWindow.h"
+#include "qcfSectionFactory.h"
+#include "qcfSectionGroupViewModel.h"
 
 #include <QDockWidget>
 #include <QHeaderView>
@@ -352,6 +354,53 @@ bool qcfProjectWindow::MoveRow(QStandardItem* item, int newRow)
     const QModelIndex index = row.first()->index();
     projectTree->expandRecursively(index);
     projectTree->selectionModel()->setCurrentIndex(index,
+        QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
+
+    m_userActionController->UpdateGeometry(false);
+    ShowProperties();
+    emit selectionStateChanged();
+    return true;
+}
+
+bool qcfProjectWindow::MoveSectionTo(QStandardItem* item, QStandardItem* targetGroup, int row, bool copy)
+{
+    auto* sectionItem = dynamic_cast<qcfSectionViewModel*>(item);
+    auto* group = dynamic_cast<qcfSectionGroupViewModel*>(targetGroup);
+    if (!sectionItem || !group || !sectionItem->Section() || !sectionItem->parent())
+        return false;
+    std::shared_ptr<qcfStation> from = sectionItem->Station();
+    std::shared_ptr<qcfStation> to = group->Station();
+    if (!from || !to)
+        return false;
+
+    std::shared_ptr<qcfSection> section = sectionItem->Section();
+    QStandardItem* sourceParent = sectionItem->parent();
+    const int sourceRow = sectionItem->row();
+    if (copy)
+    {
+        section = qcfSectionFactory::Clone(*section);
+        if (!section)
+            return false;
+    }
+    else
+    {
+        // Same stack, row after the source: one less once it is out.
+        if (sourceParent == targetGroup && row > sourceRow)
+            --row;
+        from->RemoveSection(section.get());
+    }
+
+    // The model first; the tree follows (a new item: it knows its
+    // station and stack).
+    projectTree->selectionModel()->clearSelection();
+    to->InsertSection(section, group->Role(), row);
+    if (!copy)
+        qDeleteAll(sourceParent->takeRow(sourceRow));
+    row = std::clamp(row, 0, targetGroup->rowCount());
+    auto* newItem = new qcfSectionViewModel(section, to, group->Role());
+    targetGroup->insertRow(row, newItem);
+    projectTree->expand(targetGroup->index());
+    projectTree->selectionModel()->setCurrentIndex(newItem->index(),
         QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
 
     m_userActionController->UpdateGeometry(false);
@@ -823,14 +872,19 @@ void qcfProjectWindow::SetProject(
 
     // Drag and drop in the tree: the view reports, the window moves.
     connect(projectTree, &qcfProjectTreeView::moveRequested, this,
-        [this](const QModelIndex& source, int insertRow)
+        [this](const QModelIndex& source, const QModelIndex& targetParent, int insertRow, bool copy)
         {
             QStandardItem* item = m_treeModel->itemFromIndex(source);
-            if (!item)
+            QStandardItem* target = m_treeModel->itemFromIndex(targetParent);
+            if (!item || !target)
                 return;
-            // insertRow counts the source itself while it is still there.
-            const int newRow = insertRow > source.row() ? insertRow - 1 : insertRow;
-            MoveRow(item, newRow);
+            if (!copy && target == item->parent())
+            {
+                // Within its own list; insertRow counts the source itself.
+                MoveRow(item, insertRow > source.row() ? insertRow - 1 : insertRow);
+                return;
+            }
+            MoveSectionTo(item, target, insertRow, copy);
         });
 
     auto* selectionModel =

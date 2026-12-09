@@ -14,6 +14,7 @@ public:
     ~qcfSectionGroupViewModel() override;
 
     qcfSectionRole Role() const { return m_role; }
+    std::shared_ptr<qcfStation> Station() const { return m_station.lock(); }
     std::vector<qcfCommandType> SupportedCommands() override;
     void ExecuteCommand(qcfCommandType command, qcfViewItem* item) override;
     qcfPropertyList Properties() override;

@@ -31,8 +31,8 @@ protected:
     bool ApplyParameter(const std::string& key, double value) override;
 
 private:
-    double m_d1 = 10;
-    double m_d2 = 8;
-    double m_length = 6;
-    double m_tipAngle = 90;   // included angle at the tip, degrees
+    double m_d1 = 10.15;
+    double m_d2 = 9.0;
+    double m_length = 1.0;
+    double m_tipAngle = 170;  // included angle at the tip, degrees
 };
