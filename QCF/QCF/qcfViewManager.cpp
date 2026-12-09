@@ -6,6 +6,7 @@
 #include <vtkProperty.h>
 #include <vtkCamera.h>
 #include <vtkPropPicker.h>
+#include <vtkCellPicker.h>
 #include <vtkPropCollection.h>
 #include <vtkCubeSource.h>
 #include <vtkSphereSource.h>
@@ -312,8 +313,8 @@ bool qcfViewManager::ShowVolumes() const
 
 bool qcfViewManager::HasGeometryAt(int x, int y) const
 {
-    auto picker = vtkSmartPointer<vtkPropPicker>::New();
-    return picker->Pick(x, y, 0.0, m_baseRenderer) != 0;
+    double point[3];
+    return PickPoint(x, y, point);
 }
 
 void qcfViewManager::ZoomFit()
@@ -324,8 +325,13 @@ void qcfViewManager::ZoomFit()
 
 bool qcfViewManager::PickPoint(int x, int y, double point[3]) const
 {
-    auto picker = vtkSmartPointer<vtkPropPicker>::New();
-    if (!picker->Pick(x, y, 0.0, m_baseRenderer))
+    // A ray cast against the part meshes. (The prop picker took the point
+    // from the depth buffer, which the overlay layers - highlight,
+    // annotations - share: in section view it often gave a point in front
+    // of the part, and nothing was selected.)
+    auto picker = vtkSmartPointer<vtkCellPicker>::New();
+    picker->SetTolerance(0.0005);
+    if (!picker->Pick(x, y, 0.0, m_baseRenderer) || !picker->GetActor())
         return false;
     picker->GetPickPosition(point);
     return true;

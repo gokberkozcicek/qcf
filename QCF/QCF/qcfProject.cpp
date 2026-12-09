@@ -267,5 +267,28 @@ std::shared_ptr<qcfSection> qcfProject::SectionAt(const gp_Pnt& point, double to
                 return section;
         }
     }
-    return nullptr;
+
+    // Nothing within the tolerance (a coarse facet of a curved face, a
+    // cut face in section view): the nearest work piece section, if near.
+    std::shared_ptr<qcfSection> nearest;
+    double best = 10.0 * tolerance;
+    for (const auto& section : station->Sections(qcfSectionRole::WorkPiece))
+    {
+        const TopoDS_Shape& shape = section->Geometry()->GetShape();
+        if (shape.IsNull())
+            continue;
+        try
+        {
+            BRepExtrema_DistShapeShape distance(BRepBuilderAPI_MakeVertex(point).Vertex(), shape);
+            if (distance.IsDone() && distance.Value() < best)
+            {
+                best = distance.Value();
+                nearest = section;
+            }
+        }
+        catch (const Standard_Failure&)
+        {
+        }
+    }
+    return nearest;
 }
