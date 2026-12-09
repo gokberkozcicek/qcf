@@ -137,8 +137,9 @@ namespace
 void qcfSectionEnds::AppendParameters(std::vector<qcfSectionParameter>& parameters,
                                       const qcfSectionEnd& bottom, const qcfSectionEnd& top)
 {
-    Append(parameters, bottom, "bottom", "Bottom end");
+    // Top first: the property grid lists the groups top to bottom.
     Append(parameters, top, "top", "Top end");
+    Append(parameters, bottom, "bottom", "Bottom end");
 }
 
 bool qcfSectionEnds::Apply(const std::string& key, double value, qcfSectionEnd& bottom, qcfSectionEnd& top,
