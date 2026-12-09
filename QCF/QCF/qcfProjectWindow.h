@@ -140,6 +140,10 @@ private:
     bool MoveRow(QStandardItem* item, int newRow);
     // Moves or copies a section item into the stack of targetGroup at row.
     bool MoveSectionTo(QStandardItem* item, QStandardItem* targetGroup, int row, bool copy);
+    // Several stations, or several sections, dropped together: moved (or
+    // the sections copied) to insertRow of target, keeping their order;
+    // one redraw, one undo step.
+    void DropItems(const QList<QStandardItem*>& items, QStandardItem* target, int insertRow, bool copy);
     void OnHandlePressed(int index);
     void OnHandleDragged(int index, double offset);
     void OnHandleReleased(int index);

@@ -6,6 +6,8 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPersistentModelIndex>
+#include <QList>
+#include <algorithm>
 #include <QTreeView>
 
 // Project tree. Stations can be dragged to another place in the station
@@ -37,9 +39,11 @@ public:
     }
 
 signals:
-    // Move (or copy) source to row insertRow of targetParent; the row is
-    // counted while the source is still in place.
-    void moveRequested(const QModelIndex& source, const QModelIndex& targetParent, int insertRow, bool copy);
+    // Move (or copy) the sources (the dragged item and the other selected
+    // items like it, in tree order) to row insertRow of targetParent; the
+    // row is counted while the sources are still in place.
+    void moveRequested(const QList<QPersistentModelIndex>& sources, const QModelIndex& targetParent,
+                       int insertRow, bool copy);
 
 protected:
     // Right click only adjusts the selection. The menu itself comes from
@@ -69,6 +73,19 @@ protected:
         if (!IsMovable(source))
             return;
         m_dragSource = QPersistentModelIndex(source);
+        // The other selected stations (or sections) go along.
+        m_dragSources.clear();
+        const int depth = Depth(source);
+        QModelIndexList selected = selectionModel() ? selectionModel()->selectedRows() : QModelIndexList();
+        if (!selected.contains(source))
+            selected = { source };
+        for (const QModelIndex& index : selected)
+            if (Depth(index) == depth)
+                m_dragSources << QPersistentModelIndex(index);
+        std::sort(m_dragSources.begin(), m_dragSources.end(), [](const QPersistentModelIndex& a, const QPersistentModelIndex& b)
+        {
+            return TreeOrder(a) < TreeOrder(b);
+        });
         auto* drag = new QDrag(this);
         auto* mime = new QMimeData;
         mime->setData(MimeType(), QByteArray());
@@ -76,6 +93,7 @@ protected:
         // The model is changed in moveRequested, never by the drag itself.
         drag->exec(Qt::MoveAction | Qt::CopyAction, Qt::MoveAction);
         m_dragSource = QPersistentModelIndex();
+        m_dragSources.clear();
         m_indicator = QRect();
         viewport()->update();
     }
@@ -125,7 +143,8 @@ protected:
         event->setDropAction(Qt::IgnoreAction);
         event->accept();
         if (ok)
-            emit moveRequested(source, parent, row, copy);
+            emit moveRequested(m_dragSources.isEmpty() ? QList<QPersistentModelIndex>{ QPersistentModelIndex(source) } : m_dragSources,
+                               parent, row, copy);
     }
 
     void paintEvent(QPaintEvent* event) override
@@ -140,6 +159,15 @@ protected:
 
 private:
     static QString MimeType() { return QStringLiteral("application/x-qcf-tree-move"); }
+
+    // Rows from the root down: sorts items in the order the tree shows them.
+    static QList<int> TreeOrder(const QModelIndex& index)
+    {
+        QList<int> rows;
+        for (QModelIndex i = index; i.isValid(); i = i.parent())
+            rows.prepend(i.row());
+        return rows;
+    }
 
     static int Depth(const QModelIndex& index)
     {
@@ -186,7 +214,7 @@ private:
                 const QRect rect = visualRect(target);
                 m_indicator = QRect(QPoint(rect.left() + indentation(), rect.bottom()),
                                     QPoint(viewport()->width(), rect.bottom()));
-                return copy || parent != source.parent() || row - 1 != source.row();
+                return copy || m_dragSources.size() > 1 || parent != source.parent() || row - 1 != source.row();
             }
             if (depth != 3)
                 return false;
@@ -196,7 +224,8 @@ private:
         const QRect rect = visualRect(target);
         const bool below = pos.y() > rect.center().y();
         row = target.row() + (below ? 1 : 0);
-        if (!copy && parent == source.parent() && (row == source.row() || row == source.row() + 1))
+        if (!copy && m_dragSources.size() <= 1 && parent == source.parent() &&
+            (row == source.row() || row == source.row() + 1))
             return false;   // stays where it is
         const int y = below ? rect.bottom() : rect.top();
         m_indicator = QRect(QPoint(rect.left(), y), QPoint(viewport()->width(), y));
@@ -204,5 +233,6 @@ private:
     }
 
     QPersistentModelIndex m_dragSource;
+    QList<QPersistentModelIndex> m_dragSources;
     QRect m_indicator;
 };

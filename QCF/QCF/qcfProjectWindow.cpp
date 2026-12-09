@@ -436,6 +436,110 @@ bool qcfProjectWindow::MoveSectionTo(QStandardItem* item, QStandardItem* targetG
     return true;
 }
 
+void qcfProjectWindow::DropItems(const QList<QStandardItem*>& items, QStandardItem* target, int insertRow, bool copy)
+{
+    projectTree->selectionModel()->clearSelection();
+    QList<QStandardItem*> placed;
+
+    if (dynamic_cast<qcfStationViewModel*>(items.first()))
+    {
+        // Stations: taken out and put back together at the drop place.
+        std::vector<std::shared_ptr<qcfStation>> stations;
+        int before = 0;   // dragged stations above the drop place
+        for (QStandardItem* item : items)
+        {
+            auto* stationItem = dynamic_cast<qcfStationViewModel*>(item);
+            if (!stationItem || item->parent() != target)
+                return;
+            stations.push_back(stationItem->Station());
+            before += item->row() < insertRow ? 1 : 0;
+        }
+        const int start = insertRow - before;
+        QList<int> oldRows;
+        for (QStandardItem* item : items)
+            oldRows << item->row();
+        std::sort(oldRows.begin(), oldRows.end(), std::greater<int>());
+        std::vector<QList<QStandardItem*>> taken;
+        for (int row : oldRows)
+            taken.push_back(target->takeRow(row));
+        std::reverse(taken.begin(), taken.end());   // tree order again
+        // The model: the final order (the others, with the dragged block
+        // at start), then each station to its index in turn.
+        std::vector<std::shared_ptr<qcfStation>> order;
+        for (const auto& station : m_project->Stations())
+            if (std::find(stations.begin(), stations.end(), station) == stations.end())
+                order.push_back(station);
+        order.insert(order.begin() + std::clamp(start, 0, static_cast<int>(order.size())), stations.begin(), stations.end());
+        for (size_t i = 0; i < order.size(); ++i)
+            m_project->MoveStation(order[i].get(), static_cast<int>(i));
+        for (size_t i = 0; i < taken.size(); ++i)
+        {
+            target->insertRow(start + static_cast<int>(i), taken[i]);
+            placed << taken[i].first();
+        }
+    }
+    else
+    {
+        auto* group = dynamic_cast<qcfSectionGroupViewModel*>(target);
+        std::shared_ptr<qcfStation> to = group ? group->Station() : nullptr;
+        if (!to)
+            return;
+        struct Source { std::shared_ptr<qcfSection> section; std::shared_ptr<qcfStation> station; QStandardItem* parent; int row; };
+        std::vector<Source> sources;
+        int before = 0;
+        for (QStandardItem* item : items)
+        {
+            auto* sectionItem = dynamic_cast<qcfSectionViewModel*>(item);
+            if (!sectionItem || !sectionItem->Section() || !sectionItem->Station() || !item->parent())
+                return;
+            sources.push_back({ sectionItem->Section(), sectionItem->Station(), item->parent(), item->row() });
+            before += (!copy && item->parent() == target && item->row() < insertRow) ? 1 : 0;
+        }
+        int row = insertRow - before;
+        if (!copy)
+        {
+            // Out of their stacks, bottom rows first so the others stay put.
+            std::vector<Source> byRow = sources;
+            std::sort(byRow.begin(), byRow.end(), [](const Source& a, const Source& b)
+            {
+                return a.parent != b.parent ? a.parent < b.parent : a.row > b.row;
+            });
+            for (const Source& s : byRow)
+            {
+                s.station->RemoveSection(s.section.get());
+                qDeleteAll(s.parent->takeRow(s.row));
+            }
+        }
+        row = std::clamp(row, 0, target->rowCount());
+        for (const Source& s : sources)
+        {
+            std::shared_ptr<qcfSection> section = copy ? qcfSectionFactory::Clone(*s.section) : s.section;
+            if (!section)
+                continue;
+            to->InsertSection(section, group->Role(), row);
+            auto* newItem = new qcfSectionViewModel(section, to, group->Role());
+            target->insertRow(row, newItem);
+            placed << newItem;
+            ++row;
+        }
+        projectTree->expand(target->index());
+    }
+
+    // The moved (or new) items are the selection.
+    for (QStandardItem* item : placed)
+    {
+        projectTree->expandRecursively(item->index());
+        projectTree->selectionModel()->select(item->index(),
+            QItemSelectionModel::Select | QItemSelectionModel::Rows);
+    }
+    if (!placed.isEmpty())
+        projectTree->selectionModel()->setCurrentIndex(placed.first()->index(), QItemSelectionModel::NoUpdate);
+
+    m_userActionController->UpdateGeometry(false);
+    ShowProperties();
+    emit selectionStateChanged();
+}
+
 void qcfProjectWindow::SetSelectedTransfer(qcfTransferType transfer)
 {
     bool changed = false;
@@ -915,12 +1019,22 @@ void qcfProjectWindow::SetProject(
 
     // Drag and drop in the tree: the view reports, the window moves.
     connect(projectTree, &qcfProjectTreeView::moveRequested, this,
-        [this](const QModelIndex& source, const QModelIndex& targetParent, int insertRow, bool copy)
+        [this](const QList<QPersistentModelIndex>& sources, const QModelIndex& targetParent, int insertRow, bool copy)
         {
-            QStandardItem* item = m_treeModel->itemFromIndex(source);
             QStandardItem* target = m_treeModel->itemFromIndex(targetParent);
-            if (!item || !target)
+            QList<QStandardItem*> items;
+            for (const QPersistentModelIndex& index : sources)
+                if (QStandardItem* item = index.isValid() ? m_treeModel->itemFromIndex(index) : nullptr)
+                    items << item;
+            if (items.isEmpty() || !target)
                 return;
+            if (items.size() > 1)
+            {
+                DropItems(items, target, insertRow, copy);
+                return;
+            }
+            QStandardItem* item = items.first();
+            const QModelIndex source = item->index();
             if (!copy && target == item->parent())
             {
                 // Within its own list; insertRow counts the source itself.
