@@ -40,7 +40,7 @@ qcfMainWindow::qcfMainWindow(QWidget* parent)
 {
     resize(1400, 900);
 
-    setWindowTitle("Quick Cold Forging");
+    setWindowTitle("QCF - Quick Cold Forging");
 
     // The ribbon follows in Initialize(), after the window is shown.
     createStatusBar();
