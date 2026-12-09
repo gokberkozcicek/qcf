@@ -26,6 +26,8 @@ public:
     // The slow part of start-up (the ribbon), run once the window is on
     // screen so the status bar can show the progress.
     void Initialize();
+    // Opens a project file (or shows its tab when it is open already).
+    void OpenProjectFile(const QString& fileName);
 
 private:
     // Ribbon (TabToolbar) in place of a menu bar and tool bar.

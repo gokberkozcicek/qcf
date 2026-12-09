@@ -627,7 +627,11 @@ void qcfMainWindow::openProject()
 
     if (fileName.isEmpty())
         return;
+    OpenProjectFile(fileName);
+}
 
+void qcfMainWindow::OpenProjectFile(const QString& fileName)
+{
     // Already open: show that tab.
     for (int i = 0; i < projectTabs->count(); ++i)
     {

@@ -1,3 +1,4 @@
+#include <QFileInfo>
 #include <QtWidgets/QApplication>
 #include "qcfMainWindow.h"
 #include "qcfIoCheck.h"
@@ -53,5 +54,9 @@ int main(int argc, char *argv[])
     window.show();
     // The rest of start-up with its progress in the status bar.
     window.Initialize();
+    // A project file given on the command line (double click on a .qcf).
+    for (int i = 1; i < arguments.size(); ++i)
+        if (arguments[i].endsWith(".qcf", Qt::CaseInsensitive) && QFileInfo::exists(arguments[i]))
+            window.OpenProjectFile(arguments[i]);
     return app.exec();
 }
