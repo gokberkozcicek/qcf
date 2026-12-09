@@ -1,4 +1,5 @@
 #include "qcfTransitionWindow.h"
+#include "qcfQuickTourDialog.h"
 #include "qcfStepExporter.h"
 #include <QCloseEvent>
 #include "qcfAboutDialog.h"
@@ -518,6 +519,15 @@ void qcfMainWindow::createRibbon()
         dialog.exec();
     });
     helpGroup->AddAction(QToolButton::DelayedPopup, aboutAction);
+
+    QAction* tourAction = createAction(st->standardIcon(QStyle::SP_DialogHelpButton), "Quick Tour",
+        "How to use the project tree, the 3D view and the keyboard");
+    connect(tourAction, &QAction::triggered, this, [this]()
+    {
+        qcfQuickTourDialog dialog(this);
+        dialog.exec();
+    });
+    helpGroup->AddAction(QToolButton::DelayedPopup, tourAction);
 
     // Keyboard only: switch project tabs.
     QAction* nextProjectAction = createAction(QIcon(), "Next Project", QString(),

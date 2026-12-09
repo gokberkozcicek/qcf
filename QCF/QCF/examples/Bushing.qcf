@@ -1,0 +1,330 @@
+{
+    "distanceBetweenStations": 50,
+    "format": "qcf",
+    "name": "Bushing",
+    "savedWith": "QCF 1.3",
+    "stations": [
+        {
+            "die": [],
+            "dieOrder": "bottomUp",
+            "name": "Station 0",
+            "punch": [],
+            "punchOrder": "topDown",
+            "sections": [
+                {
+                    "name": "Cylinder",
+                    "parameters": {
+                        "bottomFillet": 0,
+                        "bottomTaper": 0,
+                        "diameter": 19.75,
+                        "height": 39.16904883745047,
+                        "overlap": 0,
+                        "topFillet": 0,
+                        "topTaper": 0
+                    },
+                    "type": "cylinder"
+                }
+            ],
+            "sectionsOrder": "bottomUp",
+            "transfer": "direct"
+        },
+        {
+            "die": [
+                {
+                    "name": "Pointed cone",
+                    "parameters": {
+                        "angle": 178,
+                        "diameter": 19.8,
+                        "overlap": 0
+                    },
+                    "type": "pointedCone"
+                }
+            ],
+            "dieOrder": "bottomUp",
+            "name": "Station 1",
+            "punch": [
+                {
+                    "name": "Pointed cone",
+                    "parameters": {
+                        "angle": 176,
+                        "diameter": 19.8,
+                        "overlap": 0
+                    },
+                    "type": "pointedCone"
+                }
+            ],
+            "punchOrder": "topDown",
+            "sections": [
+                {
+                    "name": "Cylinder",
+                    "parameters": {
+                        "bottomFillet": 1,
+                        "bottomFilletRadius": 6,
+                        "bottomTaper": 0,
+                        "diameter": 19.8,
+                        "height": 40.84,
+                        "overlap": 0,
+                        "topFillet": 0,
+                        "topTaper": 0
+                    },
+                    "type": "cylinder"
+                }
+            ],
+            "sectionsOrder": "bottomUp",
+            "transfer": "rotate"
+        },
+        {
+            "die": [
+                {
+                    "name": "Pointed cone",
+                    "parameters": {
+                        "angle": 178,
+                        "diameter": 19.8,
+                        "overlap": 0
+                    },
+                    "type": "pointedCone"
+                }
+            ],
+            "dieOrder": "bottomUp",
+            "name": "Station 2",
+            "punch": [
+                {
+                    "name": "Cone with tip",
+                    "parameters": {
+                        "d1": 19.85,
+                        "d2": 12.19,
+                        "length": 1,
+                        "overlap": 0,
+                        "tipAngle": 170
+                    },
+                    "type": "tippedCone"
+                }
+            ],
+            "punchOrder": "topDown",
+            "sections": [
+                {
+                    "name": "Cylinder",
+                    "parameters": {
+                        "bottomFillet": 1,
+                        "bottomFilletRadius": 6,
+                        "bottomTaper": 0,
+                        "diameter": 19.85,
+                        "height": 40.85275762591736,
+                        "overlap": 0,
+                        "topFillet": 0,
+                        "topTaper": 0
+                    },
+                    "type": "cylinder"
+                }
+            ],
+            "sectionsOrder": "bottomUp",
+            "transfer": "direct"
+        },
+        {
+            "die": [
+                {
+                    "name": "Cone with tip",
+                    "parameters": {
+                        "d1": 15,
+                        "d2": 10.3,
+                        "length": 2,
+                        "overlap": 0,
+                        "tipAngle": 170
+                    },
+                    "type": "tippedCone"
+                }
+            ],
+            "dieOrder": "bottomUp",
+            "name": "Station 3",
+            "punch": [
+                {
+                    "name": "Cylinder",
+                    "parameters": {
+                        "bottomFillet": 0,
+                        "bottomTaper": 0,
+                        "diameter": 10.15,
+                        "height": 23,
+                        "overlap": 0,
+                        "topFillet": 0,
+                        "topTaper": 0
+                    },
+                    "type": "cylinder"
+                },
+                {
+                    "name": "Pointed cone",
+                    "parameters": {
+                        "angle": 170,
+                        "diameter": 10,
+                        "overlap": 0
+                    },
+                    "type": "pointedCone"
+                }
+            ],
+            "punchOrder": "topDown",
+            "sections": [
+                {
+                    "name": "Cylinder",
+                    "parameters": {
+                        "bottomFillet": 0,
+                        "bottomTaper": 0,
+                        "diameter": 19.9,
+                        "height": 45.458792101757865,
+                        "overlap": 0,
+                        "topFillet": 0,
+                        "topTaper": 0
+                    },
+                    "type": "cylinder"
+                }
+            ],
+            "sectionsOrder": "bottomUp",
+            "transfer": "rotate"
+        },
+        {
+            "die": [
+                {
+                    "name": "Cylinder",
+                    "parameters": {
+                        "bottomFillet": 0,
+                        "bottomTaper": 0,
+                        "diameter": 10.1,
+                        "height": 23,
+                        "overlap": 0,
+                        "topFillet": 0,
+                        "topTaper": 0
+                    },
+                    "type": "cylinder"
+                },
+                {
+                    "name": "Pointed cone",
+                    "parameters": {
+                        "angle": 170,
+                        "diameter": 10,
+                        "overlap": 0
+                    },
+                    "type": "pointedCone"
+                }
+            ],
+            "dieOrder": "bottomUp",
+            "name": "Station 4",
+            "punch": [
+                {
+                    "name": "Cylinder",
+                    "parameters": {
+                        "bottomFillet": 0,
+                        "bottomTaper": 0,
+                        "diameter": 10.1,
+                        "height": 23,
+                        "overlap": 0,
+                        "topFillet": 0,
+                        "topTaper": 0
+                    },
+                    "type": "cylinder"
+                },
+                {
+                    "name": "Pointed cone",
+                    "parameters": {
+                        "angle": 170,
+                        "diameter": 10,
+                        "overlap": 0
+                    },
+                    "type": "pointedCone"
+                }
+            ],
+            "punchOrder": "topDown",
+            "sections": [
+                {
+                    "name": "Cylinder",
+                    "parameters": {
+                        "bottomFillet": 0,
+                        "bottomTaper": 0,
+                        "diameter": 20,
+                        "height": 50,
+                        "overlap": 0,
+                        "topFillet": 0,
+                        "topTaper": 0
+                    },
+                    "type": "cylinder"
+                }
+            ],
+            "sectionsOrder": "bottomUp",
+            "transfer": "direct"
+        },
+        {
+            "die": [],
+            "dieOrder": "bottomUp",
+            "name": "Station 5",
+            "punch": [
+                {
+                    "name": "Cylinder",
+                    "parameters": {
+                        "bottomFillet": 0,
+                        "bottomTaper": 0,
+                        "diameter": 10.05,
+                        "height": 79.18,
+                        "overlap": 0,
+                        "topFillet": 0,
+                        "topTaper": 0
+                    },
+                    "type": "cylinder"
+                }
+            ],
+            "punchOrder": "topDown",
+            "sections": [
+                {
+                    "name": "Cylinder",
+                    "parameters": {
+                        "bottomFillet": 0,
+                        "bottomTaper": 0,
+                        "diameter": 20,
+                        "height": 50,
+                        "overlap": 0,
+                        "topFillet": 0,
+                        "topTaper": 0
+                    },
+                    "type": "cylinder"
+                }
+            ],
+            "sectionsOrder": "bottomUp",
+            "transfer": "direct"
+        },
+        {
+            "die": [],
+            "dieOrder": "bottomUp",
+            "name": "Station 6",
+            "punch": [
+                {
+                    "name": "Cylinder",
+                    "parameters": {
+                        "bottomFillet": 0,
+                        "bottomTaper": 0,
+                        "diameter": 10,
+                        "height": 88.17,
+                        "overlap": 0,
+                        "topFillet": 0,
+                        "topTaper": 0
+                    },
+                    "type": "cylinder"
+                }
+            ],
+            "punchOrder": "topDown",
+            "sections": [
+                {
+                    "name": "Cylinder",
+                    "parameters": {
+                        "bottomFillet": 0,
+                        "bottomTaper": 0,
+                        "diameter": 20,
+                        "height": 49.83291666666665,
+                        "overlap": 0,
+                        "topFillet": 0,
+                        "topTaper": 0
+                    },
+                    "type": "cylinder"
+                }
+            ],
+            "sectionsOrder": "bottomUp",
+            "transfer": "direct"
+        }
+    ],
+    "version": 4
+}
