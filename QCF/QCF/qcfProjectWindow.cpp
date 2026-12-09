@@ -550,19 +550,27 @@ void qcfProjectWindow::ShowProperties()
     m_propertyManager->clear();
     m_propertyKeys.clear();
     m_propertyIndex = QPersistentModelIndex();
+    m_propertyIndexes.clear();
 
     const auto& selected = m_userActionController->GetSelectedItems();
-    qcfViewItem* item = selected.size() == 1 ? selected.front() : nullptr;
-    if (!item)
+    if (selected.empty())
     {
         m_propertyUpdating = false;
         return;
     }
-    m_propertyIndex = QPersistentModelIndex(item->index());
+    if (selected.size() == 1)
+        m_propertyIndex = QPersistentModelIndex(selected.front()->index());
+    else
+        for (qcfViewItem* item : selected)
+            if (item)
+                m_propertyIndexes << QPersistentModelIndex(item->index());
+
+    std::set<std::string> mixed;
+    const qcfPropertyList rows = PropertyRows(mixed);
 
     // Groups keep the order in which the item lists them.
     std::vector<std::pair<QString, QtProperty*>> groups;
-    for (const qcfProperty& row : item->Properties())
+    for (const qcfProperty& row : rows)
     {
         QtProperty* group = nullptr;
         for (const auto& entry : groups)
@@ -609,6 +617,15 @@ void qcfProjectWindow::ShowProperties()
 
         // This QtPropertyBrowser build has no "readOnly" attribute.
         property->setEnabled(row.editable);
+        if (mixed.count(row.key))
+        {
+            // The selected items differ here: the first one's value is
+            // shown, an edit sets all of them.
+            property->setPropertyName(row.name + QString::fromUtf8("  \xE2\x89\xA0"));
+            property->setToolTip("The selected items have different values; a new value is set on all of them.");
+            if (!row.editable)
+                property->setValue(QString::fromUtf8("\xE2\x80\x94"));
+        }
         m_propertyKeys[property] = row.key;
         group->addSubProperty(property);
     }
@@ -619,8 +636,76 @@ void qcfProjectWindow::ShowProperties()
     m_propertyUpdating = false;
 }
 
+std::vector<qcfViewItem*> qcfProjectWindow::PropertyItems() const
+{
+    std::vector<qcfViewItem*> items;
+    if (!m_treeModel)
+        return items;
+    if (qcfViewItem* item = PropertyItem())
+        items.push_back(item);
+    for (const QPersistentModelIndex& index : m_propertyIndexes)
+    {
+        if (!index.isValid())
+            continue;
+        if (auto* item = dynamic_cast<qcfViewItem*>(m_treeModel->itemFromIndex(index)))
+            items.push_back(item);
+    }
+    return items;
+}
+
+qcfPropertyList qcfProjectWindow::PropertyRows(std::set<std::string>& mixed) const
+{
+    mixed.clear();
+    const std::vector<qcfViewItem*> items = PropertyItems();
+    if (items.empty())
+        return {};
+    qcfPropertyList rows = items.front()->Properties();
+    if (items.size() == 1)
+        return rows;
+
+    // Several items: the rows every item has (same key, label and kind);
+    // names stay per item.
+    std::vector<qcfPropertyList> others;
+    for (size_t i = 1; i < items.size(); ++i)
+        others.push_back(items[i]->Properties());
+    qcfPropertyList common;
+    for (const qcfProperty& row : rows)
+    {
+        if (row.key == "name")
+            continue;
+        bool everywhere = true;
+        bool same = true;
+        for (const qcfPropertyList& list : others)
+        {
+            const auto it = std::find_if(list.begin(), list.end(), [&row](const qcfProperty& other)
+            {
+                return other.key == row.key && other.name == row.name && other.choices == row.choices &&
+                       other.editable == row.editable && other.value.typeId() == row.value.typeId();
+            });
+            if (it == list.end())
+            {
+                everywhere = false;
+                break;
+            }
+            same = same && it->value == row.value;
+        }
+        if (!everywhere)
+            continue;
+        if (!same)
+            mixed.insert(row.key);
+        common.push_back(row);
+    }
+    return common;
+}
+
 void qcfProjectWindow::RefreshPropertyValues()
 {
+    // Several items: the common rows may change with any edit.
+    if (!m_propertyIndexes.isEmpty())
+    {
+        ShowProperties();
+        return;
+    }
     qcfViewItem* item = PropertyItem();
     if (!item)
     {
@@ -675,11 +760,15 @@ void qcfProjectWindow::onPropertyValueChanged(QtProperty* property, const QVaria
         return;
 
     const auto it = m_propertyKeys.find(property);
-    qcfViewItem* item = PropertyItem();
-    if (it == m_propertyKeys.end() || !item)
+    const std::vector<qcfViewItem*> items = PropertyItems();
+    if (it == m_propertyKeys.end() || items.empty())
         return;
 
-    if (item->SetProperty(it->second, value))
+    // One redraw (and one undo step) for all the items.
+    bool changed = false;
+    for (qcfViewItem* item : items)
+        changed = item->SetProperty(it->second, value) || changed;
+    if (changed)
     {
         // Keep the camera where the user put it while editing.
         m_userActionController->UpdateGeometry(false);

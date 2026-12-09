@@ -1,4 +1,5 @@
 #pragma once
+#include <set>
 
 #include <QMainWindow>
 #include "qcfProjectViewModel.h"
@@ -102,6 +103,13 @@ private:
     QtVariantEditorFactory* m_propertyFactory = nullptr;
     std::map<QtProperty*, std::string> m_propertyKeys;
     QPersistentModelIndex m_propertyIndex;
+    // Several items selected: the grid shows their common rows and an edit
+    // goes to all of them.
+    QList<QPersistentModelIndex> m_propertyIndexes;
+    // The rows shown for the current selection (one item or the common
+    // rows of several); mixed lists keys whose values differ.
+    qcfPropertyList PropertyRows(std::set<std::string>& mixed) const;
+    std::vector<qcfViewItem*> PropertyItems() const;
     class QDockWidget* m_chartsDock = nullptr;
     class qcfVolumeCharts* m_charts = nullptr;
     void UpdateCharts();
