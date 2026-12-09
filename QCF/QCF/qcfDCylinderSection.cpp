@@ -46,15 +46,7 @@ void qcfDCylinderSection::CreateShape()
         wire.Add(BRepBuilderAPI_MakeEdge(bottom, top).Edge());
         const TopoDS_Face face = BRepBuilderAPI_MakeFace(wire.Wire()).Face();
         TopoDS_Shape shape = BRepPrimAPI_MakePrism(face, gp_Vec(direction) * m_height).Shape();
-        if (std::abs(m_rotation) > 1e-9)
-        {
-            // Turn the flat about the section axis (counter-clockwise seen
-            // from +Z).
-            gp_Trsf turn;
-            const double sign = direction.Z() < 0.0 ? -1.0 : 1.0;
-            turn.SetRotation(gp_Ax1(origin, direction), sign * m_rotation * M_PI / 180.0);
-            shape = BRepBuilderAPI_Transform(shape, turn, true).Shape();
-        }
+        shape = RotateAboutAxis(shape, origin, direction, m_rotation);
         shape = qcfSectionEnds::Finish(shape, origin, direction, m_height, r, m_bottom, m_top);
         m_geometry->SetShape(shape);
     }
@@ -70,7 +62,7 @@ std::vector<qcfSectionParameter> qcfDCylinderSection::OwnParameters() const
         { "diameter", "Diameter D (mm)", m_diameter },
         { "width", "Width across flat W (mm)", m_width },
         { "height", "Height L (mm)", m_height },
-        { "rotation", "Rotation about axis (°)", m_rotation, -360.0, 360.0, false },
+        RotationParameter(m_rotation),
     };
     qcfSectionEnds::AppendParameters(parameters, m_bottom, m_top);
     return parameters;

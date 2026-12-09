@@ -56,6 +56,7 @@ void qcfTorxSection::CreateShape()
         const TopoDS_Face face = BRepBuilderAPI_MakeFace(polygon.Wire()).Face();
         TopoDS_Shape shape = BRepPrimAPI_MakePrism(face, gp_Vec(direction) * m_height).Shape();
         shape = qcfSectionEnds::Finish(shape, origin, direction, m_height, m_outer / 2.0, m_bottom, m_top);
+    shape = RotateAboutAxis(shape, origin, direction, m_rotation);
         m_geometry->SetShape(shape);
     }
     catch (const Standard_Failure&)
@@ -70,6 +71,7 @@ std::vector<qcfSectionParameter> qcfTorxSection::OwnParameters() const
         { "outerDiameter", "Outer diameter A (mm)", m_outer },
         { "innerDiameter", "Inner diameter B (mm)", m_inner },
         { "height", "Height L (mm)", m_height },
+        RotationParameter(m_rotation),
     };
     qcfSectionEnds::AppendParameters(parameters, m_bottom, m_top);
     return parameters;
@@ -90,6 +92,7 @@ bool qcfTorxSection::ApplyParameter(const std::string& key, double value)
         return true;
     }
     if (key == "height") { m_height = value; return true; }
+    if (key == "rotation") { m_rotation = value; return true; }
     return qcfSectionEnds::Apply(key, value, m_bottom, m_top, m_inner * 0.45);
 }
 
@@ -105,6 +108,18 @@ bool qcfTorxSection::SetDiameter(double d)
 std::vector<qcfSection::DerivedValue> qcfTorxSection::DerivedValues() const
 {
     return { { "B of an exact double hexagon (mm)", DoubleHexagonInner(m_outer), 3 } };
+}
+
+double qcfTorxSection::SideHalfWidth() const
+{
+    // Farthest point from the axis along X.
+    double x = 0.0;
+    for (const auto& point : Outline(m_outer, m_inner))
+    {
+        const double a = m_rotation * M_PI / 180.0;
+        x = std::max(x, std::abs(point.first * std::cos(a) - point.second * std::sin(a)));
+    }
+    return x;
 }
 
 std::string qcfTorxSection::DimensionLabel() const

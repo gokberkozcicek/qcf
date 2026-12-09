@@ -25,6 +25,7 @@ public:
     std::vector<DerivedValue> DerivedValues() const override;
     std::vector<qcfSectionHandle> Handles() const override;
     std::string DimensionLabel() const override;
+    double SideHalfWidth() const override;
 
     // Inner diameter of two overlapping hexagons with points on outer.
     static double DoubleHexagonInner(double outer);
@@ -38,6 +39,7 @@ private:
     double m_outer = 12.0;                       // A
     double m_inner = DoubleHexagonInner(12.0);   // B
     double m_height = 5.0;
+    double m_rotation = 0.0;   // degrees about the axis
     qcfSectionEnd m_bottom;
     qcfSectionEnd m_top;
 };

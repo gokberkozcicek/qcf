@@ -117,6 +117,7 @@ void qcfHexagonSection::CreateShape()
     // Taper and fillet of the end faces.
     hexagonShape = qcfSectionEnds::Finish(hexagonShape, origin, direction, m_height, radius, m_bottom, m_top);
 
+    hexagonShape = RotateAboutAxis(hexagonShape, origin, direction, m_rotation);
     m_geometry->SetShape(hexagonShape);
 }
 
@@ -125,6 +126,7 @@ std::vector<qcfSectionParameter> qcfHexagonSection::OwnParameters() const
     std::vector<qcfSectionParameter> parameters = {
         { "sw", "Width across flats SW (mm)", m_sw },
         { "height", "Height L (mm)", m_height },
+        RotationParameter(m_rotation),
         { "edgeRadius", "Edge radius R (mm)", m_edgeRadius, 0.0 },
     };
     qcfSectionEnds::AppendParameters(parameters, m_bottom, m_top);
@@ -149,6 +151,7 @@ bool qcfHexagonSection::ApplyParameter(const std::string& key, double value)
         return true;
     }
     if (key == "height") { m_height = value; return true; }
+    if (key == "rotation") { m_rotation = value; return true; }
     // Nut chamfer: starts a little inside the flats.
     return qcfSectionEnds::Apply(key, value, m_bottom, m_top, m_sw * 0.45);
 }

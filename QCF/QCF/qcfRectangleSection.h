@@ -21,6 +21,7 @@ public:
     bool SetDiameter(double d) override;
     std::vector<qcfSectionHandle> Handles() const override;
     double PlanRadius() const override;
+    double SideHalfWidth() const override;
     std::string DimensionLabel() const override;
     double Depth() const { return m_depth; }
 
@@ -31,6 +32,7 @@ private:
     double m_width = 12.0;
     double m_depth = 12.0;
     double m_height = 5.0;
+    double m_rotation = 0.0;   // degrees about the axis
     double m_edgeRadius = 0.0;
     qcfSectionEnd m_bottom;
     qcfSectionEnd m_top;

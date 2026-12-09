@@ -59,6 +59,7 @@ void qcfRectangleSection::CreateShape()
     }
 
     shape = qcfSectionEnds::Finish(shape, origin, direction, m_height, PlanRadius(), m_bottom, m_top);
+    shape = RotateAboutAxis(shape, origin, direction, m_rotation);
     m_geometry->SetShape(shape);
 }
 
@@ -68,6 +69,7 @@ std::vector<qcfSectionParameter> qcfRectangleSection::OwnParameters() const
         { "width", "Width W (mm)", m_width },
         { "depth", "Depth D (mm)", m_depth },
         { "height", "Height L (mm)", m_height },
+        RotationParameter(m_rotation),
         { "edgeRadius", "Edge radius R (mm)", m_edgeRadius, 0.0 },
     };
     qcfSectionEnds::AppendParameters(parameters, m_bottom, m_top);
@@ -96,6 +98,7 @@ bool qcfRectangleSection::ApplyParameter(const std::string& key, double value)
         return true;
     }
     if (key == "height") { m_height = value; return true; }
+    if (key == "rotation") { m_rotation = value; return true; }
     return qcfSectionEnds::Apply(key, value, m_bottom, m_top, std::min(m_width, m_depth) * 0.45);
 }
 
@@ -107,6 +110,12 @@ bool qcfRectangleSection::SetDiameter(double d)
     m_edgeRadius = std::min(m_edgeRadius, d / 2.0 * 0.9);
     CreateShape();
     return true;
+}
+
+double qcfRectangleSection::SideHalfWidth() const
+{
+    const double a = m_rotation * 3.14159265358979323846 / 180.0;
+    return m_width / 2.0 * std::abs(std::cos(a)) + m_depth / 2.0 * std::abs(std::sin(a));
 }
 
 double qcfRectangleSection::PlanRadius() const

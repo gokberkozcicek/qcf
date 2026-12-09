@@ -101,6 +101,12 @@ class qcfSection
 		// Volume of the current shape (mm3).
 		double Volume() const;
 	protected:
+		// shape turned about the section axis (origin, direction) by
+		// degrees, counter-clockwise seen from +Z.
+		static TopoDS_Shape RotateAboutAxis(const TopoDS_Shape& shape, const gp_Pnt& origin,
+			const gp_Dir& direction, double degrees);
+		// Property grid row for a rotation about the axis.
+		static qcfSectionParameter RotationParameter(double degrees);
 		// The dimensions of the type.
 		virtual std::vector<qcfSectionParameter> OwnParameters() const { return {}; }
 		// Writes the value into the member behind key; false if unknown.
