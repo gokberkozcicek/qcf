@@ -1,3 +1,4 @@
+#define _USE_MATH_DEFINES
 #include "qcfAnnotationRenderer.h"
 
 #include <vtkBillboardTextActor3D.h>
@@ -29,6 +30,7 @@
 #include <cmath>
 #include <limits>
 #include <vector>
+#include <map>
 #include <string>
 #include <cstdio>
 
@@ -469,7 +471,7 @@ namespace
             const double length = std::sqrt(du * du + dv * dv);
             du /= length; dv /= length;
             const double bu = u - du * size, bv = v - dv * size;
-            const double w = size * 0.3;
+            const double w = size * 0.2;
             fills->InsertNextCell(3);
             fills->InsertCellPoint(fillPoints->InsertNextPoint(x0 + u, y, z0 + v));
             fills->InsertCellPoint(fillPoints->InsertNextPoint(x0 + bu - dv * w, y, z0 + bv + du * w));
@@ -485,7 +487,7 @@ namespace
             auto lineActor = vtkSmartPointer<vtkActor>::New();
             lineActor->SetMapper(lineMapper);
             lineActor->GetProperty()->SetColor(color[0], color[1], color[2]);
-            lineActor->GetProperty()->SetLineWidth(1.5f);
+            lineActor->GetProperty()->SetLineWidth(1.2f);
             lineActor->GetProperty()->LightingOff();
             lineActor->PickableOff();
             renderer->AddActor(lineActor);
@@ -505,14 +507,19 @@ namespace
     };
 
     void AddText(vtkRenderer* renderer, const std::string& text, double x, double y, double z,
-                 int fontSize, const double color[3], bool alignLeft)
+                 int fontSize, const double color[3], bool alignLeft, double orientation = 0.0)
     {
         auto actor = vtkSmartPointer<vtkBillboardTextActor3D>::New();
         actor->SetInput(text.c_str());
         actor->SetPosition(x, y, z);
         vtkTextProperty* property = actor->GetTextProperty();
+        property->SetFontFamilyToArial();
         property->SetFontSize(fontSize);
         property->SetColor(color[0], color[1], color[2]);
+        // A soft light box behind the value keeps it readable over lines.
+        property->SetBackgroundColor(1.0, 1.0, 1.0);
+        property->SetBackgroundOpacity(0.7);
+        property->SetOrientation(orientation);
         if (alignLeft)
             property->SetJustificationToLeft();
         else
@@ -553,7 +560,7 @@ void qcfAnnotationRenderer::DrawTopViews(const qcfProject* project)
     const double arrow = std::max(0.4, rmax * 0.12);
     const double gap = std::max(1.0, rmax * 0.35);
     const double lineColor[3] = { 0.08, 0.10, 0.14 };
-    const double dimensionColor[3] = { 0.15, 0.25, 0.55 };
+    const double dimensionColor[3] = { 0.0, 0.40, 0.78 };
 
     for (const auto& station : project->Stations())
     {
@@ -595,62 +602,152 @@ void qcfAnnotationRenderer::DrawTopViews(const qcfProject* project)
         dims.fillPoints = vtkSmartPointer<vtkPoints>::New();
         dims.fills = vtkSmartPointer<vtkCellArray>::New();
 
-        // Outer diameter: the largest round work piece section.
-        double outer = 0.0;
-        double stationRadius = 0.0;
-        for (const auto& section : station->Sections(qcfSectionRole::WorkPiece))
+        if (!ShowDimensions)
+            continue;
+
+        // What the top view shows of every section (work piece and the
+        // punch / die cavities): circles get a diameter above the drawing,
+        // straight edges (flats, sides) an aligned dimension beside it.
+        struct Linear
         {
-            const double d = std::max(section->StartDiameter(), section->EndDiameter());
-            stationRadius = std::max(stationRadius, section->PlanRadius());
-            // Round sections only (not hexagons or rectangles).
-            if (section->TypeKey() != "hexagon" && section->TypeKey() != "rectangle")
-                outer = std::max(outer, d);
+            double angle;       // measuring direction n in the plan, degrees
+            double a, b;        // the two edges, along n
+            double pa, pb;      // where each edge's extension line starts, across n
+            std::string label;
+        };
+        std::vector<std::pair<double, std::string>> diameters;
+        std::vector<Linear> linears;
+        double planRadius = 0.0;
+        auto parameter = [](const qcfSection& section, const char* key, double fallback)
+        {
+            for (const qcfSectionParameter& p : section.Parameters())
+                if (p.key == key)
+                    return p.value;
+            return fallback;
+        };
+        auto addDiameter = [&diameters](double d, const std::string& prefix)
+        {
+            if (d <= 1e-6)
+                return;
+            for (const auto& existing : diameters)
+                if (std::abs(existing.first - d) < 1e-6)
+                    return;
+            diameters.emplace_back(d, prefix + Format(d));
+        };
+        auto addLinear = [&linears](const Linear& line)
+        {
+            for (const Linear& existing : linears)
+            {
+                const double turn = std::remainder(existing.angle - line.angle, 180.0);
+                if (std::abs(turn) < 1e-3 && std::abs((existing.b - existing.a) - (line.b - line.a)) < 1e-6)
+                    return;
+            }
+            linears.push_back(line);
+        };
+        for (qcfSectionRole role : { qcfSectionRole::WorkPiece, qcfSectionRole::Punch, qcfSectionRole::Die })
+        {
+            for (const auto& section : station->Sections(role))
+            {
+                planRadius = std::max(planRadius, section->PlanRadius());
+                const std::string type = section->TypeKey();
+                const double rotation = parameter(*section, "rotation", 0.0);
+                // The punch is built upside down: its local x is -X.
+                const bool flipped = section->Geometry()->Direction().Z() < 0.0;
+                if (type == "hexagon")
+                {
+                    const double sw = parameter(*section, "sw", section->StartDiameter());
+                    const double flatEnd = sw / (2.0 * std::sqrt(3.0));
+                    addLinear({ 90.0 + rotation, -sw / 2.0, sw / 2.0, flatEnd, flatEnd, "SW " + Format(sw) });
+                }
+                else if (type == "rectangle")
+                {
+                    const double w = parameter(*section, "width", 0.0);
+                    const double d = parameter(*section, "depth", 0.0);
+                    addLinear({ rotation, -w / 2.0, w / 2.0, d / 2.0, d / 2.0, "W " + Format(w) });
+                    addLinear({ 90.0 + rotation, -d / 2.0, d / 2.0, w / 2.0, w / 2.0, "D " + Format(d) });
+                }
+                else if (type == "dCylinder")
+                {
+                    const double d = parameter(*section, "diameter", section->StartDiameter());
+                    const double w = parameter(*section, "width", d);
+                    const double r = d / 2.0, flat = w - r;
+                    const double half = std::sqrt(std::max(0.0, r * r - flat * flat));
+                    addDiameter(d, "\xC3\x98");
+                    addLinear({ (flipped ? 180.0 : 0.0) + rotation, -r, flat, 0.0, half, "W " + Format(w) });
+                }
+                else if (type == "torx")
+                {
+                    addDiameter(parameter(*section, "outerDiameter", 0.0), "A ");
+                    addDiameter(parameter(*section, "innerDiameter", 0.0), "B ");
+                }
+                else
+                {
+                    addDiameter(section->StartDiameter(), "\xC3\x98");
+                    addDiameter(section->EndDiameter(), "\xC3\x98");
+                }
+            }
         }
-        if (outer > 0.0)
+
+        // Diameters above the drawing, smallest nearest, one level each:
+        // extension lines up from the circle, arrows outwards, value above.
+        std::sort(diameters.begin(), diameters.end());
+        const double level = std::max(gap, rmax * 0.45);
+        for (size_t k = 0; k < diameters.size(); ++k)
         {
-            // Above the outline: extension lines up from the circle, the
-            // dimension line between them, arrows pointing outwards.
-            const double r = outer / 2.0;
-            const double v = stationRadius + gap;
+            const double r = diameters[k].first / 2.0;
+            const double v = planRadius + level * (k + 1);
             dims.Segment(-r, 0.0, -r, v + arrow * 0.5);
             dims.Segment(r, 0.0, r, v + arrow * 0.5);
             dims.Segment(-r, v, r, v);
             dims.Arrow(-r, v, -1.0, 0.0, arrow);
             dims.Arrow(r, v, 1.0, 0.0, arrow);
-            if (ShowDimensions)
-                AddText(m_renderer, "\xC3\x98" + Format(outer), axisX, axisY, centerZ + v + arrow * 1.6, 14, dimensionColor, false);
+            AddText(m_renderer, diameters[k].second, axisX, axisY, centerZ + v + arrow * 1.2, 13, dimensionColor, false);
         }
 
-        // Wrench sizes: every hexagon (head or socket), on the right.
-        double u = stationRadius + gap;
-        std::vector<double> done;
-        for (qcfSectionRole role : { qcfSectionRole::WorkPiece, qcfSectionRole::Punch, qcfSectionRole::Die })
+        // Straight edges: a dimension line parallel to the measured
+        // direction, outside the drawing on the right (or below), one level
+        // per dimension on the same side, the value along the line.
+        std::map<int, int> sideLevels;
+        for (const Linear& line : linears)
         {
-            for (const auto& section : station->Sections(role))
+            const double rad = line.angle * M_PI / 180.0;
+            const double nu = std::cos(rad), nv = std::sin(rad);
+            // Across n, towards the right, else downwards.
+            double pu = -nv, pv = nu;
+            if (pu < -1e-6 || (std::abs(pu) <= 1e-6 && pv > 0.0))
             {
-                if (section->TypeKey() != "hexagon")
-                    continue;
-                const double sw = section->StartDiameter();
-                bool seen = false;
-                for (double d : done)
-                    seen = seen || std::abs(d - sw) < 1e-6;
-                if (seen)
-                    continue;
-                done.push_back(sw);
-
-                // Flats at v = +-SW/2; extension lines from the flat's end
-                // (u = SW / (2 sqrt 3)) to the dimension line.
-                const double h = sw / 2.0;
-                const double flatEnd = sw / (2.0 * std::sqrt(3.0));
-                dims.Segment(flatEnd, h, u + arrow * 0.5, h);
-                dims.Segment(flatEnd, -h, u + arrow * 0.5, -h);
-                dims.Segment(u, -h, u, h);
-                dims.Arrow(u, h, 0.0, 1.0, arrow);
-                dims.Arrow(u, -h, 0.0, -1.0, arrow);
-                if (ShowDimensions)
-                    AddText(m_renderer, "SW " + Format(sw), axisX + u + arrow, axisY, centerZ, 14, dimensionColor, true);
-                u += gap * 1.5;
+                pu = -pu;
+                pv = -pv;
             }
+            const int side = static_cast<int>(std::lround(std::atan2(pv, pu) * 180.0 / M_PI / 30.0));
+            const int k = sideLevels[side]++;
+            const double s = planRadius + level * (k + 1);
+            auto at = [&](double n, double q, double& u, double& v)
+            {
+                u = n * nu + q * pu;
+                v = n * nv + q * pv;
+            };
+            double u0, v0, u1, v1;
+            // Extension lines from the edges out to the dimension line.
+            at(line.a, line.pa, u0, v0);
+            at(line.a, s + arrow * 0.5, u1, v1);
+            dims.Segment(u0, v0, u1, v1);
+            at(line.b, line.pb, u0, v0);
+            at(line.b, s + arrow * 0.5, u1, v1);
+            dims.Segment(u0, v0, u1, v1);
+            // The dimension line and its arrows.
+            at(line.a, s, u0, v0);
+            at(line.b, s, u1, v1);
+            dims.Segment(u0, v0, u1, v1);
+            dims.Arrow(u0, v0, -nu, -nv, arrow);
+            dims.Arrow(u1, v1, nu, nv, arrow);
+            // Value along the line, readable (never upside down).
+            double angle = std::remainder(line.angle, 180.0);
+            if (angle <= -90.0 + 1e-9)
+                angle += 180.0;
+            double tu, tv;
+            at((line.a + line.b) / 2.0, s + arrow * 1.2, tu, tv);
+            AddText(m_renderer, line.label, axisX + tu, axisY, centerZ + tv, 13, dimensionColor, false, angle);
         }
         if (ShowDimensions)
             dims.AddTo(m_renderer, dimensionColor);
@@ -671,7 +768,7 @@ void qcfAnnotationRenderer::DrawSideDimensions(const qcfProject* project)
         return;
     const double arrow = std::max(0.4, rmax * 0.12);
     const double gap = std::max(1.0, rmax * 0.45);
-    const double color[3] = { 0.15, 0.25, 0.55 };
+    const double color[3] = { 0.0, 0.40, 0.78 };
 
     for (const auto& station : project->Stations())
     {

@@ -17,7 +17,8 @@ public:
 	void DrawTransferArrows(const qcfProject* project);
 	// Section view: above each station number, the station seen from the
 	// top (along -Z, hidden lines removed), drawn in the X-Z plane, with
-	// the outer diameter and the hexagon wrench sizes dimensioned.
+	// every circle's diameter (stacked above) and every straight edge
+	// (SW, W, D, D-cut flat) dimensioned beside it, rotation included.
 	void DrawTopViews(const qcfProject* project);
 	// Section view: dimensions on the cut side views of the work pieces:
 	// each section's height (chained on the left, with the total), and its
@@ -26,7 +27,7 @@ public:
 	int StationFontSize = 40;
 	// Writes each station's volume under its number.
 	bool ShowVolumes = false;
-	// Section view top views: draw the Ø / SW dimensions.
+	// Section view: draw the dimensions.
 	bool ShowDimensions = true;
 
 	// Top view lines of a station (u, v relative to its axis), kept while
