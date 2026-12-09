@@ -39,8 +39,7 @@ qcfProjectWindow::qcfProjectWindow(QWidget* parent)
 
     setCentralWidget(m_viewer);
 
-    // The left docks (tree, properties) run down to the bottom; the output
-    // dock stays under the viewer only.
+    // The left docks (tree, properties) run down to the bottom.
     setCorner(Qt::BottomLeftCorner, Qt::LeftDockWidgetArea);
     setCorner(Qt::BottomRightCorner, Qt::RightDockWidgetArea);
     createDockWidgets();
@@ -875,36 +874,13 @@ void qcfProjectWindow::createDockWidgets()
         propertiesDock
     );
 
-    // =========================================================
-    // Output
-    // =========================================================
-
-    auto* outputDock =
-        new QDockWidget(
-            "Output",
-            this
-        );
-
-    outputDock->setObjectName(
-        "OutputDock"
-    );
-
-    outputDock->setAllowedAreas(
-        Qt::BottomDockWidgetArea |
-        Qt::TopDockWidgetArea
-    );
-
-    auto* output =
-        new QTextEdit(outputDock);
-
-    output->setReadOnly(true);
-
-    outputDock->setWidget(output);
-
-    addDockWidget(
-        Qt::BottomDockWidgetArea,
-        outputDock
-    );
+    // Left panels: 400 wide at the start, never narrower than 300.
+    for (QDockWidget* dock : { projectDock, propertiesDock })
+        dock->setMinimumWidth(300);
+    QTimer::singleShot(0, this, [this, projectDock, propertiesDock]()
+    {
+        resizeDocks({ projectDock, propertiesDock }, { 400, 400 }, Qt::Horizontal);
+    });
 
     // Closed panels come back from the ribbon (View > Panels).
 
