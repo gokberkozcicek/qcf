@@ -3,6 +3,17 @@
 #include "qcfProject.h"
 #include "qcfProjectSerializer.h"
 #include "qcfSectionFactory.h"
+#include "qcfStepExporter.h"
+
+#include <IFSelect_ReturnStatus.hxx>
+#include <STEPCAFControl_Reader.hxx>
+#include <TDF_Label.hxx>
+#include <TDF_LabelSequence.hxx>
+#include <TDataStd_Name.hxx>
+#include <TDocStd_Document.hxx>
+#include <XCAFApp_Application.hxx>
+#include <XCAFDoc_DocumentTool.hxx>
+#include <XCAFDoc_ShapeTool.hxx>
 
 #include <QFile>
 #include <QTextStream>
@@ -188,6 +199,98 @@ bool qcfIoCheck::Run(const QString& reportFile)
         out << "MISMATCH JSON after reload\n";
         ok = false;
     }
+    // Version 1 file: taper base as a radius, no overlap; opens with the
+    // migration and the defaults.
+    {
+        const QByteArray v1 = R"({"format":"qcf","version":1,"name":"old","distanceBetweenStations":20,
+            "stations":[{"name":"S1","transfer":"direct","sections":[{"type":"cylinder","name":"C",
+            "parameters":{"diameter":10,"height":8,"topTaper":1,"topTaperAngle":30,"topBaseRadius":3}}]}]})";
+        QString warning;
+        auto old = qcfProjectSerializer::FromJson(v1, &error, &warning);
+        bool good = old && warning.isEmpty() && old->Stations().size() == 1;
+        if (good)
+        {
+            const auto& section = *old->Stations()[0]->Sections()[0];
+            double base = -1, overlapValue = -1;
+            for (const auto& parameter : section.Parameters())
+            {
+                if (parameter.key == "topBaseDiameter") base = parameter.value;
+                if (parameter.key == "overlap") overlapValue = parameter.value;
+            }
+            good = std::abs(base - 6.0) < 1e-9 && overlapValue == 0.0 && section.UnknownParameters().empty();
+            const QByteArray again = qcfProjectSerializer::ToJson(*old);
+            good = good && again.contains("\"version\": 2") && !again.contains("BaseRadius");
+        }
+        out << (good ? "ok version 1 file migrated\n" : "FAIL version 1 file\n");
+        ok = ok && good;
+    }
+
+    // Newer file: opens with a warning, keeps an unknown value.
+    {
+        const QByteArray v9 = R"({"format":"qcf","version":9,"savedWith":"QCF 9","name":"new","distanceBetweenStations":20,
+            "stations":[{"name":"S1","transfer":"direct","sections":[{"type":"cylinder","name":"C",
+            "parameters":{"diameter":10,"height":8,"futureKnurl":2.5}}]}]})";
+        QString warning;
+        auto newer = qcfProjectSerializer::FromJson(v9, &error, &warning);
+        bool good = newer && !warning.isEmpty();
+        if (good)
+        {
+            const QByteArray again = qcfProjectSerializer::ToJson(*newer);
+            good = again.contains("\"futureKnurl\": 2.5");
+        }
+        out << (good ? "ok newer file: warning, unknown value kept\n" : "FAIL newer file\n");
+        ok = ok && good;
+    }
+
+    // STEP assembly: write, read back, check the structure.
+    {
+        project.Layout();
+        const QString stepPath = reportFile + ".step";
+        bool good = qcfStepExporter::Export(project, stepPath, &error);
+        if (good)
+        {
+            STEPCAFControl_Reader reader;
+            reader.SetNameMode(true);
+            Handle(TDocStd_Document) document;
+            XCAFApp_Application::GetApplication()->NewDocument("MDTV-XCAF", document);
+            good = reader.ReadFile(stepPath.toLocal8Bit().constData()) == IFSelect_RetDone && reader.Transfer(document);
+            if (good)
+            {
+                Handle(XCAFDoc_ShapeTool) shapes = XCAFDoc_DocumentTool::ShapeTool(document->Main());
+                TDF_LabelSequence roots;
+                shapes->GetFreeShapes(roots);
+                good = roots.Length() == 1 && shapes->IsAssembly(roots.Value(1));
+                if (good)
+                {
+                    TDF_LabelSequence stations;
+                    shapes->GetComponents(roots.Value(1), stations);
+                    out << "STEP stations: " << stations.Length() << "\n";
+                    good = stations.Length() == static_cast<int>(project.Stations().size());
+                    for (int i = 1; good && i <= stations.Length(); ++i)
+                    {
+                        TDF_Label referred;
+                        shapes->GetReferredShape(stations.Value(i), referred);
+                        TDF_LabelSequence parts;
+                        shapes->GetComponents(referred, parts);
+                        out << "STEP station " << i << " parts: " << parts.Length();
+                        for (int j = 1; j <= parts.Length(); ++j)
+                        {
+                            Handle(TDataStd_Name) name;
+                            TDF_Label part;
+                            shapes->GetReferredShape(parts.Value(j), part);
+                            if (part.FindAttribute(TDataStd_Name::GetID(), name))
+                                out << " [" << QString::fromStdWString(std::wstring(name->Get().ToWideString())) << "]";
+                        }
+                        out << "\n";
+                        good = parts.Length() == 3;   // work piece, punch, die
+                    }
+                }
+            }
+        }
+        out << (good ? QString("ok STEP assembly\n") : "FAIL STEP assembly " + error + "\n");
+        ok = ok && good;
+    }
+
     out << (ok ? "RESULT PASS\n" : "RESULT FAIL\n");
     return ok;
 }

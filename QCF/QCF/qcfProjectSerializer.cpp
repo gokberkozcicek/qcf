@@ -23,6 +23,8 @@ namespace
         for (const auto& section : list)
         {
             QJsonObject parameters;
+            for (const auto& [key, value] : section->UnknownParameters())
+                parameters.insert(QString::fromStdString(key), value);
             for (const qcfSectionParameter& parameter : section->Parameters())
                 parameters.insert(QString::fromStdString(parameter.key), parameter.value);
 
@@ -55,15 +57,7 @@ namespace
             if (s.contains("name") && !oldDefault)
                 section->SetName(name.toStdString());
 
-            QJsonObject parameters = s.value("parameters").toObject();
-            // Taper base given as a radius before it became a diameter.
-            for (const char* end : { "bottom", "top" })
-            {
-                const QString radiusKey = QString(end) + "BaseRadius";
-                const QString diameterKey = QString(end) + "BaseDiameter";
-                if (parameters.contains(radiusKey) && !parameters.contains(diameterKey))
-                    parameters.insert(diameterKey, parameters.value(radiusKey).toDouble() * 2.0);
-            }
+            const QJsonObject parameters = s.value("parameters").toObject();
             // In the section's own order (JSON keys come sorted): a value may
             // be limited by one before it, e.g. the edge radius by SW.
             // Out-of-range values keep the default; unknown keys are ignored.
@@ -101,9 +95,64 @@ namespace
                 if (!changed)
                     break;
             }
+            // Values this version does not know (a newer file): keep them.
+            std::set<std::string> known;
+            for (const qcfSectionParameter& parameter : section->Parameters())
+                known.insert(parameter.key);
+            // Keys a migration replaced are not "unknown".
+            for (const char* end : { "bottom", "top" })
+                known.insert(std::string(end) + "BaseRadius");
+            for (auto it = parameters.begin(); it != parameters.end(); ++it)
+            {
+                const std::string key = it.key().toStdString();
+                if (!known.count(key) && it.value().isDouble())
+                    section->UnknownParameters()[key] = it.value().toDouble();
+            }
             station.AddSection(section, role);
         }
         return true;
+    }
+
+    // Brings an older file up to the current version, one step at a time.
+    // A new version adds its step here; values a version added need no
+    // step (they are missing and keep their defaults).
+    void Migrate(QJsonObject& root, int version)
+    {
+        if (version < 2)
+        {
+            // Version 1 files may give a taper base as a radius.
+            QJsonArray stations = root.value("stations").toArray();
+            for (int s = 0; s < stations.size(); ++s)
+            {
+                QJsonObject station = stations[s].toObject();
+                for (const char* role : { "sections", "punch", "die" })
+                {
+                    QJsonArray sections = station.value(role).toArray();
+                    for (int i = 0; i < sections.size(); ++i)
+                    {
+                        QJsonObject section = sections[i].toObject();
+                        QJsonObject parameters = section.value("parameters").toObject();
+                        for (const char* end : { "bottom", "top" })
+                        {
+                            const QString radiusKey = QString(end) + "BaseRadius";
+                            const QString diameterKey = QString(end) + "BaseDiameter";
+                            if (parameters.contains(radiusKey))
+                            {
+                                if (!parameters.contains(diameterKey))
+                                    parameters.insert(diameterKey, parameters.value(radiusKey).toDouble() * 2.0);
+                                parameters.remove(radiusKey);
+                            }
+                        }
+                        section.insert("parameters", parameters);
+                        sections[i] = section;
+                    }
+                    if (station.contains(role))
+                        station.insert(role, sections);
+                }
+                stations[s] = station;
+            }
+            root.insert("stations", stations);
+        }
     }
 
     QString TransferKey(qcfTransferType transfer)
@@ -128,13 +177,14 @@ QByteArray qcfProjectSerializer::ToJson(const qcfProject& project)
     QJsonObject root;
     root.insert("format", "qcf");
     root.insert("version", Version);
+    root.insert("savedWith", SavedWith);
     root.insert("name", QString::fromStdString(project.Name()));
     root.insert("distanceBetweenStations", project.DistanceBetweenStations());
     root.insert("stations", stations);
     return QJsonDocument(root).toJson(QJsonDocument::Indented);
 }
 
-std::shared_ptr<qcfProject> qcfProjectSerializer::FromJson(const QByteArray& json, QString* error)
+std::shared_ptr<qcfProject> qcfProjectSerializer::FromJson(const QByteArray& json, QString* error, QString* warning)
 {
     QJsonParseError parseError;
     const QJsonDocument document = QJsonDocument::fromJson(json, &parseError);
@@ -144,17 +194,30 @@ std::shared_ptr<qcfProject> qcfProjectSerializer::FromJson(const QByteArray& jso
         return nullptr;
     }
 
-    const QJsonObject root = document.object();
+    QJsonObject root = document.object();
     if (root.value("format").toString() != "qcf")
     {
         SetError(error, QStringLiteral("Not a QCF project file."));
         return nullptr;
     }
     const int version = root.value("version").toInt();
-    if (version < 1 || version > Version)
+    if (version < 1)
     {
         SetError(error, QStringLiteral("Unsupported project version %1.").arg(version));
         return nullptr;
+    }
+    if (version > Version)
+    {
+        if (warning)
+            *warning = QStringLiteral("This file was saved with a newer QCF (%1, file version %2; this QCF reads up to %3). "
+                                      "Values this version does not know are kept, but it may not show everything in the file.")
+                           .arg(root.value("savedWith").toString("unknown"))
+                           .arg(version)
+                           .arg(Version);
+    }
+    else if (version < Version)
+    {
+        Migrate(root, version);
     }
 
     auto project = std::make_shared<qcfProject>();
@@ -201,7 +264,7 @@ bool qcfProjectSerializer::Save(const qcfProject& project, const QString& fileNa
     return true;
 }
 
-std::shared_ptr<qcfProject> qcfProjectSerializer::Load(const QString& fileName, QString* error)
+std::shared_ptr<qcfProject> qcfProjectSerializer::Load(const QString& fileName, QString* error, QString* warning)
 {
     QFile file(fileName);
     if (!file.open(QIODevice::ReadOnly))
@@ -209,5 +272,5 @@ std::shared_ptr<qcfProject> qcfProjectSerializer::Load(const QString& fileName, 
         SetError(error, file.errorString());
         return nullptr;
     }
-    return FromJson(file.readAll(), error);
+    return FromJson(file.readAll(), error, warning);
 }

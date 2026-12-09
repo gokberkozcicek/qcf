@@ -112,6 +112,7 @@ xcopy /y /d /i "$(ProjectDir)examples\*.qcf" "$(OutDir)examples\"</Command>
     <ClCompile Include="qcfCircularSection.cpp" />
     <ClCompile Include="qcfGeometry.cpp" />
     <ClCompile Include="qcfHexagonSection.cpp" />
+    <ClCompile Include="qcfStepExporter.cpp" />
     <ClCompile Include="qcfIoCheck.cpp" />
     <ClCompile Include="qcfDCylinderSection.cpp" />
     <ClCompile Include="qcfRectangleSection.cpp" />
@@ -181,6 +182,7 @@ xcopy /y /d /i "$(ProjectDir)examples\*.qcf" "$(OutDir)examples\"</Command>
     <ClInclude Include="qcfCircularSection.h" />
     <ClInclude Include="qcfGeometry.h" />
     <ClInclude Include="qcfHexagonSection.h" />
+    <ClInclude Include="qcfStepExporter.h" />
     <ClInclude Include="qcfIoCheck.h" />
     <ClInclude Include="qcfDCylinderSection.h" />
     <ClInclude Include="qcfRectangleSection.h" />

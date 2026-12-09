@@ -4,6 +4,7 @@
 #include "qcfPoint3D.h"
 #include <algorithm>
 #include <functional>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -76,6 +77,10 @@ class qcfSection
 		// How far the section reaches back into the one before it (mm);
 		// the first section of a stack ignores it.
 		double Overlap() const { return m_overlap; }
+		// Parameters read from a file of a newer version that this version
+		// does not know: kept and written back unchanged.
+		std::map<std::string, double>& UnknownParameters() { return m_unknownParameters; }
+		const std::map<std::string, double>& UnknownParameters() const { return m_unknownParameters; }
 		// Sets one dimension and rebuilds the shape. Returns false for an
 		// unknown key or a value below the parameter's minimum.
 		bool SetParameter(const std::string& key, double value);
@@ -116,5 +121,6 @@ protected:
 	qcfPoint3D m_position;
 	std::string m_name;
 	double m_overlap = 0.0;
+	std::map<std::string, double> m_unknownParameters;
 };
 

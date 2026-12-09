@@ -415,6 +415,43 @@ QIcon qcfIcons::Charts()
     return icon;
 }
 
+QIcon qcfIcons::ExportStep()
+{
+    QIcon icon;
+    for (int size : { 16, 24, 32, 48 })
+    {
+        QPixmap pixmap(size, size);
+        pixmap.fill(Qt::transparent);
+        QPainter painter(&pixmap);
+        painter.setRenderHint(QPainter::Antialiasing);
+        const double s = size;
+
+        // Sheet with a folded corner.
+        painter.setPen(QPen(QColor(70, 80, 95), s / 20.0));
+        painter.setBrush(QColor(245, 247, 250));
+        QPolygonF sheet({ QPointF(s * 0.14, s * 0.06), QPointF(s * 0.62, s * 0.06), QPointF(s * 0.80, s * 0.24),
+                          QPointF(s * 0.80, s * 0.94), QPointF(s * 0.14, s * 0.94) });
+        painter.drawPolygon(sheet);
+
+        // A small box (the assembly) on it.
+        painter.setPen(QPen(QColor(40, 70, 120), s / 24.0));
+        painter.setBrush(QColor(120, 160, 215));
+        painter.drawRect(QRectF(s * 0.24, s * 0.46, s * 0.26, s * 0.26));
+        painter.setBrush(QColor(170, 200, 240));
+        painter.drawPolygon(QPolygonF({ QPointF(s * 0.24, s * 0.46), QPointF(s * 0.34, s * 0.36),
+                                        QPointF(s * 0.60, s * 0.36), QPointF(s * 0.50, s * 0.46) }));
+
+        // Arrow out to the right.
+        painter.setPen(QPen(QColor(30, 140, 70), s / 10.0, Qt::SolidLine, Qt::RoundCap));
+        painter.drawLine(QPointF(s * 0.56, s * 0.70), QPointF(s * 0.92, s * 0.70));
+        painter.drawLine(QPointF(s * 0.92, s * 0.70), QPointF(s * 0.80, s * 0.58));
+        painter.drawLine(QPointF(s * 0.92, s * 0.70), QPointF(s * 0.80, s * 0.82));
+        painter.end();
+        icon.addPixmap(pixmap);
+    }
+    return icon;
+}
+
 QIcon qcfIcons::Examples()
 {
     QIcon icon;

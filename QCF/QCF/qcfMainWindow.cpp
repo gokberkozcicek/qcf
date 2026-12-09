@@ -1,4 +1,5 @@
 #include "qcfTransitionWindow.h"
+#include "qcfStepExporter.h"
 #include <QCloseEvent>
 #include "qcfAboutDialog.h"
 #include <QApplication>
@@ -221,6 +222,39 @@ void qcfMainWindow::createRibbon()
         "Save As", "Save the current project under a new name (Ctrl+Shift+S)", QKeySequence::SaveAs);
     connect(saveAsAction, &QAction::triggered, this, [this]() { saveProjectAs(); });
     fileGroup->AddAction(QToolButton::DelayedPopup, saveAsAction);
+
+    QAction* exportStepAction = createAction(qcfIcons::ExportStep(),
+        "Export STEP", "Export the forging sequence as a STEP assembly (stations with work piece, punch and die)");
+    connect(exportStepAction, &QAction::triggered, this, [this]()
+    {
+        qcfProjectWindow* window = currentProjectWindow();
+        if (!window || !window->Project())
+        {
+            statusBar()->showMessage("Open a project first", 3000);
+            return;
+        }
+        QString suggested = window->projectFile().isEmpty()
+            ? QString::fromStdString(window->Project()->Name())
+            : QFileInfo(window->projectFile()).absolutePath() + "/" + QFileInfo(window->projectFile()).completeBaseName();
+        QString fileName = QFileDialog::getSaveFileName(this, "Export STEP", suggested + ".step",
+            "STEP file (*.step *.stp)");
+        if (fileName.isEmpty())
+            return;
+        const QString suffix = QFileInfo(fileName).suffix().toLower();
+        if (suffix != "step" && suffix != "stp")
+            fileName += ".step";
+        QApplication::setOverrideCursor(Qt::WaitCursor);
+        QString error;
+        const bool ok = qcfStepExporter::Export(*window->Project(), fileName, &error);
+        QApplication::restoreOverrideCursor();
+        if (!ok)
+        {
+            QMessageBox::warning(this, "Export STEP", QString("Could not export %1:\n%2").arg(fileName, error));
+            return;
+        }
+        statusBar()->showMessage(QString("Exported: %1").arg(fileName), 4000);
+    });
+    fileGroup->AddAction(QToolButton::DelayedPopup, exportStepAction);
 
     QAction* closeAction = createAction(st->standardIcon(QStyle::SP_DialogCloseButton),
         "Close", "Close the current project (Ctrl+W)", QKeySequence(Qt::CTRL | Qt::Key_W));
@@ -519,13 +553,16 @@ void qcfMainWindow::openProject()
     }
 
     QString error;
-    std::shared_ptr<qcfProject> project = qcfProjectSerializer::Load(fileName, &error);
+    QString warning;
+    std::shared_ptr<qcfProject> project = qcfProjectSerializer::Load(fileName, &error, &warning);
     if (!project)
     {
         QMessageBox::warning(this, "Open QCF Project",
             QString("Could not open %1:\n%2").arg(fileName, error));
         return;
     }
+    if (!warning.isEmpty())
+        QMessageBox::information(this, "Open QCF Project", warning);
 
     addProjectTab(project, fileName);
 
