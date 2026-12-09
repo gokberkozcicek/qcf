@@ -21,8 +21,8 @@ public:
 	// (SW, W, D, D-cut flat) dimensioned beside it, rotation included.
 	void DrawTopViews(const qcfProject* project);
 	// Section view: dimensions on the cut side views of the work pieces:
-	// each section's height (chained on the left, with the total), and its
-	// diameter or wrench size across it, with the value on the right.
+	// each section's height, chained on the left, with the total (the
+	// diameters and widths are on the top view).
 	void DrawSideDimensions(const qcfProject* project);
 	int StationFontSize = 40;
 	// Writes each station's volume under its number.

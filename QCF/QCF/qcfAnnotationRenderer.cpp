@@ -819,26 +819,7 @@ void qcfAnnotationRenderer::DrawSideDimensions(const qcfProject* project)
             AddText(m_renderer, Format(zEnd - zStart), axisX + totalU - arrow * 0.6, y, (zStart + zEnd) / 2.0, 12, color, false);
         }
 
-        // Diameters: across each section at its middle, value on the right.
-        for (const auto& section : sections)
-        {
-            const double z = section->Position().Z() + section->Height() / 2.0;
-            const double h = halfWidth(*section);
-            dims.Segment(-h, z, h, z);
-            dims.Arrow(-h, z, -1.0, 0.0, arrow);
-            dims.Arrow(h, z, 1.0, 0.0, arrow);
-            dims.Segment(h, z, stationHalf + gap * 0.4, z);
-            std::string label;
-            if (section->TypeKey() == "hexagon")
-                label = "SW" + Format(section->StartDiameter());
-            else if (!section->DimensionLabel().empty())
-                label = section->DimensionLabel();
-            else if (std::abs(section->StartDiameter() - section->EndDiameter()) > 1e-6)
-                label = "\xC3\x98" + Format(section->StartDiameter()) + "/" + Format(section->EndDiameter());
-            else
-                label = "\xC3\x98" + Format(section->StartDiameter());
-            AddText(m_renderer, label, axisX + stationHalf + gap * 0.5, y, z, 12, color, true);
-        }
+        // Diameters and widths are on the top view above: only heights here.
         dims.AddTo(m_renderer, color);
     }
 }
