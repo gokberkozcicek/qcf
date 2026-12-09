@@ -3,7 +3,8 @@
 #include "qcfSection.h"
 
 // D-cut (half moon) cylinder: a cylinder of diameter D with a flat on the
-// +X side, W across the flat (from the flat to the opposite side).
+// +X side, W across the flat (from the flat to the opposite side), turned
+// about its axis by the rotation angle.
 class qcfDCylinderSection : public qcfSection
 {
 public:
@@ -29,6 +30,7 @@ private:
     double m_diameter = 12.0;  // D
     double m_width = 9.0;      // W, across the flat
     double m_height = 5.0;
+    double m_rotation = 0.0;   // degrees about the axis; 0 = flat on +X
     qcfSectionEnd m_bottom;
     qcfSectionEnd m_top;
 };
