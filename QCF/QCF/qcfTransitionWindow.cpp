@@ -17,6 +17,8 @@
 #include <Bnd_Box.hxx>
 
 #include <vtkActor.h>
+#include <vtkCallbackCommand.h>
+#include <vtkRenderWindowInteractor.h>
 #include <vtkCamera.h>
 #include <vtkGenericOpenGLRenderWindow.h>
 #include <vtkProperty.h>
@@ -79,6 +81,17 @@ qcfTransitionWindow::qcfTransitionWindow(std::shared_ptr<qcfProject> project, QW
     m_renderer->SetBackground(0.32, 0.34, 0.43);
     m_renderer->SetBackground2(0.82, 0.85, 0.90);
     m_renderWindow->AddRenderer(m_renderer);
+    // No VTK key commands here either (3 turns on red-blue stereo, ...).
+    if (vtkRenderWindowInteractor* interactor = m_renderWindow->GetInteractor())
+    {
+        auto swallowKeys = vtkSmartPointer<vtkCallbackCommand>::New();
+        swallowKeys->SetCallback([](vtkObject*, unsigned long, void* clientData, void*)
+        {
+            static_cast<vtkCallbackCommand*>(clientData)->SetAbortFlag(1);
+        });
+        swallowKeys->SetClientData(swallowKeys.GetPointer());
+        interactor->AddObserver(vtkCommand::CharEvent, swallowKeys, 1000.0f);
+    }
     m_shapes = std::make_unique<qcfCustomRenderer>();
     m_shapes->SetVTKNativeRenderer(m_renderer);
 

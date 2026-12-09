@@ -2,6 +2,7 @@
 
 #include <vtkNamedColors.h>
 #include <vtkRenderWindowInteractor.h>
+#include <vtkCallbackCommand.h>
 #include <vtkProperty.h>
 #include <vtkCamera.h>
 #include <vtkPropPicker.h>
@@ -103,6 +104,19 @@ qcfViewManager::qcfViewManager(
 
     if (interactor)
     {
+        // VTK's own key commands (3: red-blue stereo, w/s: wireframe /
+        // surface, e/q: exit, j/t: joystick / trackball, ...) are not
+        // QCF's: swallow every character before the interactor style sees
+        // it. QCF's shortcuts are Qt shortcuts and are not affected.
+        auto swallowKeys = vtkSmartPointer<vtkCallbackCommand>::New();
+        swallowKeys->SetCallback([](vtkObject*, unsigned long, void* clientData, void*)
+        {
+            static_cast<vtkCallbackCommand*>(clientData)->SetAbortFlag(1);
+        });
+        swallowKeys->SetClientData(swallowKeys.GetPointer());
+        interactor->AddObserver(vtkCommand::CharEvent, swallowKeys, 1000.0f);
+        m_renderWindow->StereoRenderOff();
+
         // Set interactor FIRST
         m_orientationWidget->SetInteractor(
             interactor);
