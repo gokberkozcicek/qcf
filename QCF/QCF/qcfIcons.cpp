@@ -1,4 +1,5 @@
 #include "qcfIcons.h"
+#include "qcfTorxSection.h"
 
 #include <QPainter>
 #include <QPainterPath>
@@ -19,7 +20,51 @@ namespace
         const double w = r - l;
         QPainterPath path;
 
-        if (typeKey == "tippedCone")
+        if (typeKey == "sphere")
+        {
+            // Dome on an elliptic flat face.
+            const double e = size * 0.10;
+            path.moveTo(l, b - e);
+            path.arcTo(QRectF(l, t, w, 2.0 * (b - e - t)), 180.0, -180.0);
+            path.arcTo(QRectF(l, b - 2.0 * e, w, 2.0 * e), 0.0, -180.0);
+            path.closeSubpath();
+            // Shine.
+            QPainterPath shine;
+            shine.addEllipse(QRectF(l + w * 0.24, t + w * 0.14, w * 0.18, w * 0.13));
+            return { path, shine };
+        }
+        else if (typeKey == "torx")
+        {
+            // Hexalobular outline seen from above.
+            const double cx = size * 0.5, cy = size * 0.5, scale = (w * 0.5) / 6.0;
+            QPolygonF polygon;
+            for (const auto& point : qcfTorxSection::Outline(12.0, 8.6, 0.9, 6))
+                polygon << QPointF(cx + point.first * scale, cy - point.second * scale);
+            path.addPolygon(polygon);
+            path.closeSubpath();
+            return { path };
+        }
+        else if (typeKey == "rectangle")
+        {
+            // Box in an oblique view: front, top and right faces.
+            const double d = w * 0.28;               // depth offset
+            const double fr = r - d, ft = t + d;     // front face
+            QPolygonF front;
+            front << QPointF(l, ft) << QPointF(fr, ft) << QPointF(fr, b) << QPointF(l, b);
+            QPolygonF top;
+            top << QPointF(l, ft) << QPointF(l + d, t) << QPointF(r, t) << QPointF(fr, ft);
+            QPolygonF side;
+            side << QPointF(fr, ft) << QPointF(r, t) << QPointF(r, b - d) << QPointF(fr, b);
+            QPainterPath sidePath, topPath;
+            path.addPolygon(front);
+            path.closeSubpath();
+            sidePath.addPolygon(side);
+            sidePath.closeSubpath();
+            topPath.addPolygon(top);
+            topPath.closeSubpath();
+            return { path, sidePath, topPath };
+        }
+        else if (typeKey == "tippedCone")
         {
             // D1 at the bottom, D2 above it, then the tip.
             const double mid = (t + b) * 0.5;

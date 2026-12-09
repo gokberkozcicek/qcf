@@ -601,8 +601,9 @@ void qcfAnnotationRenderer::DrawTopViews(const qcfProject* project)
         for (const auto& section : station->Sections(qcfSectionRole::WorkPiece))
         {
             const double d = std::max(section->StartDiameter(), section->EndDiameter());
-            stationRadius = std::max(stationRadius, section->TypeKey() == "hexagon" ? d / std::sqrt(3.0) : d / 2.0);
-            if (section->TypeKey() != "hexagon")
+            stationRadius = std::max(stationRadius, section->PlanRadius());
+            // Round sections only (not hexagons or rectangles).
+            if (section->TypeKey() != "hexagon" && section->TypeKey() != "rectangle")
                 outer = std::max(outer, d);
         }
         if (outer > 0.0)
@@ -687,11 +688,7 @@ void qcfAnnotationRenderer::DrawSideDimensions(const qcfProject* project)
         dims.z0 = 0.0;
 
         // Half width of each section in the cut (hexagon: across corners).
-        auto halfWidth = [](const qcfSection& section)
-        {
-            const double d = std::max(section.StartDiameter(), section.EndDiameter());
-            return section.TypeKey() == "hexagon" ? d / std::sqrt(3.0) : d / 2.0;
-        };
+        auto halfWidth = [](const qcfSection& section) { return section.SideHalfWidth(); };
         double stationHalf = 0.0;
         for (const auto& section : sections)
             stationHalf = std::max(stationHalf, halfWidth(*section));
@@ -740,6 +737,8 @@ void qcfAnnotationRenderer::DrawSideDimensions(const qcfProject* project)
             std::string label;
             if (section->TypeKey() == "hexagon")
                 label = "SW" + Format(section->StartDiameter());
+            else if (!section->DimensionLabel().empty())
+                label = section->DimensionLabel();
             else if (std::abs(section->StartDiameter() - section->EndDiameter()) > 1e-6)
                 label = "\xC3\x98" + Format(section->StartDiameter()) + "/" + Format(section->EndDiameter());
             else

@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 #include "qcfSectionEnds.h"
 #include "qcfSection.h"
 
@@ -18,6 +19,8 @@ public:
     double EndDiameter() const override;
     bool SetDiameter(double d) override;
     std::vector<qcfSectionHandle> Handles() const override;
+    // Corners on +-X: across corners in the cut and from above.
+    double SideHalfWidth() const override { return m_sw / std::sqrt(3.0); }
 
 protected:
     bool ApplyParameter(const std::string& key, double value) override;

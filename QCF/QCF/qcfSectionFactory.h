@@ -19,6 +19,9 @@ public:
     static constexpr const char* ConeKey = "cone";
     static constexpr const char* PointedConeKey = "pointedCone";
     static constexpr const char* TippedConeKey = "tippedCone";
+    static constexpr const char* RectangleKey = "rectangle";
+    static constexpr const char* TorxKey = "torx";
+    static constexpr const char* SphereKey = "sphere";
 
     struct Type
     {

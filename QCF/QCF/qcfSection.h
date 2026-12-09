@@ -2,6 +2,7 @@
 #include "qcfGeometry.h"
 #include "qcfSectionType.h"
 #include "qcfPoint3D.h"
+#include <algorithm>
 #include <functional>
 #include <string>
 #include <vector>
@@ -87,6 +88,12 @@ class qcfSection
 		virtual std::vector<DerivedValue> DerivedValues() const { return {}; }
 		// Drag handles for the viewer, captured from the current values.
 		virtual std::vector<qcfSectionHandle> Handles() const { return {}; }
+		// Half width in the X-Z cut (section view outline).
+		virtual double SideHalfWidth() const { return std::max(StartDiameter(), EndDiameter()) / 2.0; }
+		// Largest distance from the axis seen from above (top view).
+		virtual double PlanRadius() const { return SideHalfWidth(); }
+		// Size label in the section view; empty for the usual diameter.
+		virtual std::string DimensionLabel() const { return ""; }
 		// Volume of the current shape (mm3).
 		double Volume() const;
 	protected:

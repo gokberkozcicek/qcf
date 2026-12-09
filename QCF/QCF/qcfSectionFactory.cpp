@@ -2,6 +2,9 @@
 
 #include "qcfCircularSection.h"
 #include "qcfHexagonSection.h"
+#include "qcfRectangleSection.h"
+#include "qcfSphereSection.h"
+#include "qcfTorxSection.h"
 #include "qcfPointedConeSection.h"
 #include "qcfTippedConeSection.h"
 #include "qcfTrapezodialSection.h"
@@ -23,6 +26,9 @@ const std::vector<qcfSectionFactory::Type>& qcfSectionFactory::Types()
         { PointedConeKey, "Pointed cone", &Make<qcfPointedConeSection> },
         { TippedConeKey, "Cone with tip", &Make<qcfTippedConeSection> },
         { HexagonKey, "Hexagonal prism", &Make<qcfHexagonSection> },
+        { RectangleKey, "Rectangular prism", &Make<qcfRectangleSection> },
+        { TorxKey, "Torx", &Make<qcfTorxSection> },
+        { SphereKey, "Sphere", &Make<qcfSphereSection> },
     };
     return types;
 }
