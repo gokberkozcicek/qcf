@@ -359,6 +359,25 @@ void qcfMainWindow::createRibbon()
     });
     stationGroup->AddAction(QToolButton::DelayedPopup, matchVolumeAction);
 
+    // Move the selected station (or section) up / down in its list.
+    m_moveUpAction = createAction(st->standardIcon(QStyle::SP_ArrowUp), "Move Up",
+        "Move the selected station or section up in its list (Alt+Up)", QKeySequence(Qt::ALT | Qt::Key_Up));
+    m_moveDownAction = createAction(st->standardIcon(QStyle::SP_ArrowDown), "Move Down",
+        "Move the selected station or section down in its list (Alt+Down)", QKeySequence(Qt::ALT | Qt::Key_Down));
+    connect(m_moveUpAction, &QAction::triggered, this, [this]()
+    {
+        if (qcfProjectWindow* window = currentProjectWindow())
+            window->MoveSelected(-1);
+    });
+    connect(m_moveDownAction, &QAction::triggered, this, [this]()
+    {
+        if (qcfProjectWindow* window = currentProjectWindow())
+            window->MoveSelected(1);
+    });
+    stationGroup->AddAction(QToolButton::DelayedPopup, m_moveUpAction);
+    stationGroup->AddAction(QToolButton::DelayedPopup, m_moveDownAction);
+    updateMoveActions();
+
     // View -----------------------------------------------------------------
     tt::Group* viewGroup = home->AddGroup("View");
 
@@ -590,8 +609,18 @@ void qcfMainWindow::updateUndoActions()
     m_redoAction->setEnabled(window && window->CanRedo());
 }
 
+void qcfMainWindow::updateMoveActions()
+{
+    if (!m_moveUpAction || !m_moveDownAction)
+        return;
+    qcfProjectWindow* window = currentProjectWindow();
+    m_moveUpAction->setEnabled(window && window->CanMoveSelected(-1));
+    m_moveDownAction->setEnabled(window && window->CanMoveSelected(1));
+}
+
 void qcfMainWindow::updateTransferActions()
 {
+    updateMoveActions();
     if (!m_transferDirectAction || !m_transferRotateAction)
         return;
     qcfTransferType transfer = qcfTransferType::Direct;

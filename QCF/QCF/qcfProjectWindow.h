@@ -58,6 +58,10 @@ public:
 	// Transfer type of the selected stations: false if no station is
 	// selected; mixed when they differ.
 	bool SelectedTransfer(qcfTransferType& transfer, bool& mixed) const;
+	// Moves the one selected station or section up (-1) or down (+1) in
+	// its list; CanMoveSelected says whether that is possible.
+	bool CanMoveSelected(int delta) const;
+	void MoveSelected(int delta);
 	// Sets the transfer type of every selected station.
 	void SetSelectedTransfer(qcfTransferType transfer);
 	// Unsaved changes: the project differs from what was last saved (or
@@ -116,6 +120,8 @@ private:
     void RestoreState(const QByteArray& state);
     bool m_modified = false;
     void UpdateModified();
+    // Moves a station or section item (and its model object) to newRow.
+    bool MoveRow(QStandardItem* item, int newRow);
     void OnHandlePressed(int index);
     void OnHandleDragged(int index, double offset);
     void OnHandleReleased(int index);

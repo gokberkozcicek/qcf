@@ -11,13 +11,22 @@
 #include "qcfSectionRole.h"
 #include "qcfTransferType.h"
 
+// Order of a section stack in its list: the first section at the bottom
+// (BottomUp) or at the top (TopDown).
+enum class qcfStackOrder
+{
+    BottomUp,
+    TopDown
+};
+
 // Document model: one forming stage.
 //
 // Work piece sections are stacked along +Z from the station origin, bottom
 // section first. Punch sections are stacked downwards from the top of the
 // work piece (first section at the top face), die sections upwards from
 // its bottom (first section at the bottom face). The station's shape is the
-// work piece minus the punch and die sections.
+// work piece minus the punch and die sections. Each stack's order can be
+// turned around (Order / SetOrder); the defaults are the ones above.
 class qcfStation
 {
 public:
@@ -35,6 +44,21 @@ public:
     std::shared_ptr<qcfSection> AddSection(
         std::shared_ptr<qcfSection> section,
         qcfSectionRole role = qcfSectionRole::WorkPiece);
+    // Moves the section to index within its own stack.
+    bool MoveSection(const qcfSection* section, int index);
+    // Stack order of a role, and the default (work piece and die bottom
+    // up, punch top down).
+    qcfStackOrder Order(qcfSectionRole role) const { return m_order[static_cast<int>(role)]; }
+    void SetOrder(qcfSectionRole role, qcfStackOrder order) { m_order[static_cast<int>(role)] = order; }
+    static qcfStackOrder DefaultOrder(qcfSectionRole role)
+    {
+        return role == qcfSectionRole::Punch ? qcfStackOrder::TopDown : qcfStackOrder::BottomUp;
+    }
+    // The stack in placing order: from the face it starts at (work piece:
+    // the bottom; punch: the top face; die: the bottom face) outwards.
+    std::vector<std::shared_ptr<qcfSection>> PlacingOrder(qcfSectionRole role) const;
+    // Height of a stack less its overlaps.
+    double StackHeight(qcfSectionRole role) const;
     // Removes the section from whichever stack holds it.
     bool RemoveSection(const qcfSection* section);
     // Puts replacement in the place of section (same stack, same position).
@@ -74,6 +98,7 @@ private:
     std::vector<std::shared_ptr<qcfSection>> m_sections;
     std::vector<std::shared_ptr<qcfSection>> m_punch;
     std::vector<std::shared_ptr<qcfSection>> m_die;
+    qcfStackOrder m_order[3] = { qcfStackOrder::BottomUp, qcfStackOrder::TopDown, qcfStackOrder::BottomUp };
     qcfPoint3D m_origin;
     TopoDS_Shape m_shape;
     double m_volume = 0.0;

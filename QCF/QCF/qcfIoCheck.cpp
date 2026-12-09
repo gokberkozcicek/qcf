@@ -69,6 +69,8 @@ bool qcfIoCheck::Run(const QString& reportFile)
     auto station = std::make_shared<qcfStation>();
     station->SetName("Station A");
     station->SetTransfer(qcfTransferType::Rotate);
+    station->SetOrder(qcfSectionRole::WorkPiece, qcfStackOrder::TopDown);
+    station->SetOrder(qcfSectionRole::Punch, qcfStackOrder::BottomUp);
     double overlap = 0.0;
     for (const std::string& key : qcfSectionFactory::TypeKeys())
     {
@@ -132,9 +134,12 @@ bool qcfIoCheck::Run(const QString& reportFile)
     {
         const auto& a = project.Stations()[s];
         const auto& b = loaded->Stations()[s];
-        if (a->Name() != b->Name() || a->Transfer() != b->Transfer())
+        if (a->Name() != b->Name() || a->Transfer() != b->Transfer() ||
+            a->Order(qcfSectionRole::WorkPiece) != b->Order(qcfSectionRole::WorkPiece) ||
+            a->Order(qcfSectionRole::Punch) != b->Order(qcfSectionRole::Punch) ||
+            a->Order(qcfSectionRole::Die) != b->Order(qcfSectionRole::Die))
         {
-            out << "MISMATCH station " << s << " name/transfer\n";
+            out << "MISMATCH station " << s << " name/transfer/order\n";
             ok = false;
         }
         for (qcfSectionRole role : { qcfSectionRole::WorkPiece, qcfSectionRole::Punch, qcfSectionRole::Die })
@@ -219,7 +224,7 @@ bool qcfIoCheck::Run(const QString& reportFile)
             }
             good = std::abs(base - 6.0) < 1e-9 && overlapValue == 0.0 && section.UnknownParameters().empty();
             const QByteArray again = qcfProjectSerializer::ToJson(*old);
-            good = good && again.contains("\"version\": 2") && !again.contains("BaseRadius");
+            good = good && again.contains(QByteArray("\"version\": ") + QByteArray::number(qcfProjectSerializer::Version)) && !again.contains("BaseRadius");
         }
         out << (good ? "ok version 1 file migrated\n" : "FAIL version 1 file\n");
         ok = ok && good;

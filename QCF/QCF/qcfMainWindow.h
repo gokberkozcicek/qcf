@@ -60,6 +60,9 @@ private:
     QAction* m_volumeTextAction = nullptr;
     QAction* m_dimensionsAction = nullptr;
     QAction* m_chartsAction = nullptr;
+    QAction* m_moveUpAction = nullptr;
+    QAction* m_moveDownAction = nullptr;
+    void updateMoveActions();
     QAction* m_undoAction = nullptr;
     QAction* m_redoAction = nullptr;
     void updateUndoActions();

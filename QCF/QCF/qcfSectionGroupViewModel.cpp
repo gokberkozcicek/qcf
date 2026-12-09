@@ -50,8 +50,11 @@ void qcfSectionGroupViewModel::AddSection(const std::string& typeKey)
     const auto& stack = station->Sections(m_role);
     const auto& workPiece = station->Sections(qcfSectionRole::WorkPiece);
     double diameter = 0.0;
+    // Turned around, the new (last) section sits before the start of the
+    // previous one.
     if (!stack.empty())
-        diameter = stack.back()->EndDiameter();
+        diameter = station->Order(m_role) == qcfStation::DefaultOrder(m_role)
+            ? stack.back()->EndDiameter() : stack.back()->StartDiameter();
     else if (m_role == qcfSectionRole::Punch && !workPiece.empty())
         diameter = workPiece.back()->EndDiameter() * 0.5;
     else if (m_role == qcfSectionRole::Die && !workPiece.empty())
@@ -90,7 +93,7 @@ qcfPropertyList qcfSectionGroupViewModel::Properties()
         return properties;
 
     const auto& sections = station->Sections(m_role);
-    const double height = qcfStation::StackHeight(sections);
+    const double height = station->StackHeight(m_role);
     double volume = 0.0;
     if (m_role == qcfSectionRole::WorkPiece)
         volume = station->WorkPieceVolume();   // overlaps counted once
@@ -101,15 +104,26 @@ qcfPropertyList qcfSectionGroupViewModel::Properties()
     properties.push_back(qcfProperty::Number("sections", "General", "Sections", static_cast<double>(sections.size()), false, 0, 1e6, 0));
     properties.push_back(qcfProperty::Number("height", "General", m_role == qcfSectionRole::WorkPiece ? "Height (mm)" : "Depth (mm)", height, false));
     properties.push_back(qcfProperty::Number("volume", "General", "Volume (mm³)", volume, false));
+
+    // Where the first section of the list goes.
+    qcfProperty order = qcfProperty::Text("order", "General", "Sort method", QString(), true);
+    order.choices = QStringList{ "Bottom to top", "Top to bottom" };
+    order.value = station->Order(m_role) == qcfStackOrder::TopDown ? 1 : 0;
+    properties.push_back(order);
     return properties;
 }
 
 bool qcfSectionGroupViewModel::SetProperty(const std::string& key, const QVariant& value)
 {
-    // The group names are fixed.
-    Q_UNUSED(key);
-    Q_UNUSED(value);
-    return false;
+    // The group names are fixed; the sort method can change.
+    auto station = m_station.lock();
+    if (key != "order" || !station)
+        return false;
+    const qcfStackOrder order = value.toInt() == 1 ? qcfStackOrder::TopDown : qcfStackOrder::BottomUp;
+    if (order == station->Order(m_role))
+        return false;
+    station->SetOrder(m_role, order);
+    return true;
 }
 
 TopoDS_Shape qcfSectionGroupViewModel::HighlightShape() const

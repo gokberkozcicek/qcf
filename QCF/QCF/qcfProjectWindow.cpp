@@ -301,6 +301,65 @@ bool qcfProjectWindow::SelectedTransfer(qcfTransferType& transfer, bool& mixed) 
     return found;
 }
 
+bool qcfProjectWindow::CanMoveSelected(int delta) const
+{
+    const auto& items = m_userActionController->GetSelectedItems();
+    if (items.size() != 1 || !items[0] || !items[0]->parent())
+        return false;
+    if (!dynamic_cast<qcfStationViewModel*>(items[0]) && !dynamic_cast<qcfSectionViewModel*>(items[0]))
+        return false;
+    const int row = items[0]->row() + delta;
+    return row >= 0 && row < items[0]->parent()->rowCount();
+}
+
+void qcfProjectWindow::MoveSelected(int delta)
+{
+    if (!CanMoveSelected(delta))
+        return;
+    qcfViewItem* item = m_userActionController->GetSelectedItems()[0];
+    MoveRow(item, item->row() + delta);
+}
+
+bool qcfProjectWindow::MoveRow(QStandardItem* item, int newRow)
+{
+    QStandardItem* parent = item ? item->parent() : nullptr;
+    if (!parent)
+        return false;
+    const int oldRow = item->row();
+    if (newRow < 0 || newRow >= parent->rowCount() || newRow == oldRow)
+        return false;
+
+    // The model first; the tree follows.
+    if (auto* stationItem = dynamic_cast<qcfStationViewModel*>(item))
+    {
+        if (!m_project->MoveStation(stationItem->Station().get(), newRow))
+            return false;
+    }
+    else if (auto* sectionItem = dynamic_cast<qcfSectionViewModel*>(item))
+    {
+        auto station = sectionItem->Station();
+        if (!station || !station->MoveSection(sectionItem->Section().get(), newRow))
+            return false;
+    }
+    else
+    {
+        return false;
+    }
+
+    projectTree->selectionModel()->clearSelection();
+    const QList<QStandardItem*> row = parent->takeRow(oldRow);
+    parent->insertRow(newRow, row);
+    const QModelIndex index = row.first()->index();
+    projectTree->expandRecursively(index);
+    projectTree->selectionModel()->setCurrentIndex(index,
+        QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
+
+    m_userActionController->UpdateGeometry(false);
+    ShowProperties();
+    emit selectionStateChanged();
+    return true;
+}
+
 void qcfProjectWindow::SetSelectedTransfer(qcfTransferType transfer)
 {
     bool changed = false;
@@ -672,6 +731,18 @@ void qcfProjectWindow::SetProject(
     m_treeModel->appendRow(m_projectItem);
 
     projectTree->setModel(m_treeModel);
+
+    // Drag and drop in the tree: the view reports, the window moves.
+    connect(projectTree, &qcfProjectTreeView::moveRequested, this,
+        [this](const QModelIndex& source, int insertRow)
+        {
+            QStandardItem* item = m_treeModel->itemFromIndex(source);
+            if (!item)
+                return;
+            // insertRow counts the source itself while it is still there.
+            const int newRow = insertRow > source.row() ? insertRow - 1 : insertRow;
+            MoveRow(item, newRow);
+        });
 
     auto* selectionModel =
         projectTree->selectionModel();

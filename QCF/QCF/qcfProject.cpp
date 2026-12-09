@@ -41,6 +41,18 @@ std::shared_ptr<qcfStation> qcfProject::AddStation(std::shared_ptr<qcfStation> s
     return station;
 }
 
+bool qcfProject::MoveStation(const qcfStation* station, int index)
+{
+    const int from = IndexOf(station);
+    if (from < 0 || index < 0 || index >= static_cast<int>(m_stations.size()) || index == from)
+        return false;
+    std::shared_ptr<qcfStation> moved = m_stations[from];
+    m_stations.erase(m_stations.begin() + from);
+    m_stations.insert(m_stations.begin() + index, moved);
+    Layout();
+    return true;
+}
+
 bool qcfProject::MatchVolumeToPrevious(qcfStation* station)
 {
     const int index = IndexOf(station);

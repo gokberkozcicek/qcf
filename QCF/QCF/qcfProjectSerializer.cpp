@@ -170,7 +170,11 @@ QByteArray qcfProjectSerializer::ToJson(const qcfProject& project)
         st.insert("name", QString::fromStdString(station->Name()));
         st.insert("transfer", TransferKey(station->Transfer()));
         for (qcfSectionRole role : { qcfSectionRole::WorkPiece, qcfSectionRole::Punch, qcfSectionRole::Die })
+        {
             st.insert(qcfSectionRoleKey(role), SectionsToJson(station->Sections(role)));
+            st.insert(QString(qcfSectionRoleKey(role)) + "Order",
+                      station->Order(role) == qcfStackOrder::TopDown ? "topDown" : "bottomUp");
+        }
         stations.append(st);
     }
 
@@ -237,6 +241,11 @@ std::shared_ptr<qcfProject> qcfProjectSerializer::FromJson(const QByteArray& jso
         {
             if (!SectionsFromJson(st.value(qcfSectionRoleKey(role)).toArray(), *station, role, error))
                 return nullptr;
+            const QString order = st.value(QString(qcfSectionRoleKey(role)) + "Order").toString();
+            if (order == "topDown")
+                station->SetOrder(role, qcfStackOrder::TopDown);
+            else if (order == "bottomUp")
+                station->SetOrder(role, qcfStackOrder::BottomUp);
         }
         project->AddStation(station);
     }

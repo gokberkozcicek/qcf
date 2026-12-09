@@ -37,6 +37,41 @@ std::shared_ptr<qcfSection> qcfStation::AddSection(std::shared_ptr<qcfSection> s
     return section;
 }
 
+bool qcfStation::MoveSection(const qcfSection* section, int index)
+{
+    for (auto* list : { &m_sections, &m_punch, &m_die })
+    {
+        const auto it = std::find_if(list->begin(), list->end(),
+            [section](const std::shared_ptr<qcfSection>& s) { return s.get() == section; });
+        if (it == list->end())
+            continue;
+        if (index < 0 || index >= static_cast<int>(list->size()))
+            return false;
+        const int from = static_cast<int>(it - list->begin());
+        if (from == index)
+            return false;
+        std::shared_ptr<qcfSection> moved = *it;
+        list->erase(it);
+        list->insert(list->begin() + index, moved);
+        return true;
+    }
+    return false;
+}
+
+std::vector<std::shared_ptr<qcfSection>> qcfStation::PlacingOrder(qcfSectionRole role) const
+{
+    std::vector<std::shared_ptr<qcfSection>> sections = Sections(role);
+    // The list runs the default way; the other order places it reversed.
+    if (Order(role) != DefaultOrder(role))
+        std::reverse(sections.begin(), sections.end());
+    return sections;
+}
+
+double qcfStation::StackHeight(qcfSectionRole role) const
+{
+    return StackHeight(PlacingOrder(role));
+}
+
 bool qcfStation::RemoveSection(const qcfSection* section)
 {
     for (auto* list : { &m_sections, &m_punch, &m_die })
@@ -89,6 +124,8 @@ bool qcfStation::RoleOf(const qcfSection* section, qcfSectionRole& role) const
 std::string qcfStation::LayoutKey(const qcfPoint3D& origin) const
 {
     std::string key = std::to_string(origin.X()) + "," + std::to_string(origin.Y()) + "," + std::to_string(origin.Z());
+    for (qcfStackOrder order : m_order)
+        key += order == qcfStackOrder::TopDown ? "T" : "B";
     for (const auto* list : { &m_sections, &m_punch, &m_die })
     {
         key += "|";
@@ -124,9 +161,10 @@ void qcfStation::Layout(const qcfPoint3D& origin)
     // Each section after the first starts its overlap inside the one
     // before it.
     qcfPoint3D position = origin;
-    for (size_t i = 0; i < m_sections.size(); ++i)
+    const auto workPiece = PlacingOrder(qcfSectionRole::WorkPiece);
+    for (size_t i = 0; i < workPiece.size(); ++i)
     {
-        const auto& section = m_sections[i];
+        const auto& section = workPiece[i];
         if (i > 0)
             position.SetZ(position.Z() - section->Overlap());
         section->Direction(up);
@@ -135,9 +173,10 @@ void qcfStation::Layout(const qcfPoint3D& origin)
     }
 
     // Punch: from the top face into the work piece.
-    for (size_t i = 0; i < m_punch.size(); ++i)
+    const auto punch = PlacingOrder(qcfSectionRole::Punch);
+    for (size_t i = 0; i < punch.size(); ++i)
     {
-        const auto& section = m_punch[i];
+        const auto& section = punch[i];
         if (i > 0)
             position.SetZ(position.Z() + section->Overlap());
         section->Direction(down);
@@ -147,9 +186,10 @@ void qcfStation::Layout(const qcfPoint3D& origin)
 
     // Die: from the bottom face into the work piece.
     position = origin;
-    for (size_t i = 0; i < m_die.size(); ++i)
+    const auto die = PlacingOrder(qcfSectionRole::Die);
+    for (size_t i = 0; i < die.size(); ++i)
     {
-        const auto& section = m_die[i];
+        const auto& section = die[i];
         if (i > 0)
             position.SetZ(position.Z() - section->Overlap());
         section->Direction(up);
@@ -198,9 +238,10 @@ void qcfStation::ComputeShape()
 
     // Overlapping sections are fused into one solid, so the common part
     // counts once in the volume.
+    const auto placed = PlacingOrder(qcfSectionRole::WorkPiece);
     bool overlapping = false;
-    for (size_t i = 1; i < m_sections.size(); ++i)
-        overlapping = overlapping || m_sections[i]->Overlap() > 0.0;
+    for (size_t i = 1; i < placed.size(); ++i)
+        overlapping = overlapping || placed[i]->Overlap() > 0.0;
 
     TopoDS_Shape workPiece = MakeCompound(m_sections);
     if (overlapping)
@@ -208,9 +249,9 @@ void qcfStation::ComputeShape()
         try
         {
             TopTools_ListOfShape first, rest;
-            first.Append(m_sections.front()->Geometry()->GetShape());
-            for (size_t i = 1; i < m_sections.size(); ++i)
-                rest.Append(m_sections[i]->Geometry()->GetShape());
+            first.Append(placed.front()->Geometry()->GetShape());
+            for (size_t i = 1; i < placed.size(); ++i)
+                rest.Append(placed[i]->Geometry()->GetShape());
             BRepAlgoAPI_Fuse fuse;
             fuse.SetArguments(first);
             fuse.SetTools(rest);
@@ -279,7 +320,7 @@ double qcfStation::StackHeight(const std::vector<std::shared_ptr<qcfSection>>& s
 
 double qcfStation::Height() const
 {
-    return StackHeight(m_sections);
+    return StackHeight(qcfSectionRole::WorkPiece);
 }
 
 double qcfStation::WorkPieceVolume() const
@@ -292,6 +333,8 @@ std::shared_ptr<qcfStation> qcfStation::Clone() const
     auto copy = std::make_shared<qcfStation>();
     copy->m_name = m_name;
     copy->m_transfer = m_transfer;
+    for (int i = 0; i < 3; ++i)
+        copy->m_order[i] = m_order[i];
     for (qcfSectionRole role : { qcfSectionRole::WorkPiece, qcfSectionRole::Punch, qcfSectionRole::Die })
         for (const auto& section : Sections(role))
             copy->AddSection(qcfSectionFactory::Clone(*section), role);
