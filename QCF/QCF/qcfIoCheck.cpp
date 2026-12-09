@@ -264,26 +264,19 @@ bool qcfIoCheck::Run(const QString& reportFile)
                 {
                     TDF_LabelSequence stations;
                     shapes->GetComponents(roots.Value(1), stations);
-                    out << "STEP stations: " << stations.Length() << "\n";
+                    out << "STEP parts:";
                     good = stations.Length() == static_cast<int>(project.Stations().size());
                     for (int i = 1; good && i <= stations.Length(); ++i)
                     {
-                        TDF_Label referred;
-                        shapes->GetReferredShape(stations.Value(i), referred);
-                        TDF_LabelSequence parts;
-                        shapes->GetComponents(referred, parts);
-                        out << "STEP station " << i << " parts: " << parts.Length();
-                        for (int j = 1; j <= parts.Length(); ++j)
-                        {
-                            Handle(TDataStd_Name) name;
-                            TDF_Label part;
-                            shapes->GetReferredShape(parts.Value(j), part);
-                            if (part.FindAttribute(TDataStd_Name::GetID(), name))
-                                out << " [" << QString::fromStdWString(std::wstring(name->Get().ToWideString())) << "]";
-                        }
-                        out << "\n";
-                        good = parts.Length() == 3;   // work piece, punch, die
+                        TDF_Label part;
+                        shapes->GetReferredShape(stations.Value(i), part);
+                        // A plain part, not a sub-assembly.
+                        good = shapes->IsSimpleShape(part);
+                        Handle(TDataStd_Name) name;
+                        if (part.FindAttribute(TDataStd_Name::GetID(), name))
+                            out << " [" << QString::fromStdWString(std::wstring(name->Get().ToWideString())) << "]";
                     }
+                    out << "\n";
                 }
             }
         }

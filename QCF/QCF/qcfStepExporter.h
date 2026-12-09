@@ -4,14 +4,11 @@
 
 class qcfProject;
 
-// Writes the forging sequence as a STEP assembly through OCAF (XCAF):
-//   <project>                      root assembly
-//     <station 1>                  assembly, one per station
-//       <station 1> work piece     part: the cut work piece
-//       <station 1> punch          part: the punch sections (if any)
-//       <station 1> die            part: the die sections (if any)
-// Shapes keep their places in the scene (stations side by side along X).
-// Names and colours go into the file.
+// Writes the forging sequence as a STEP assembly through OCAF (XCAF): the
+// project is the root assembly and each station one part under it, the
+// work piece after the punch and die cut (no punch or die, no
+// sub-assemblies). Parts keep their places in the scene (stations side by
+// side along X) and carry the station names.
 namespace qcfStepExporter
 {
     bool Export(const qcfProject& project, const QString& fileName, QString* error = nullptr);

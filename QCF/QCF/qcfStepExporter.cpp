@@ -31,24 +31,6 @@ namespace
     {
         TDataStd_Name::Set(label, TCollection_ExtendedString(name.c_str(), Standard_True));
     }
-
-    TopoDS_Shape Compound(const std::vector<std::shared_ptr<qcfSection>>& sections)
-    {
-        TopoDS_Compound compound;
-        BRep_Builder builder;
-        builder.MakeCompound(compound);
-        bool any = false;
-        for (const auto& section : sections)
-        {
-            const TopoDS_Shape& shape = section->Geometry()->GetShape();
-            if (!shape.IsNull())
-            {
-                builder.Add(compound, shape);
-                any = true;
-            }
-        }
-        return any ? TopoDS_Shape(compound) : TopoDS_Shape();
-    }
 }
 
 bool qcfStepExporter::Export(const qcfProject& project, const QString& fileName, QString* error)
@@ -65,8 +47,6 @@ bool qcfStepExporter::Export(const qcfProject& project, const QString& fileName,
         Name(root, projectName);
 
         const Quantity_Color workColor(0.70, 0.75, 0.80, Quantity_TOC_RGB);
-        const Quantity_Color punchColor(0.85, 0.55, 0.25, Quantity_TOC_RGB);
-        const Quantity_Color dieColor(0.35, 0.55, 0.80, Quantity_TOC_RGB);
 
         int stationCount = 0;
         for (const auto& station : project.Stations())
@@ -74,24 +54,13 @@ bool qcfStepExporter::Export(const qcfProject& project, const QString& fileName,
             ++stationCount;
             const std::string stationName = station->Name().empty()
                 ? "Station " + std::to_string(stationCount) : station->Name();
-            const TDF_Label assembly = shapes->NewShape();
-            Name(assembly, stationName);
-
-            auto addPart = [&](const TopoDS_Shape& shape, const std::string& part, const Quantity_Color& color)
-            {
-                if (shape.IsNull())
-                    return;
-                const TDF_Label label = shapes->AddShape(shape, Standard_False);
-                Name(label, stationName + " " + part);
-                colors->SetColor(label, color, XCAFDoc_ColorSurf);
-                const TDF_Label component = shapes->AddComponent(assembly, label, TopLoc_Location());
-                Name(component, part);
-            };
-            addPart(station->Shape(), "work piece", workColor);
-            addPart(Compound(station->Sections(qcfSectionRole::Punch)), "punch", punchColor);
-            addPart(Compound(station->Sections(qcfSectionRole::Die)), "die", dieColor);
-
-            const TDF_Label component = shapes->AddComponent(root, assembly, TopLoc_Location());
+            // One part per station: the work piece after the punch and die cut.
+            if (station->Shape().IsNull())
+                continue;
+            const TDF_Label part = shapes->AddShape(station->Shape(), Standard_False);
+            Name(part, stationName);
+            colors->SetColor(part, workColor, XCAFDoc_ColorSurf);
+            const TDF_Label component = shapes->AddComponent(root, part, TopLoc_Location());
             Name(component, stationName);
         }
         if (stationCount == 0)
