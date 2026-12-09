@@ -41,9 +41,9 @@ qcfMainWindow::qcfMainWindow(QWidget* parent)
 
     setWindowTitle("Quick Cold Forging");
 
-    createRibbon();
-    createCentralWidget();
+    // The ribbon follows in Initialize(), after the window is shown.
     createStatusBar();
+    createCentralWidget();
 
     // The 3D views are OpenGL widgets. The first one added to a window that
     // was shown without one makes Qt destroy and re-create the whole
@@ -542,14 +542,62 @@ void qcfMainWindow::createRibbon()
 
 void qcfMainWindow::createStatusBar()
 {
-    statusBar()->showMessage("Ready");
+    m_progressLabel = new QLabel(this);
+    m_progress = new QProgressBar(this);
+    m_progress->setFixedWidth(220);
+    m_progress->setMaximumHeight(16);
+    m_progress->setTextVisible(false);
+    statusBar()->addPermanentWidget(m_progressLabel);
+    statusBar()->addPermanentWidget(m_progress);
+    m_progressLabel->hide();
+    m_progress->hide();
+    statusBar()->showMessage("Starting...");
+}
+
+void qcfMainWindow::Initialize()
+{
+    beginProgress(2);
+    progressStep("Building the ribbon...");
+    createRibbon();
+    progressStep("Ready");
+    endProgress();
+    statusBar()->showMessage("Ready", 3000);
+}
+
+void qcfMainWindow::beginProgress(int steps)
+{
+    m_progress->setRange(0, std::max(1, steps));
+    m_progress->setValue(0);
+    m_progressLabel->clear();
+    m_progressLabel->show();
+    m_progress->show();
+    QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
+}
+
+void qcfMainWindow::progressStep(const QString& text)
+{
+    if (m_progress->value() < m_progress->maximum())
+        m_progress->setValue(m_progress->value() + 1);
+    m_progressLabel->setText(text);
+    // Paint it before the next (blocking) step starts.
+    QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
+}
+
+void qcfMainWindow::endProgress()
+{
+    m_progress->setValue(m_progress->maximum());
+    m_progress->hide();
+    m_progressLabel->hide();
 }
 
 void qcfMainWindow::newProject()
 {
+    beginProgress(1);
+    progressStep("Creating the project...");
     auto project = std::make_shared<qcfProject>();
     project->AddStation();
     addProjectTab(project, QString());
+    endProgress();
 
     statusBar()->showMessage(
         "New project created",
@@ -584,17 +632,21 @@ void qcfMainWindow::openProject()
 
     QString error;
     QString warning;
+    beginProgress(2);
+    progressStep("Reading " + QFileInfo(fileName).fileName() + "...");
     std::shared_ptr<qcfProject> project = qcfProjectSerializer::Load(fileName, &error, &warning);
     if (!project)
     {
+        endProgress();
         QMessageBox::warning(this, "Open QCF Project",
             QString("Could not open %1:\n%2").arg(fileName, error));
         return;
     }
+    progressStep("Building the parts...");
+    addProjectTab(project, fileName);
+    endProgress();
     if (!warning.isEmpty())
         QMessageBox::information(this, "Open QCF Project", warning);
-
-    addProjectTab(project, fileName);
 
     statusBar()->showMessage(
         QString("Opened: %1")
@@ -651,15 +703,20 @@ void qcfMainWindow::updateTransferActions()
 void qcfMainWindow::openExample(const QString& path)
 {
     QString error;
+    beginProgress(2);
+    progressStep("Reading " + QFileInfo(path).completeBaseName() + "...");
     std::shared_ptr<qcfProject> project = qcfProjectSerializer::Load(path, &error);
     if (!project)
     {
+        endProgress();
         QMessageBox::warning(this, "Open Example",
             QString("Could not open %1:\n%2").arg(path, error));
         return;
     }
     // No file name: Save asks where to save, the example stays as it is.
+    progressStep("Building the parts...");
     addProjectTab(project, QString());
+    endProgress();
     statusBar()->showMessage(QString("Opened example: %1").arg(QFileInfo(path).completeBaseName()), 3000);
 }
 

@@ -1,4 +1,6 @@
 #pragma once
+#include <QLabel>
+#include <QProgressBar>
 
 #include <QMainWindow>
 #include <QTabWidget>
@@ -28,6 +30,20 @@ private:
     QAction* createAction(const QIcon& icon, const QString& text,
         const QString& toolTip, const QKeySequence& shortcut = QKeySequence());
     void createStatusBar();
+
+public:
+    // The slow part of start-up (ribbon, 3D view), run once the window is
+    // on screen so the status bar can show the progress.
+    void Initialize();
+
+private:
+    // Progress in the status bar for slow work (start-up, opening a
+    // project): Begin shows it, Step names the next step, End hides it.
+    QProgressBar* m_progress = nullptr;
+    QLabel* m_progressLabel = nullptr;
+    void beginProgress(int steps);
+    void progressStep(const QString& text);
+    void endProgress();
     void createCentralWidget();
 
     void newProject();

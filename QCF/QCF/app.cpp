@@ -51,5 +51,7 @@ int main(int argc, char *argv[])
     app.setWindowIcon(QIcon(":/QCF/icons/qcf.ico"));
     qcfMainWindow window;
     window.show();
+    // The rest of start-up with its progress in the status bar.
+    window.Initialize();
     return app.exec();
 }
