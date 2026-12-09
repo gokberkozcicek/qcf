@@ -144,6 +144,12 @@ private:
     void ApplyHandleValue(double value, bool focusBox);
     bool HandleParameter(qcfSectionParameter& parameter) const;
     bool m_propertyUpdating = false;
+    // Rows whose values differ, as the grid shows them now.
+    std::set<std::string> m_propertyMixed;
+    // Rebuilds the grid once control is back in the event loop: an editor
+    // of the grid may be the one that started the change.
+    void QueueShowProperties();
+    bool m_showPropertiesQueued = false;
 	std::shared_ptr<qcfProject> m_project;      // document model, owned here
 	qcfProjectViewModel* m_projectItem = nullptr; // owned by m_treeModel
     QStandardItemModel* m_treeModel = nullptr;

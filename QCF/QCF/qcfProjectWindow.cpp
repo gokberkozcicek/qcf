@@ -619,6 +619,7 @@ void qcfProjectWindow::ShowProperties()
 
     std::set<std::string> mixed;
     const qcfPropertyList rows = PropertyRows(mixed);
+    m_propertyMixed = mixed;
 
     // Groups keep the order in which the item lists them.
     std::vector<std::pair<QString, QtProperty*>> groups;
@@ -750,23 +751,36 @@ qcfPropertyList qcfProjectWindow::PropertyRows(std::set<std::string>& mixed) con
     return common;
 }
 
+void qcfProjectWindow::QueueShowProperties()
+{
+    if (m_showPropertiesQueued)
+        return;
+    m_showPropertiesQueued = true;
+    QTimer::singleShot(0, this, [this]()
+    {
+        m_showPropertiesQueued = false;
+        ShowProperties();
+    });
+}
+
 void qcfProjectWindow::RefreshPropertyValues()
 {
-    // Several items: the common rows may change with any edit.
-    if (!m_propertyIndexes.isEmpty())
-    {
-        ShowProperties();
-        return;
-    }
-    qcfViewItem* item = PropertyItem();
-    if (!item)
+    // Never rebuild the grid here directly: this runs while a grid editor
+    // is still sending its value (Enter), and deleting it then crashes.
+    if (PropertyItems().empty())
     {
         if (!m_propertyKeys.empty())
-            ShowProperties();
+            QueueShowProperties();
         return;
     }
 
-    const qcfPropertyList rows = item->Properties();
+    std::set<std::string> mixed;
+    const qcfPropertyList rows = PropertyRows(mixed);
+    if (mixed != m_propertyMixed)
+    {
+        QueueShowProperties();
+        return;
+    }
 
     // Other rows (a row appeared, or the section changed type): build the
     // grid again.
@@ -780,7 +794,7 @@ void qcfProjectWindow::RefreshPropertyValues()
     }
     if (!sameRows)
     {
-        ShowProperties();
+        QueueShowProperties();
         return;
     }
 
@@ -796,7 +810,9 @@ void qcfProjectWindow::RefreshPropertyValues()
             if (!variant)
                 break;
 
-            if (variant->propertyType() == QMetaType::QString && row.value.typeId() == QMetaType::Double)
+            if (mixed.count(key) && !row.editable)
+                variant->setValue(QString::fromUtf8("â"));
+            else if (variant->propertyType() == QMetaType::QString && row.value.typeId() == QMetaType::Double)
                 variant->setValue(QString::number(row.value.toDouble(), 'f', row.decimals));
             else
                 variant->setValue(row.value);
