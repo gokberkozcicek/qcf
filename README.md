@@ -96,4 +96,4 @@ QCF is free. If you find it useful, give the project a ⭐ on GitHub or [make a 
 
 **Requests and suggestions:** open an issue on [GitHub](https://github.com/gokberkozcicek/qcf/issues) or write an email to:
 
-<img src="docs/contact.png" alt="Email address of the developer" width="204">
+<img src="docs/contact.png" alt="Email address of the developer">
