@@ -2,6 +2,7 @@
 #include <QtWidgets/QApplication>
 #include "qcfMainWindow.h"
 #include "qcfIoCheck.h"
+#include "qcfVersion.h"
 #include <QIcon>
 #include <QAbstractSpinBox>
 #include <QKeyEvent>
@@ -42,6 +43,8 @@ int main(int argc, char *argv[])
     // Decimal point, not the system's decimal comma, in every number box.
     QLocale::setDefault(QLocale::c());
     QApplication app(argc, argv);
+    QApplication::setApplicationName("QCF");
+    QApplication::setApplicationVersion(QCF_VERSION_STRING);
     app.installEventFilter(new qcfDecimalCommaFilter(&app));
     // Self check of the project file IO, no window.
     const QStringList arguments = app.arguments();

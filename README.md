@@ -72,6 +72,14 @@ Watch the part travel from one station to another. Pick the **From** and **To** 
 
 Qt, Open CASCADE and VTK.
 
+## Building from source
+
+Open `QCF/QCF.sln` in Visual Studio, or build with CMake: see [cmake/README.md](cmake/README.md) for the libraries and the steps.
+
+## License
+
+QCF is released under the [MIT License](LICENSE). The libraries it uses keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ## Support and contact
 
 QCF is free. If you find it useful, give the project a ⭐ on GitHub or [make a donation](https://github.com/sponsors/gokberkozcicek).

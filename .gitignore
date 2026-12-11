@@ -427,3 +427,9 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# CMake build folder (see cmake/README.md)
+/build/
+
+# Installer (Inno Setup) is kept outside the repository
+/installer/

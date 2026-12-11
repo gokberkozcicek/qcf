@@ -211,6 +211,7 @@ xcopy /y /d /i "$(ProjectDir)examples\*.qcf" "$(OutDir)examples\"</Command>
     <ClInclude Include="qcfIdManager.h" />
     <ClInclude Include="qcfPoint3D.h" />
     <ClInclude Include="qcfTransferType.h" />
+    <ClInclude Include="qcfVersion.h" />
     <ClInclude Include="qcfTrapezodialSection.h" />
     <QtMoc Include="UserActionController.h" />
     <QtMoc Include="qcfProjectTreeView.h" />

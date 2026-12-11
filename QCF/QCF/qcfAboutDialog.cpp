@@ -1,4 +1,5 @@
 #include "qcfAboutDialog.h"
+#include "qcfVersion.h"
 
 #include <QApplication>
 #include <QDesktopServices>
@@ -29,6 +30,7 @@ qcfAboutDialog::qcfAboutDialog(QWidget* parent)
     text->setWordWrap(true);
     text->setText(QString(
         "<h2 style='margin-bottom:2px'>QCF &ndash; Quick Cold Forging</h2>"
+        "<p style='margin-top:0'>Version " QCF_VERSION_STRING "</p>"
         "<p>QCF is a <b>free</b> program for designing cold forging sequences. Its aim is "
         "to let you lay out the stations of a part quickly, from the cut-off to the "
         "finished shape, and check that the volume is kept from station to station.</p>"

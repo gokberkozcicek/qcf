@@ -1,1 +1,33 @@
+#include <winver.h>
+#include "qcfVersion.h"
+
 IDI_ICON1 ICON "icons/qcf.ico"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION QCF_VERSION_MAJOR,QCF_VERSION_MINOR,QCF_VERSION_PATCH,0
+ PRODUCTVERSION QCF_VERSION_MAJOR,QCF_VERSION_MINOR,QCF_VERSION_PATCH,0
+ FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+ FILEFLAGS 0x0L
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "Burak Gokberk Ozcicek\0"
+            VALUE "FileDescription", "QCF - Quick Cold Forging\0"
+            VALUE "FileVersion", QCF_VERSION_STRING "\0"
+            VALUE "InternalName", "QCF\0"
+            VALUE "LegalCopyright", "Copyright (c) 2026 Burak Gokberk Ozcicek. MIT License.\0"
+            VALUE "OriginalFilename", "QCF.exe\0"
+            VALUE "ProductName", "QCF - Quick Cold Forging\0"
+            VALUE "ProductVersion", QCF_VERSION_STRING "\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
