@@ -1,3 +1,11 @@
+<p align="center">
+  <a href="https://github.com/gokberkozcicek/qcf/releases/download/v1.0.0/QCF-1.0.0-setup.exe">
+    <img src="https://img.shields.io/badge/%E2%AC%87%20Download-QCF%201.0.0%20for%20Windows-2ea44f?style=for-the-badge" alt="Download QCF 1.0.0 for Windows" height="48">
+  </a>
+  <br>
+  <sub>Windows 10/11, 64-bit · no administrator rights needed · <a href="https://github.com/gokberkozcicek/qcf/releases">all releases</a></sub>
+</p>
+
 # QCF – Quick Cold Forging
 
 **QCF is a free Windows program for designing cold forging sequences.** Lay out the stations of a part quickly, from the cut-off to the finished shape, and check that the volume is kept from station to station.
