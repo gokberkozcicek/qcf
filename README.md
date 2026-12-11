@@ -93,4 +93,7 @@ QCF is released under the [MIT License](LICENSE). The libraries it uses keep the
 QCF is free. If you find it useful, give the project a ⭐ on GitHub or [make a donation](https://github.com/sponsors/gokberkozcicek).
 
 **Developer:** Burak Gökberk Özçiçek
-**Requests and suggestions:** open an issue on [GitHub](https://github.com/gokberkozcicek/qcf/issues) or use the contact details in the About window
+
+**Requests and suggestions:** open an issue on [GitHub](https://github.com/gokberkozcicek/qcf/issues) or write an email to:
+
+<img src="docs/contact.png" alt="Email address of the developer" width="204">
